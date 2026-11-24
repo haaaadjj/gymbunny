@@ -1,0 +1,10 @@
+# Free personal deployment
+1. Create a Supabase Free project. Keep email confirmation enabled. Apply the versioned migrations in order, including the generated built-in catalog IDs.
+2. Connect an existing, DNS-verified sending domain to Resend Free. Configure the Supabase custom SMTP host smtp.resend.com, port 465, username resend, and a sending API key as the password. Use a sender on that domain. Put this key only in the Supabase dashboard. Resend lists 3,000 emails/month and 100/day on Free. A verified domain or equivalent verified free SMTP sender is an owner dependency. No domain purchase is required by the app.
+3. Import the repository to a personal Vercel Hobby project, choose Vite, npm ci, npm run build and dist. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY. Set the Supabase Site URL and allowed redirect to the exact HTTPS production origin and /auth callback. Allow the localhost callback separately for development. Keep registration and recovery rate limits enabled, set limits within the SMTP allowance and review abuse controls before opening registration. Do not add wildcard production redirects.
+4. Verify registration, confirmation and password recovery with two separate addresses. Test an account with pending offline changes and independently inspect isolation. On iPhone, open the HTTPS URL in Safari, choose Share, Add to Home Screen, and launch the installed icon.
+
+The reviewed Supabase Free limits are 500 MB database, 1 GB object storage, 5 GB egress plus 5 GB cached egress and 50,000 monthly active users. A free project can pause after one inactive week. Vercel Hobby is for personal, noncommercial use and lists 100 GB fast data transfer, 10 GB fast origin transfer and 1 million CDN requests. Optional media consumes hosting bandwidth. Recheck these limits and the owner's plan before deploying.
+
+[Supabase pricing](https://supabase.com/pricing) · [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp) · [Resend Free](https://resend.com/pricing) · [Resend SMTP](https://resend.com/docs/send-with-smtp) · [Vercel Hobby](https://vercel.com/docs/plans/hobby)
+
