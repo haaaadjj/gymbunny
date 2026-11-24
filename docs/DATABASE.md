@@ -1,0 +1,7 @@
+# Database design
+The small private account is the unit of hydration. training_records has a composite owner, kind and UUID primary key, owner-filtered read policy, timestamps, server revision and deletion flag. Its six kinds are profile, custom, favorite, routine, schedule and session. Sessions index the stored local completion date. Shared exercise metadata is distributed as a versioned public file with an immutable ID registry in PostgreSQL.
+
+Routines and sessions embed ordered arrays with stable UUIDs for exercises and individual sets. PostgreSQL JSONB numeric values preserve decimal weights. An atomic RPC validates each array and measurement and maintains relational references in gym_private.refs. Composite foreign keys enforce private ownership. This uses array positions for order and avoids split writes across many child tables. Schedule exceptions use original local dates as keys. Sessions retain exercise names, measurement types, targets and actuals as snapshots.
+
+RLS covers every private table. Clients can only SELECT their own public.training_records. Internal tables and all direct mutations are inaccessible. The only callable mutation derives the owner from auth.uid(), fixes its search path, checks the revision and commits the record, references and idempotency receipt together. All migrations are additive, ordered SQL files. Keep tombstones and catalog IDs permanently unless a future coordinated migration can prove all clients have advanced. Do not clear IndexedDB during service-worker updates.
+

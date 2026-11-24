@@ -6,3 +6,9 @@ The free-exercise-db photograph provenance needs individual verification. The im
 
 See REQUIREMENTS.md for the complete acceptance contract. Phase-specific test results below refer to executed local checks.
 
+
+## Phase 1
+Vite production build, strict TypeScript, ESLint and two contrast/input tests passed. Original app icons and a decorative home photograph are included. Physical home-screen installation and interactive browser checks are tracked in the release checklist.
+
+## Phase 2
+Auth flows, email callback, account-specific Dexie schema, server tables and restricted write RPC are implemented. The local account transaction and isolation test passed. Real service and cross-account checks are tracked below.
