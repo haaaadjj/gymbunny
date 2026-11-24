@@ -15,3 +15,6 @@ Auth flows, email callback, account-specific Dexie schema, server tables and res
 
 ## Phase 3
 Interrupted upload, revision conflict, dirty-pull preservation and explicit conflict resolution passed in IndexedDB integration tests. Real GoTrue and PostgREST local API checks passed for independent confirmed users, ownership constraints, duplicate UUID operations, tombstones, failed aggregate rollback, JWT expiry and token refresh. Local PostgreSQL ran through PGlite. Production capacity and native multi-connection concurrency remain unverified.
+
+## Phase 4
+The checked-in release contains 302 exercises. The library supports offline name and alias search, muscle and equipment filters, private favorites, custom exercise editing and archival, direct additions, per-exercise attribution and resumable, digest-verified media downloads. The local service accepted the catalog seed. See MEDIA_LICENSES.md for coverage.
