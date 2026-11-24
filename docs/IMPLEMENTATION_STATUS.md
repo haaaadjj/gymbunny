@@ -21,3 +21,6 @@ The checked-in release contains 302 exercises. The library supports offline name
 
 ## Resumed release scope, November 25
 Initial strict typecheck passed with the unfinished routine and calendar files. The local GoTrue 2.198 service accepted reserved .invalid identifiers, issued a session on signup, rejected a case-insensitive duplicate and authenticated the same UUID. Implemented username signup with password confirmation and a database identifier guard. Frozen catalog now uses text-only details. Media archives remain as source assets. Production deployment instructions supersede the earlier SMTP preflight.
+
+## Training features checkpoint
+Routine CRUD and independent duplication, deterministic suggestions, recurring schedules and occurrence exceptions, active workout autosave, timestamp rest timers, snapshot-based history, measurement-specific charts and calendar-day streaks are wired to real routes. Strict TypeScript and production builds passed. The username-based real-service regression passed for two accounts, all six aggregate kinds, RLS, references, retries, rollback, conflict handling and token refresh. Browser workflow checks in progress.
