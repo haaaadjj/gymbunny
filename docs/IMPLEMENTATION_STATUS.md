@@ -12,3 +12,6 @@ Vite production build, strict TypeScript, ESLint and two contrast/input tests pa
 
 ## Phase 2
 Auth flows, email callback, account-specific Dexie schema, server tables and restricted write RPC are implemented. The local account transaction and isolation test passed. Real service and cross-account checks are tracked below.
+
+## Phase 3
+Interrupted upload, revision conflict, dirty-pull preservation and explicit conflict resolution passed in IndexedDB integration tests. Real GoTrue and PostgREST local API checks passed for independent confirmed users, ownership constraints, duplicate UUID operations, tombstones, failed aggregate rollback, JWT expiry and token refresh. Local PostgreSQL ran through PGlite. Production capacity and native multi-connection concurrency remain unverified.
