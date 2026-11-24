@@ -15,7 +15,8 @@
     "format": "prettier --write src tests docs",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "import:exercises": "python3 scripts/import-exercises/import.py"
+    "import:exercises": "python3 scripts/import-exercises/import.py",
+    "test:security": "node --env-file=.env.local supabase/tests/account-isolation.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.90.0",

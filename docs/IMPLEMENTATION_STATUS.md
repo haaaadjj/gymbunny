@@ -1,26 +1,21 @@
-# Implementation status
-## Phase 0
-The project began in an empty directory. Git initialized. Node 24 and npm 11 are installed. Supabase CLI, Docker, Vercel CLI and native PostgreSQL were absent at preflight. The online registry and official Vite and Vite PWA guides were checked. npm will resolve peer dependencies and the lockfile will record the installed graph.
+# Implementation status · November 25, 2026
 
-The free-exercise-db photograph provenance needs individual verification. The importer will use reviewed sources. Public email verification requires owner-controlled sender credentials. Hosting must stay on a free personal account. No external infrastructure was provisioned.
+The resumed release uses username/password accounts and the frozen text-only 302-exercise catalog. These decisions supersede the email, SMTP and exercise-media sections of the original master specification. Physical iPhone and hosted production acceptance remain open.
 
-See REQUIREMENTS.md for the complete acceptance contract. Phase-specific test results below refer to executed local checks.
+| Phase | Implementation and verification |
+| --- | --- |
+| 0–1 · Foundation | Existing Git, React/Vite/TypeScript/Tailwind stack retained. Responsive navigation, system/light/dark themes, red and custom accents, original application icons and Workbox offline shell. |
+| 2 · Accounts | Case-insensitive username signup, password confirmation, immediate login and persistent UUID sessions. Verified reserved synthetic identifiers on GoTrue before implementing. Database triggers enforce the identifier namespace and password signup. Account-partitioned IndexedDB and RLS preserved. |
+| 3 · Sync | Atomic local outbox, expected revisions, idempotency receipts, tombstones, retries and explicit local/cloud/copy conflict resolution. Real HTTP tests and offline browser completion followed by fresh-device hydration passed. |
+| 4 · Library | 302 frozen entries, alias search, muscle/equipment filters, favorites, private custom exercise editing and archival, textual instructions and attribution. Archived exercise media is excluded from the release build. |
+| 5 · Planning | Routine creation, editing, duplication with fresh IDs, archival, ordered exercises, independent set targets and notes. Suggestions apply target/equipment filters and deterministic scores. Calendar supports single dates, weekly rules, exceptions, moving/cancelling occurrences, schedule editing and completed history. |
+| 6 · Workouts | Start from quick action, routine or schedule. Local active sessions retain planned targets and independent actuals. Reordering, autosave, previous performance, per-set completion, recoverable rest timers, finish and confirmed discard are implemented. |
+| 7 · Progress | Editable historical measurements, names and notes, confirmed deletion, charts with date ranges, weighted volume, assistance, timed measurements, kg/lb and consecutive-day streaks. |
+| 8 · Release verification | Strict typecheck, lint, production build, 16 Vitest tests, two-account API suite, six mobile-viewport Playwright tests and frozen catalog check passed. Production npm audit returned zero advisories. |
 
+## Remaining owner actions
+Configure a dedicated Supabase Free project with password signup and automatic confirmation. Apply four SQL migrations and seed the catalog IDs. Connect the Vercel Hobby project, set its two public environment variables and deploy over HTTPS. Run hosted two-account checks and the physical iPhone checklist. No cloud resources were activated here.
 
-## Phase 1
-Vite production build, strict TypeScript, ESLint and two contrast/input tests passed. Original app icons and a decorative home photograph are included. Physical home-screen installation and interactive browser checks are tracked in the release checklist.
+Usernames accept 3–24 ASCII letters, digits and underscores. Self-service password recovery is unavailable. Keep credentials in a password manager. No credentials for an existing hosted project were provided. Local API tests used GoTrue and PostgREST against PostgreSQL via PGlite, which serializes connections. Hosted deployment, native database concurrency, real iOS storage eviction and cross-version update acceptance remain unverified.
 
-## Phase 2
-Auth flows, email callback, account-specific Dexie schema, server tables and restricted write RPC are implemented. The local account transaction and isolation test passed. Real service and cross-account checks are tracked below.
-
-## Phase 3
-Interrupted upload, revision conflict, dirty-pull preservation and explicit conflict resolution passed in IndexedDB integration tests. Real GoTrue and PostgREST local API checks passed for independent confirmed users, ownership constraints, duplicate UUID operations, tombstones, failed aggregate rollback, JWT expiry and token refresh. Local PostgreSQL ran through PGlite. Production capacity and native multi-connection concurrency remain unverified.
-
-## Phase 4
-The checked-in release contains 302 exercises. The library supports offline name and alias search, muscle and equipment filters, private favorites, custom exercise editing and archival, direct additions, per-exercise attribution and resumable, digest-verified media downloads. The local service accepted the catalog seed. See MEDIA_LICENSES.md for coverage.
-
-## Resumed release scope, November 25
-Initial strict typecheck passed with the unfinished routine and calendar files. The local GoTrue 2.198 service accepted reserved .invalid identifiers, issued a session on signup, rejected a case-insensitive duplicate and authenticated the same UUID. Implemented username signup with password confirmation and a database identifier guard. Frozen catalog now uses text-only details. Media archives remain as source assets. Production deployment instructions supersede the earlier SMTP preflight.
-
-## Training features checkpoint
-Routine CRUD and independent duplication, deterministic suggestions, recurring schedules and occurrence exceptions, active workout autosave, timestamp rest timers, snapshot-based history, measurement-specific charts and calendar-day streaks are wired to real routes. Strict TypeScript and production builds passed. The username-based real-service regression passed for two accounts, all six aggregate kinds, RLS, references, retries, rollback, conflict handling and token refresh. Browser workflow checks in progress.
+[Testing](TESTING.md) · [Setup and deployment](DEPLOYMENT.md) · [Original specification](REQUIREMENTS.md)

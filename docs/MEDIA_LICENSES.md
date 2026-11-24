@@ -1,0 +1,4 @@
+# Exercise text and asset provenance
+This release freezes 302 exercise entries with their original deterministic UUIDs, metadata and instructions. Individual authors, sources, licenses and adaptation details are recorded in public/catalog/attribution.json and public/catalog/credits.html. The exercise detail links to its attribution anchor. Preserve these files with the release. The importer and its compressed reviewed source snapshot remain available for reproducibility.
+
+Previously obtained videos and illustrations remain in the source archive under public/exercise-media. scripts/release-assets.ts includes only the shell art, icons, frozen catalog and credits in the production build. The service worker excludes exercise-media URLs. There are no exercise media controls or pack downloads. The original bunny app icon and existing decorative training still life are application branding.

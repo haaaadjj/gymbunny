@@ -1,7 +1,276 @@
-import {useState,useEffect} from 'react';import {Link,useNavigate,useParams} from 'react-router-dom';import {useStore} from '../../app/Store';import {activeRows,edit,remove} from '../../data/local/db';import {Heading,Section} from '../../components/UI';import {NumberField,TextField} from '../../components/Fields';import {type Session,type Timer} from '../../lib/model';import {BlockEditor,moveBlock} from './BlockEditor';import {finishSession} from './actions';
-export function remaining(t:Timer,now:number){return t.end===null?t.remaining:Math.max(0,Math.ceil((t.end-now)/1000))}
-function timer(duration:number):Timer{return {end:Date.now()+duration*1000,remaining:duration,duration}}
-function Rest({value,change,initial}:{value:Timer|null;change:(v:Timer|null)=>void;initial:number}){const [now,clock]=useState(Date.now);useEffect(()=>{if(!value?.end)return;const tick=()=>clock(Date.now());tick();const id=setInterval(tick,350);document.addEventListener('visibilitychange',tick);return()=>{clearInterval(id);document.removeEventListener('visibilitychange',tick)}},[value?.end]);if(!value)return <button className="button tonal" onClick={()=>change(timer(initial))}>Start rest timer</button>;const left=remaining(value,now);return <div className="panel stack"><h2>Rest · {Math.floor(left/60)}:{String(left%60).padStart(2,'0')}</h2><div className="row wrap"><button className="button tonal" onClick={()=>change(value.end===null?{...value,end:Date.now()+value.remaining*1000}:{...value,end:null,remaining:remaining(value,Date.now())})}>{value.end===null?'Resume':'Pause'}</button><button className="link" onClick={()=>change(timer(value.duration))}>Reset</button><button className="link" onClick={()=>change(null)}>Skip</button></div><NumberField label="Rest duration (s)" integer max={3600} value={value.duration} onValue={n=>{if(n!==null)change(value.end===null?{duration:n,remaining:n,end:null}:timer(n))}}/></div>}
-export function Drafts(){const s=useStore();return <><Heading title="Choose a workout to resume"/>{activeRows(s.rows,'session').filter(r=>r.data.state==='active').map(r=><Link className="item" key={r.id} to={'/workout/'+r.id}>{r.data.name} · {new Date(r.data.start).toLocaleString()}</Link>)}</>}
-export function Workout(){const s=useStore(),{id}=useParams(),nav=useNavigate();const sessions=activeRows(s.rows,'session'),row=sessions.find(r=>r.id===id);if(!row||!s.db)return <p>{s.loading?'Loading workout…':'Workout unavailable.'}</p>;const v=row.data,db=s.db,active=v.state==='active';function mutate(fn:(v:Session)=>Session){void s.act(()=>edit(db,'session',row!.id,old=>{const next=fn(old!);if(next.state==='finished'&&!next.blocks.some(b=>b.sets.some(t=>t.done)))throw Error('A completed workout must retain one completed set.');return next}))}
- return <div className="narrow"><Heading title={v.name} overline={active?'Active workout':'Workout history'}/><div className="panel stack"><TextField required label="Workout name" value={v.name} onValue={name=>mutate(v=>({...v,name}))}/><TextField label="Workout notes" area value={v.notes} onValue={notes=>mutate(v=>({...v,notes}))}/>{!active&&<p>{v.day} · {Math.max(1,Math.round((Date.parse(v.end!)-Date.parse(v.start))/60000))} min</p>}</div>{active&&<div className="section"><Rest value={v.timer} initial={s.prefs.rest} change={timer=>mutate(v=>({...v,timer}))}/></div>}<Section title="Exercises" action={active&&<Link className="button secondary" to={'/exercises?to='+row.key}>Add exercise</Link>}><div className="stack">{!v.blocks.length&&<p>Add an exercise to record your first set.</p>}{v.blocks.map((b,i)=>{const previous=sessions.filter(r=>r.data.state==='finished'&&r.id!==row.id&&r.data.end!<=v.start).sort((a,b)=>b.data.end!.localeCompare(a.data.end!)).flatMap(r=>r.data.blocks).find(x=>x.exerciseId===b.exerciseId&&x.sets.some(s=>s.done));return <BlockEditor key={b.id} block={b} index={i} total={v.blocks.length} mode={active?'active':'finished'} previous={previous} change={fn=>mutate(v=>({...v,blocks:v.blocks.map(x=>x.id===b.id?fn(x):x)}))} move={d=>mutate(v=>({...v,blocks:moveBlock(v.blocks,b.id,d)}))} remove={()=>mutate(v=>({...v,blocks:v.blocks.filter(x=>x.id!==b.id)}))} toggle={id=>mutate(v=>{let rest=v.timer;const blocks=v.blocks.map(x=>x.id!==b.id?x:{...x,sets:x.sets.map(t=>{if(t.id!==id)return t;if(active&&!t.done&&s.prefs.autoRest)rest=timer(x.rest??s.prefs.rest);return {...t,done:!t.done}})});return {...v,blocks,timer:rest}})}/>})}</div></Section><div className="section row wrap">{active&&<button className="button" onClick={()=>void s.act(async()=>{await finishSession(db,row.id);nav('/progress')})}>Finish workout</button>}<button className="link danger" onClick={()=>void s.act(async()=>{if(confirm(active?'Discard this workout?':'Delete this completed workout?')){await remove(db,'session',row.id);nav(active?'/':'/progress')}})}>{active?'Discard workout':'Delete workout'}</button></div></div>}
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useStore } from "../../app/Store";
+import { activeRows, edit, remove } from "../../data/local/db";
+import { Heading, Section } from "../../components/UI";
+import { NumberField, TextField } from "../../components/Fields";
+import { type Session, type Timer } from "../../lib/model";
+import { BlockEditor, moveBlock } from "./BlockEditor";
+import { finishSession } from "./actions";
+import { remaining } from "./timer";
+function timer(duration: number): Timer {
+  return { end: Date.now() + duration * 1000, remaining: duration, duration };
+}
+function Rest({
+  value,
+  change,
+  initial,
+}: {
+  value: Timer | null;
+  change: (v: Timer | null) => void;
+  initial: number;
+}) {
+  const [now, clock] = useState(Date.now);
+  useEffect(() => {
+    if (!value?.end) return;
+    const tick = () => clock(Date.now());
+    tick();
+    const id = setInterval(tick, 350);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [value?.end]);
+  if (!value)
+    return (
+      <button className="button tonal" onClick={() => change(timer(initial))}>
+        Start rest timer
+      </button>
+    );
+  const left = remaining(value, now);
+  return (
+    <div className="panel stack">
+      <h2>
+        Rest · {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+      </h2>
+      <div className="row wrap">
+        <button
+          className="button tonal"
+          onClick={() =>
+            change(
+              value.end === null
+                ? { ...value, end: Date.now() + value.remaining * 1000 }
+                : {
+                    ...value,
+                    end: null,
+                    remaining: remaining(value, Date.now()),
+                  },
+            )
+          }
+        >
+          {value.end === null ? "Resume" : "Pause"}
+        </button>
+        <button className="link" onClick={() => change(timer(value.duration))}>
+          Reset
+        </button>
+        <button className="link" onClick={() => change(null)}>
+          Skip
+        </button>
+      </div>
+      <NumberField
+        label="Rest duration (s)"
+        integer
+        max={3600}
+        value={value.duration}
+        onValue={(n) => {
+          if (n !== null)
+            change(
+              value.end === null
+                ? { duration: n, remaining: n, end: null }
+                : timer(n),
+            );
+        }}
+      />
+    </div>
+  );
+}
+export function Drafts() {
+  const s = useStore();
+  return (
+    <>
+      <Heading title="Choose a workout to resume" />
+      {activeRows(s.rows, "session")
+        .filter((r) => r.data.state === "active")
+        .map((r) => (
+          <Link className="item" key={r.id} to={"/workout/" + r.id}>
+            {r.data.name} · {new Date(r.data.start).toLocaleString()}
+          </Link>
+        ))}
+    </>
+  );
+}
+export function Workout() {
+  const s = useStore(),
+    { id } = useParams(),
+    nav = useNavigate();
+  const sessions = activeRows(s.rows, "session"),
+    row = sessions.find((r) => r.id === id);
+  if (!row || !s.db)
+    return <p>{s.loading ? "Loading workout…" : "Workout unavailable."}</p>;
+  const v = row.data,
+    db = s.db,
+    active = v.state === "active";
+  function mutate(fn: (v: Session) => Session) {
+    void s.act(() =>
+      edit(db, "session", row!.id, (old) => {
+        const next = fn(old!);
+        if (
+          next.state === "finished" &&
+          !next.blocks.some((b) => b.sets.some((t) => t.done))
+        )
+          throw Error("A completed workout must retain one completed set.");
+        return next;
+      }),
+    );
+  }
+  return (
+    <div className="narrow">
+      <Heading
+        title={v.name}
+        overline={active ? "Active workout" : "Workout history"}
+      />
+      <div className="panel stack">
+        <TextField
+          required
+          label="Workout name"
+          value={v.name}
+          onValue={(name) => mutate((v) => ({ ...v, name }))}
+        />
+        <TextField
+          label="Workout notes"
+          area
+          value={v.notes}
+          onValue={(notes) => mutate((v) => ({ ...v, notes }))}
+        />
+        {!active && (
+          <p>
+            {v.day} ·{" "}
+            {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 60000)} min{" "}
+            {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 1000) % 60}{" "}
+            s
+          </p>
+        )}
+      </div>
+      {active && (
+        <div className="section">
+          <Rest
+            value={v.timer}
+            initial={s.prefs.rest}
+            change={(timer) => mutate((v) => ({ ...v, timer }))}
+          />
+        </div>
+      )}
+      <Section
+        title="Exercises"
+        action={
+          active && (
+            <Link className="button secondary" to={"/exercises?to=" + row.key}>
+              Add exercise
+            </Link>
+          )
+        }
+      >
+        <div className="stack">
+          {!v.blocks.length && <p>Add an exercise to record your first set.</p>}
+          {v.blocks.map((b, i) => {
+            const previous = sessions
+              .filter(
+                (r) =>
+                  r.data.state === "finished" &&
+                  r.id !== row.id &&
+                  r.data.end! <= v.start,
+              )
+              .sort((a, b) => b.data.end!.localeCompare(a.data.end!))
+              .flatMap((r) => r.data.blocks)
+              .find(
+                (x) =>
+                  x.exerciseId === b.exerciseId && x.sets.some((s) => s.done),
+              );
+            return (
+              <BlockEditor
+                key={b.id}
+                block={b}
+                index={i}
+                total={v.blocks.length}
+                mode={active ? "active" : "finished"}
+                previous={previous}
+                change={(fn) =>
+                  mutate((v) => ({
+                    ...v,
+                    blocks: v.blocks.map((x) => (x.id === b.id ? fn(x) : x)),
+                  }))
+                }
+                move={(d) =>
+                  mutate((v) => ({
+                    ...v,
+                    blocks: moveBlock(v.blocks, b.id, d),
+                  }))
+                }
+                remove={() =>
+                  mutate((v) => ({
+                    ...v,
+                    blocks: v.blocks.filter((x) => x.id !== b.id),
+                  }))
+                }
+                toggle={(id) =>
+                  mutate((v) => {
+                    let rest = v.timer;
+                    const blocks = v.blocks.map((x) =>
+                      x.id !== b.id
+                        ? x
+                        : {
+                            ...x,
+                            sets: x.sets.map((t) => {
+                              if (t.id !== id) return t;
+                              if (active && !t.done && s.prefs.autoRest)
+                                rest = timer(x.rest ?? s.prefs.rest);
+                              return { ...t, done: !t.done };
+                            }),
+                          },
+                    );
+                    return { ...v, blocks, timer: rest };
+                  })
+                }
+              />
+            );
+          })}
+        </div>
+      </Section>
+      <div className="section row wrap">
+        {active && (
+          <button
+            className="button"
+            onClick={() =>
+              void s.act(async () => {
+                await finishSession(db, row.id);
+                nav("/progress");
+              })
+            }
+          >
+            Finish workout
+          </button>
+        )}
+        <button
+          className="link danger"
+          onClick={() =>
+            void s.act(async () => {
+              if (
+                confirm(
+                  active
+                    ? "Discard this workout?"
+                    : "Delete this completed workout?",
+                )
+              ) {
+                await remove(db, "session", row.id);
+                nav(active ? "/" : "/progress");
+              }
+            })
+          }
+        >
+          {active ? "Discard workout" : "Delete workout"}
+        </button>
+      </div>
+    </div>
+  );
+}

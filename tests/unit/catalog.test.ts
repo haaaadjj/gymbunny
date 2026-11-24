@@ -55,7 +55,7 @@ describe("shipped exercise release", () => {
   const catalog = z.array(exercise).parse(readJson("exercises.json"));
 
   it("contains distinct, classified entries with real instructions and canonical IDs", () => {
-    expect(catalog.length).toBeGreaterThanOrEqual(300);
+    expect(catalog.length).toBe(302);
     expect(new Set(catalog.map((e) => e.id)).size).toBe(catalog.length);
     expect(new Set(catalog.map((e) => e.name.toLowerCase())).size).toBe(
       catalog.length,

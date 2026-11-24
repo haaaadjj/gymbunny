@@ -29,12 +29,16 @@ async function request(endpoint, method = "GET", body, user) {
   };
 }
 async function identity() {
-  const email = "qa_" + randomBytes(8).toString("hex") + "@users.gymbunny.invalid",
+  const email =
+      "qa_" + randomBytes(8).toString("hex") + "@users.gymbunny.invalid",
     password = randomBytes(18).toString("hex");
   const reg = await request("/auth/v1/signup", "POST", { email, password });
   assert.equal(reg.status, 200, reg.data?.msg);
   assert.ok(reg.data.access_token);
-  const duplicate = await request("/auth/v1/signup","POST",{email,password});
+  const duplicate = await request("/auth/v1/signup", "POST", {
+    email,
+    password,
+  });
   assert.ok(duplicate.status >= 400);
   const bad = await request("/auth/v1/token?grant_type=password", "POST", {
     email,
@@ -283,4 +287,4 @@ const refreshed = await request(
 );
 assert.equal(refreshed.status, 200);
 assert.ok(refreshed.data.access_token);
-console.log('Token refresh passed');
+console.log("Token refresh passed");

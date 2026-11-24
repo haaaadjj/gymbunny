@@ -8,3 +8,6 @@ test-results/
 .DS_Store
 supabase/.temp/
 supabase/.branches/
+
+__pycache__/
+*.pyc

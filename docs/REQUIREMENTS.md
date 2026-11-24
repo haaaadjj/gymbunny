@@ -1,5 +1,7 @@
 # GymBunny — Master Implementation Specification
 
+The original specification is preserved below. The resumed release uses username/password registration with automatic login, no email workflows, and the frozen text-only 302-exercise catalog. See [current implementation status](IMPLEMENTATION_STATUS.md).
+
 ## 1. Your role
 
 Act as a senior full-stack software engineer, UI/UX developer, database architect, security engineer, and quality assurance engineer.
