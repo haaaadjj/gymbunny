@@ -18,3 +18,6 @@ Interrupted upload, revision conflict, dirty-pull preservation and explicit conf
 
 ## Phase 4
 The checked-in release contains 302 exercises. The library supports offline name and alias search, muscle and equipment filters, private favorites, custom exercise editing and archival, direct additions, per-exercise attribution and resumable, digest-verified media downloads. The local service accepted the catalog seed. See MEDIA_LICENSES.md for coverage.
+
+## Resumed release scope, November 25
+Initial strict typecheck passed with the unfinished routine and calendar files. The local GoTrue 2.198 service accepted reserved .invalid identifiers, issued a session on signup, rejected a case-insensitive duplicate and authenticated the same UUID. Implemented username signup with password confirmation and a database identifier guard. Frozen catalog now uses text-only details. Media archives remain as source assets. Production deployment instructions supersede the earlier SMTP preflight.
