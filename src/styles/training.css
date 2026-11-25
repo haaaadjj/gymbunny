@@ -36,7 +36,7 @@
   line-height: 8px;
 }
 .date.today {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-ink);
   outline-offset: -2px;
 }
 .date.selected,
@@ -76,7 +76,7 @@
   width: 100%;
 }
 .set-row.complete {
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--accent-ink);
 }
 .tight-controls {
   gap: 0;

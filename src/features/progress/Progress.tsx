@@ -122,16 +122,25 @@ export default function Progress() {
                   <LineChart data={data} margin={{ right: 18 }}>
                     <CartesianGrid vertical={false} stroke="var(--border)" />
                     <XAxis
+                      stroke="var(--muted)"
                       dataKey="day"
                       tickFormatter={(d) => String(d).slice(5)}
                     />
-                    <YAxis width={45} />
-                    <Tooltip />
+                    <YAxis stroke="var(--muted)" width={45} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "var(--surface)",
+                        borderColor: "var(--border)",
+                        color: "var(--text)",
+                      }}
+                      itemStyle={{ color: "var(--accent-ink)" }}
+                      cursor={{ stroke: "var(--accent-ink)" }}
+                    />
                     <Line
                       type="linear"
                       dataKey="value"
                       name={unit}
-                      stroke="var(--accent)"
+                      stroke="var(--accent-ink)"
                       strokeWidth={3}
                       isAnimationActive={false}
                     />
