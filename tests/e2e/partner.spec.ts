@@ -24,6 +24,11 @@ test("partners share a synced completion and an offline notification until disco
     await page.getByRole("button", { name: "Create invite code" }).click();
     const code = await page.locator("code").innerText();
     await register(peer);
+    await peer.getByRole("button", { name: "Connect", exact: true }).click();
+    await expect(peer.getByLabel("Partner’s invite code")).toBeFocused();
+    await expect(
+      peer.getByText("Enter the invite code your partner shared with you."),
+    ).toBeVisible();
     await peer.getByLabel("Partner’s invite code").fill(code);
     await peer.getByRole("button", { name: "Connect", exact: true }).click();
     await expect(
