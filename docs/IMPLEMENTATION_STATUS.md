@@ -27,3 +27,9 @@ Home links to the partner dashboard. Single-use invite codes expire after 15 min
 Partner details stay in memory while the dashboard is online and visible. The open dashboard rechecks membership every 15 seconds and expires its last response after 25 seconds if refresh stalls. Disconnect deletes membership and notification history on the server. The account database keeps an opaque connection ID and pending notification requests. After workout sync, delivery verifies the original connection and workout and deduplicates by sender, connection and workout.
 
 Hosted additive migration 20261125041818 is applied. Local PostgreSQL integration checks, the existing two-account security suite and the two-account mobile browser flow in Chromium and WebKit passed, including offline completion, notification delivery and revocation.
+
+### Production release verification · 2026-11-25
+
+[PR #3](https://github.com/highoncodeine/gymbunny/pull/3) passed CI and preview checks and merged into main at `f5816a4`. Main CI passed and Vercel marked the production deployment ready. Supabase recorded the Gym Partner migration under version `20261125041818`, matching the committed filename. The release verification reused that migration.
+
+A fresh Chromium test on [production](https://gymbunny-rho.vercel.app/) registered two isolated QA accounts, paired them by invitation, completed a workout offline, requested a notification, and verified delivery after reconnection. The recipient saw completed repetitions and could mark the notification read. Private notes stayed hidden. Disconnection removed the workout from the recipient’s open dashboard. The QA accounts were left disconnected.
