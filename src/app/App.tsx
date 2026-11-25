@@ -1,3 +1,4 @@
+import { Partner } from "../features/partner/Partner";
 import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
@@ -66,6 +67,7 @@ function Pages() {
             <Route path="progress" element={<Progress />} />
             <Route path="settings" element={<Settings />} />
             {[
+              ["partner", <Partner />],
               ["routine/new", <NewRoutine />],
               ["routine/:id", <RoutinePage />],
               ["workouts", <Drafts />],

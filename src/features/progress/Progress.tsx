@@ -1,5 +1,6 @@
+import { NotifyPartner } from "../partner/Partner";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Activity } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -16,6 +17,7 @@ import { Heading, Empty, Section } from "../../components/UI";
 import { localDate, moveDay } from "../../lib/dates";
 import { series, streaks } from "./stats";
 export default function Progress() {
+  const finished = useLocation().state?.finished;
   const s = useStore(),
     [which, choose] = useState(""),
     [measure, metric] = useState(""),
@@ -64,6 +66,7 @@ export default function Progress() {
   return (
     <>
       <Heading title="Training progress" overline="Progress" />
+      {rows.some((r) => r.id === finished) && <NotifyPartner id={finished} />}
       <div className="metrics">
         {[
           [rows.length, "Workouts"],

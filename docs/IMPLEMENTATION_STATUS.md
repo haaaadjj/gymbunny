@@ -19,3 +19,11 @@ The private highoncodeine/gymbunny repository contains the existing history and 
 Usernames accept 3–24 ASCII letters, digits and underscores. Self-service password recovery is unavailable. Keep credentials in a password manager. Local API tests used GoTrue and PostgREST against PostgreSQL via PGlite, which serializes connections. Hosted deployment, native database concurrency, real iOS storage eviction and installed-iPhone update acceptance remain unverified.
 
 [Testing](TESTING.md) · [Setup and deployment](DEPLOYMENT.md) · [Original specification](REQUIREMENTS.md)
+
+## Gym Partner
+
+Home links to the partner dashboard. Single-use invite codes expire after 15 minutes. A connection shares completed history, including earlier completed workouts. Shared streaks use UTC and count completions from the start of the partnership. The current streak remains active through the following day while both partners have time to train.
+
+Partner details stay in memory while the dashboard is online and visible. The open dashboard rechecks membership every 15 seconds and expires its last response after 25 seconds if refresh stalls. Disconnect deletes membership and notification history on the server. The account database keeps an opaque connection ID and pending notification requests. After workout sync, delivery verifies the original connection and workout and deduplicates by sender, connection and workout.
+
+Hosted additive migration 20261125041818 is applied. Local PostgreSQL integration checks, the existing two-account security suite and the two-account mobile browser flow in Chromium and WebKit passed, including offline completion, notification delivery and revocation.

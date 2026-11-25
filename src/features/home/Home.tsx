@@ -1,3 +1,4 @@
+import { PartnerLink } from "../partner/Partner";
 import { Link, useNavigate } from "react-router-dom";
 import {
   CalendarDays,
@@ -126,6 +127,7 @@ export function Home() {
                 <ChevronRight size={16} />
               </button>
             )}
+            <PartnerLink />
             <Link className="item" to="/plan">
               <CalendarDays size={19} />
               <div>Workout calendar</div>

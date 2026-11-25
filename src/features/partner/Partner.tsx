@@ -1,0 +1,324 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Users, ChevronRight } from "lucide-react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { useStore } from "../../app/Store";
+import { Heading, Section } from "../../components/UI";
+import { partnerRpc, queueNotification, rememberPair } from "./api";
+import type { AccountDB } from "../../data/local/db";
+import type { Values } from "../../lib/model";
+
+type Status = { pair: string; unread: number };
+type Workout = {
+  id: string;
+  name: string;
+  end: string;
+  duration: number;
+  blocks: { name: string; sets: Values[] }[];
+};
+type Alert = Pick<Workout, "id" | "name" | "end"> & { seen: boolean };
+type Dashboard = {
+  pair: string;
+  me: string;
+  partner: string;
+  mineToday: boolean;
+  partnerToday: boolean;
+  current: number;
+  longest: number;
+  history: Workout[];
+  alerts: Alert[];
+};
+
+// Partner responses live only while this view is visible and online.
+// Invalidate older requests on navigation, backgrounding and reconnect.
+function usePartnerView<T extends { pair: string }>(
+  db: AccountDB | null,
+  rpc: string,
+  page: number,
+  tick: number,
+) {
+  const [data, set] = useState<T | null | undefined>(undefined);
+  const [error, fail] = useState("");
+  useEffect(() => {
+    let generation = 0;
+    let expiry: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      const version = ++generation;
+      if (!db || document.hidden || !navigator.onLine) {
+        set(undefined);
+        fail("Connect to view Gym Partner.");
+        return;
+      }
+      try {
+        const result = await partnerRpc<T | null>(
+          db,
+          rpc,
+          rpc === "partner_dashboard" ? { page_number: page } : {},
+        );
+        if (version !== generation) return;
+        clearTimeout(expiry);
+        expiry = setTimeout(() => {
+          set(undefined);
+          fail("Connection expired. Refresh to view your partner.");
+        }, 25000);
+        set(result);
+        fail("");
+        await rememberPair(db, result?.pair ?? null);
+      } catch {
+        if (version === generation) {
+          set(undefined);
+          fail("Gym Partner is unavailable. Reconnect to try again.");
+        }
+      }
+    }
+    function reset() {
+      set(undefined);
+      void refresh();
+    }
+    reset();
+    const timer = setInterval(refresh, 15000);
+    window.addEventListener("offline", reset);
+    window.addEventListener("online", reset);
+    window.addEventListener("pagehide", reset);
+    window.addEventListener("pageshow", reset);
+    document.addEventListener("visibilitychange", reset);
+    return () => {
+      generation++;
+      clearInterval(timer);
+      clearTimeout(expiry);
+      window.removeEventListener("offline", reset);
+      window.removeEventListener("online", reset);
+      window.removeEventListener("pagehide", reset);
+      window.removeEventListener("pageshow", reset);
+      document.removeEventListener("visibilitychange", reset);
+    };
+  }, [db, rpc, page, tick]);
+  return { data, error };
+}
+export function PartnerLink() {
+  const { db } = useStore();
+  const { data } = usePartnerView<Status>(db, "partner_status", 0, 0);
+  return (
+    <Link className="item" to="/partner">
+      <Users size={19} />
+      <div>
+        Gym Partner
+        {data?.unread ? <strong> · {data.unread} unread</strong> : null}
+      </div>
+      <ChevronRight size={16} />
+    </Link>
+  );
+}
+export function NotifyPartner({ id }: { id: string }) {
+  const { db, act, sync } = useStore();
+  const pair = useLiveQuery(() => db?.meta.get("partner-id"), [db]);
+  const [queued, set] = useState("");
+  if (!db || !pair) return null;
+  return (
+    <button
+      className="button tonal"
+      disabled={queued === id}
+      onClick={() =>
+        void act(async () => {
+          await queueNotification(db, id);
+          set(id);
+          sync.retry();
+        })
+      }
+    >
+      {queued === id ? "Notification requested" : "Notify partner"}
+    </button>
+  );
+}
+export function Partner() {
+  const { db, act } = useStore();
+  const [page, setPage] = useState(0),
+    [tick, reload] = useState(0),
+    [code, setCode] = useState(""),
+    [invite, setInvite] = useState(""),
+    [busy, setBusy] = useState(false);
+  const { data, error } = usePartnerView<Dashboard>(
+    db,
+    "partner_dashboard",
+    page,
+    tick,
+  );
+  const refresh = () => reload((i) => i + 1);
+  async function change(action: string) {
+    if (!db || busy) return;
+    setBusy(true);
+    await act(async () => {
+      const result = await partnerRpc<string | null>(db, "partner_connection", {
+        action,
+        code,
+        expected_pair: data?.pair ?? null,
+      });
+      setInvite(action === "invite" ? (result ?? "") : "");
+      setCode("");
+      setPage(0);
+      if (action !== "invite") await rememberPair(db, result);
+      refresh();
+    });
+    setBusy(false);
+  }
+  return (
+    <div className="narrow">
+      <Heading title="Gym Partner" />
+      {error ? (
+        <div className="panel">
+          <p>{error}</p>
+          <button className="link" onClick={refresh}>
+            Retry
+          </button>
+        </div>
+      ) : data === undefined ? (
+        <p>Checking connection…</p>
+      ) : !data ? (
+        <div className="panel stack">
+          <h2>Connect with a partner</h2>
+          <p>
+            Both of you can view each other’s completed workout history. Workout
+            notes stay private.
+          </p>
+          <button
+            className="button tonal"
+            disabled={busy}
+            onClick={() => void change("invite")}
+          >
+            Create invite code
+          </button>
+          {invite && (
+            <p>
+              Share this code within 15 minutes{" "}
+              <code style={{ overflowWrap: "anywhere" }}>{invite}</code>
+            </p>
+          )}
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void change("join");
+            }}
+          >
+            <label>
+              Partner’s invite code
+              <input
+                value={code}
+                required
+                autoCapitalize="none"
+                onChange={(e) => setCode(e.target.value)}
+              />
+            </label>
+            <button className="button" disabled={busy || !code.trim()}>
+              Connect
+            </button>
+          </form>
+        </div>
+      ) : (
+        <>
+          <div className="panel stack">
+            <h2>Today · UTC</h2>
+            <p>
+              {data.me} · {data.mineToday ? "Completed" : "No workout yet"}
+            </p>
+            <p>
+              {data.partner} ·{" "}
+              {data.partnerToday ? "Completed" : "No workout yet"}
+            </p>
+            <h3>Shared streak</h3>
+            <p>
+              {data.current} days current · {data.longest} days longest
+            </p>
+          </div>
+          <Section title="Notifications">
+            {data.alerts.some((a) => !a.seen) && (
+              <button
+                className="link"
+                onClick={() =>
+                  void act(async () => {
+                    await partnerRpc(db!, "partner_read", {
+                      expected_pair: data.pair,
+                      workout_ids: data.alerts
+                        .filter((a) => !a.seen)
+                        .map((a) => a.id),
+                    });
+                    refresh();
+                  })
+                }
+              >
+                Mark all as read
+              </button>
+            )}
+            {data.alerts.map((a) => (
+              <p key={a.id}>
+                {!a.seen && <strong>Unread · </strong>}
+                {a.name} · {new Date(a.end).toLocaleString()}
+              </p>
+            ))}
+            {!data.alerts.length && <p>No notifications yet.</p>}
+          </Section>
+          <Section title={data.partner + "’s workout history"}>
+            <div className="stack">
+              {data.history.map((w) => (
+                <details className="panel" key={w.id}>
+                  <summary>
+                    {w.name} · {new Date(w.end).toLocaleString()}
+                  </summary>
+                  <p>
+                    {Math.floor(w.duration / 60)} min{" "}
+                    {Math.floor(w.duration % 60)} s
+                  </p>
+                  {w.blocks.map((b, i) => (
+                    <div key={i}>
+                      <h3>{b.name}</h3>
+                      <ol>
+                        {b.sets.map((s, j) => (
+                          <li key={j}>
+                            {[
+                              s.kg !== null && s.kg + " kg",
+                              s.reps !== null && s.reps + " reps",
+                              s.seconds !== null && s.seconds + " s",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ))}
+                </details>
+              ))}
+              {!data.history.length && (
+                <p>No completed workouts on this page.</p>
+              )}
+              <div className="row">
+                {page > 0 && (
+                  <button className="link" onClick={() => setPage(page - 1)}>
+                    Previous
+                  </button>
+                )}
+                {data.history.length === 20 && (
+                  <button className="link" onClick={() => setPage(page + 1)}>
+                    Next
+                  </button>
+                )}
+              </div>
+            </div>
+          </Section>
+          <button
+            className="link danger"
+            disabled={busy}
+            onClick={() => {
+              if (
+                confirm("Disconnect and end workout sharing for both accounts?")
+              )
+                void change("disconnect");
+            }}
+          >
+            Disconnect partner
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
