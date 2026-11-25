@@ -1,3 +1,4 @@
+import { NotifyPartner } from "../partner/Partner";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useStore } from "../../app/Store";
@@ -238,13 +239,14 @@ export function Workout() {
         </div>
       </Section>
       <div className="section row wrap">
+        {!active && <NotifyPartner id={row.id} />}
         {active && (
           <button
             className="button"
             onClick={() =>
               void s.act(async () => {
                 await finishSession(db, row.id);
-                nav("/progress");
+                nav("/progress", { state: { finished: row.id } });
               })
             }
           >

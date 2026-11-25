@@ -1,3 +1,4 @@
+import { deliverNotifications } from "../../features/partner/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { type AccountDB } from "../local/db";
@@ -27,6 +28,7 @@ export function useSync(db: AccountDB | null) {
       const remote = await connected(db.owner, needsRefresh);
       if (needsRefresh) refreshed.current = Date.now();
       await synchronize(db, remote);
+      await deliverNotifications(db);
       setStatus("Synced");
     };
     const work = async () => {

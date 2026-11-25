@@ -1,10 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cloud } from "../remote/client";
 import { pageSize, type Transport } from "./engine";
-export async function connected(
-  owner: string,
-  refresh: boolean,
-): Promise<Transport> {
+export async function accountClient(owner: string, refresh: boolean) {
   if (!cloud) throw Error("Sign in to synchronize.");
   const client = cloud;
   const current = refresh
@@ -17,7 +14,13 @@ export async function connected(
   // Send all requests with this verified session token, including if another tab switches accounts mid-sync.
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  const api = createClient(url, key, { accessToken: async () => token });
+  return createClient(url, key, { accessToken: async () => token });
+}
+export async function connected(
+  owner: string,
+  refresh: boolean,
+): Promise<Transport> {
+  const api = await accountClient(owner, refresh);
   return {
     async push(op) {
       const { data, error } = await api.rpc("apply_training_operation", {
