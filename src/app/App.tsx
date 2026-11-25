@@ -1,3 +1,4 @@
+import { Review } from "../features/workouts/Review";
 import { Partner } from "../features/partner/Partner";
 import { lazy, Suspense, useEffect } from "react";
 import {
@@ -71,6 +72,7 @@ function Pages() {
               ["routine/new", <NewRoutine />],
               ["routine/:id", <RoutinePage />],
               ["workouts", <Drafts />],
+              ["workout/:id/review", <Review />],
               ["workout/:id", <Workout />],
               ["exercises/new", <Custom />],
               ["exercises/:id/edit", <Custom />],

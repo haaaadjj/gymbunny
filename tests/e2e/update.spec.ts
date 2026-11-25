@@ -44,7 +44,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await page
       .getByRole("button", { name: "Add Exercise", exact: true })
       .click();
-    await page.getByLabel("Repetitions").fill("6");
+
     await page.getByRole("button", { name: "Complete Set 1" }).click();
     const html = join(directory, "index.html"),
       sw = join(directory, "sw.js");
@@ -74,6 +74,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await expect(page.getByLabel("Workout name")).toHaveValue("Upgrade draft");
     await context.setOffline(true);
     await page.getByRole("button", { name: "Finish Workout" }).click();
+    await page.getByRole("button", { name: "Save as Routine" }).click();
     await expect(
       page.getByRole("link", { name: /Upgrade draft/ }),
     ).toBeVisible();

@@ -1,3 +1,6 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { reviewKey } from "./reviewTargets";
+import { markSet } from "./sets";
 import { NotifyPartner } from "../partner/Partner";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -107,6 +110,10 @@ export function Workout() {
     nav = useNavigate();
   const sessions = activeRows(s.rows, "session"),
     row = sessions.find((r) => r.id === id);
+  const review = useLiveQuery(
+    () => (id ? s.db?.meta.get(reviewKey(id)) : undefined),
+    [id, s.db],
+  );
   if (!row || !s.db)
     return <p>{s.loading ? "Loading workout…" : "Workout unavailable."}</p>;
   const v = row.data,
@@ -115,7 +122,9 @@ export function Workout() {
   function mutate(fn: (v: Session) => Session) {
     void s.act(() =>
       edit(db, "session", row!.id, (old) => {
-        const next = fn(old!);
+        if (!old || old.state !== v.state)
+          throw Error("Workout state changed. Reopen this workout.");
+        const next = fn(old);
         if (
           next.state === "finished" &&
           !next.blocks.some((b) => b.sets.some((t) => t.done))
@@ -214,7 +223,7 @@ export function Workout() {
                     blocks: v.blocks.filter((x) => x.id !== b.id),
                   }))
                 }
-                toggle={(id) =>
+                mark={(id, status) =>
                   mutate((v) => {
                     let rest = v.timer;
                     const blocks = v.blocks.map((x) =>
@@ -224,9 +233,10 @@ export function Workout() {
                             ...x,
                             sets: x.sets.map((t) => {
                               if (t.id !== id) return t;
-                              if (active && !t.done && s.prefs.autoRest)
+                              const next = markSet(x.type, t, status);
+                              if (next.done && s.prefs.autoRest)
                                 rest = timer(x.rest ?? s.prefs.rest);
-                              return { ...t, done: !t.done };
+                              return next;
                             }),
                           },
                     );
@@ -239,6 +249,11 @@ export function Workout() {
         </div>
       </Section>
       <div className="section row wrap">
+        {!active && review?.value !== "closed" && (
+          <Link className="button tonal" to={"/workout/" + row.id + "/review"}>
+            Review Workout
+          </Link>
+        )}
         {!active && <NotifyPartner id={row.id} />}
         {active && (
           <button
@@ -246,7 +261,7 @@ export function Workout() {
             onClick={() =>
               void s.act(async () => {
                 await finishSession(db, row.id);
-                nav("/progress", { state: { finished: row.id } });
+                nav("/workout/" + row.id + "/review", { replace: true });
               })
             }
           >

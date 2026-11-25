@@ -54,3 +54,48 @@ export function formatValues(
     reps
   );
 }
+
+export type WorkoutSet = Block["sets"][number];
+export type SetStatus = "Pending" | "Completed" | "Partial" | "Skipped";
+export function planned(type: Block["type"], set: WorkoutSet): Values {
+  return {
+    reps: type === "timed" ? null : set.target.reps || 8,
+    seconds: type === "timed" ? set.target.seconds || 30 : null,
+    kg: type === "bodyweight" || type === "timed" ? null : (set.target.kg ?? 0),
+  };
+}
+export function setStatus(type: Block["type"], set: WorkoutSet): SetStatus {
+  if (!set.done) return set.skipped ? "Skipped" : "Pending";
+  const k = type === "timed" ? "seconds" : "reps";
+  // Older logs without a target have no planned amount to compare against.
+  if (set.target[k] === null && set.skipped === undefined) return "Completed";
+  return (set.actual[k] ?? 0) < planned(type, set)[k]!
+    ? "Partial"
+    : "Completed";
+}
+export function markSet(
+  type: Block["type"],
+  set: WorkoutSet,
+  status: SetStatus,
+): WorkoutSet {
+  const target = planned(type, set),
+    k = type === "timed" ? "seconds" : "reps";
+  if (status === "Pending" || status === "Skipped")
+    return {
+      ...set,
+      done: false,
+      skipped: status === "Skipped",
+      actual: blankValues(),
+    };
+  if (status === "Partial" && target[k]! <= 1) return set;
+  return {
+    ...set,
+    done: true,
+    skipped: false,
+    actual: {
+      ...target,
+      kg: set.actual.kg ?? target.kg,
+      [k]: target[k]! - (status === "Partial" ? 1 : 0),
+    },
+  };
+}

@@ -53,6 +53,7 @@ const set = z.object({
   target: valuesSchema,
   actual: valuesSchema,
   done: z.boolean(),
+  skipped: z.boolean().optional(),
 });
 const block = z.object({
   id,

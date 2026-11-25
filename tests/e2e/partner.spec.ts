@@ -50,7 +50,7 @@ test("partners share a synced completion and an offline notification until disco
     await page
       .getByRole("button", { name: "Add Exercise", exact: true })
       .click();
-    await page.getByLabel("Repetitions").fill("8");
+
     await page.getByRole("button", { name: "Complete Set 1" }).click();
     await context.setOffline(true);
     await page.getByRole("button", { name: "Finish Workout" }).click();

@@ -61,7 +61,16 @@ export async function startWorkout(
     const id = await edit(db, "session", uuid(), () => ({
       name: r?.name ?? "Quick workout",
       notes: r?.notes ?? "",
-      blocks: copyBlocks(r?.blocks ?? []),
+      // Nested IDs are scoped to their record. Retain them to match future targets.
+      blocks: structuredClone(r?.blocks ?? []).map((b) => ({
+        ...b,
+        sets: b.sets.map((t) => ({
+          ...t,
+          actual: { ...t.target },
+          done: false,
+          skipped: false,
+        })),
+      })),
       state: "active",
       start: new Date().toISOString(),
       end: null,
