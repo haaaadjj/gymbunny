@@ -23,7 +23,7 @@ Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env.local. Apply the
 | npm run test:e2e | Playwright Chromium and WebKit, using the local test backend |
 | npm run import:exercises -- --check | Verify frozen catalog against pinned source |
 
-To reproduce the frozen catalog, run `npm run import:exercises`. Keep the input snapshot pinned. The app's default accent is lavender and weight unit is kilograms. Open Settings for appearance, rest timers and synchronization conflicts. On iPhone, use Safari’s Share menu and **Add to Home Screen** after visiting the HTTPS site. Open online and wait for initial synchronization before relying on offline use.
+To reproduce the frozen catalog, run `npm run import:exercises`. Keep the input snapshot pinned. The app's default accent is graphite and weight unit is kilograms. Open Settings for appearance, rest timers and synchronization conflicts. On iPhone, use Safari’s Share menu and **Add to Home Screen** after visiting the HTTPS site. Open online and wait for initial synchronization before relying on offline use.
 
 ## Project layout
 - src/app and src/components contain routes, identity-bound state and shared controls.

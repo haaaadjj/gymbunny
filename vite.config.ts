@@ -19,8 +19,8 @@ export default defineConfig({
         id: "/",
         start_url: "/",
         display: "standalone",
-        background_color: "#f8f8fb",
-        theme_color: "#f8f8fb",
+        background_color: "#f7f7f7",
+        theme_color: "#f7f7f7",
         icons: [192, 512].map((size) => ({
           src: "/icons/icon-" + size + ".png",
           sizes: size + "x" + size,

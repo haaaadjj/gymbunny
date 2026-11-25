@@ -1,14 +1,17 @@
 @import "tailwindcss";
 :root {
-  --bg: #f7f7fa;
+  --bg: #f7f7f7;
   --surface: #fff;
-  --sub: #f2f1f6;
-  --text: #25232d;
-  --muted: #64616e;
-  --border: #e3e1e9;
-  --accent: #9471c9;
+  --sub: #ededed;
+  --text: #212121;
+  --muted: #616161;
+  --border: #dedede;
+  --accent: #717171;
   --accent-fg: #000;
   --danger: #a52e42;
+  --accent-ink: var(--text);
+  accent-color: var(--accent-ink);
+  background: var(--bg);
   color-scheme: light;
   font:
     16px/1.48 -apple-system,
@@ -16,27 +19,15 @@
     "Segoe UI",
     sans-serif;
 }
-:root[data-mode="dark"] {
-  --bg: #19181e;
-  --surface: #242329;
-  --sub: #302e37;
-  --text: #f5f3f7;
-  --muted: #bcb7c6;
-  --border: #45404d;
+:root[data-appearance="dark"] {
+  --bg: #000000;
+  --surface: #141414;
+  --sub: #242424;
+  --text: #f5f5f5;
+  --muted: #bcbcbc;
+  --border: #404040;
   --danger: #ff929e;
   color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root[data-mode="system"] {
-    --bg: #19181e;
-    --surface: #242329;
-    --sub: #302e37;
-    --text: #f5f3f7;
-    --muted: #bcb7c6;
-    --border: #45404d;
-    --danger: #ff929e;
-    color-scheme: dark;
-  }
 }
 * {
   box-sizing: border-box;
@@ -80,8 +71,9 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 3px solid var(--text);
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--accent-ink);
   outline-offset: 3px;
 }
 h1,
@@ -179,8 +171,8 @@ small {
 }
 .tabs a.active,
 .soft {
-  background: color-mix(in srgb, var(--accent) 17%, var(--surface));
-  color: var(--text);
+  background: var(--sub);
+  color: var(--accent-ink);
 }
 .profile,
 .icon {
@@ -276,7 +268,7 @@ small {
   place-content: center;
   border-radius: 14px;
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+  background: var(--sub);
   flex-shrink: 0;
 }
 .empty > .button {
@@ -312,7 +304,7 @@ small {
   font-size: 0.91rem;
 }
 .week-cell.today b {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
 }
 .week-cell.done b {
   background: var(--accent);
@@ -661,9 +653,19 @@ a {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-ink);
 }
 .home .week-cell.today b {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--accent-ink);
   background: var(--sub);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.link:not(.danger),
+.item:hover svg,
+.icon[aria-pressed="true"]:not(.checked) {
+  color: var(--accent-ink);
 }
