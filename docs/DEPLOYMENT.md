@@ -12,7 +12,7 @@ Vercel Hobby supports personal noncommercial hosting and listed 100 GB fast tran
 There is no self-service recovery. Store the password in a password manager. A new registration receives a different UUID and cannot recover another account's workouts. Browser data is locally partitioned and subject to origin storage eviction. A signed-out user needs connectivity to authenticate again.
 
 ## Connection status
-GitHub repository URL, Vercel production URL and branch preview URL are pending owner authorization. The local project has no remote or Vercel project link. Record the actual provider URLs here and in the README after successful connection, deployment and HTTPS checks.
+Private repository: [highoncodeine/gymbunny](https://github.com/highoncodeine/gymbunny). Supabase Free project: [gymbunny](https://supabase.com/dashboard/project/tiwmwlbqpolnkxhndejx). All four migrations were applied; their recorded versions match the SQL filenames. The seed contains 302 IDs. Public production and preview URLs are pending Vercel GitHub Login Connection and repository access.
 
 ## Git and environment setup
 Authorize GitHub, Supabase and Vercel on the intended personal accounts. Check for an existing private gymbunny repository before creating one. For a new repository, create it empty, add its GitHub-provided clone URL as origin, and push the existing main history and release branch. For an existing repository, fetch and inspect its history first. Avoid force pushes or replacing an unrelated history. Grant the Vercel GitHub integration access to this repository and import it into the owner's Hobby account.
