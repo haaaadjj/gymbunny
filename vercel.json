@@ -35,5 +35,6 @@
         }
       ]
     }
-  ]
+  ],
+  "installCommand": "npm ci"
 }

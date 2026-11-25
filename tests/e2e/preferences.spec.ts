@@ -10,6 +10,24 @@ test("appearance, text-only catalog and mobile shell survive offline reopening",
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
   await expect(page.getByLabel("Custom hex color")).toHaveValue("#c74750");
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await expect(page.locator(".heading-context")).toHaveCSS(
+    "text-decoration-line",
+    "none",
+  );
+  await expect(page.locator(".today-workout img")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Start workout", exact: true }),
+  ).toHaveCSS("background-color", "rgb(199, 71, 80)");
+  await expect(
+    page.getByRole("navigation", { name: "Main" }).getByRole("link"),
+  ).toHaveCount(4);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await page.getByRole("link", { name: "Exercises", exact: true }).click();
   await page.getByLabel("Search exercises").fill("Romanian Deadlift");
   await page

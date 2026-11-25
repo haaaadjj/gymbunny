@@ -29,8 +29,11 @@ To reproduce the frozen catalog, run `npm run import:exercises`. Keep the input 
 - src/app and src/components contain routes, identity-bound state and shared controls.
 - src/features contains accounts, home, the text exercise library, routines, recommendations, calendar, live training, progress and settings.
 - src/data contains Dexie transactions, the Supabase client and revision-based synchronization.
-- public/catalog contains the frozen release and attribution. public/icons and public/art provide the shell assets.
+- public/catalog contains the frozen release and attribution. public/icons contains the bunny icons.
 - supabase/migrations and supabase/tests contain schema, ownership guards and direct API regressions.
 - scripts/import-exercises contains the pinned importer and database ID seed. tests contains unit, integration and browser checks.
 
 [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [Sync protocol](docs/SYNC_PROTOCOL.md) · [Catalog provenance](docs/MEDIA_LICENSES.md) · [Deployment](docs/DEPLOYMENT.md) · [Test instructions](docs/TESTING.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+
+## Delivery
+Private GitHub URL, production URL and Vercel branch preview URL are pending provider connection. The GitHub workflow verifies pushes and pull requests. After native Git integration is connected, Vercel builds feature previews and deploys verified main commits. Keep preview and production Supabase credentials scoped separately. See the [deployment, migration and rollback guide](docs/DEPLOYMENT.md) and [contributor instructions](AGENTS.md).

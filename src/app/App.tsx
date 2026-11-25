@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -7,7 +7,7 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { registerSW } from "virtual:pwa-register";
+import { UpdatePrompt } from "../pwa/UpdatePrompt";
 import { Layout } from "../components/Layout";
 import { IdentityProvider, useIdentity } from "../features/auth/identity";
 import { StoreProvider, useStore } from "./Store";
@@ -36,15 +36,7 @@ function Private({ children }: { children: React.ReactNode }) {
 }
 function Shell() {
   const s = useStore();
-  const [update, setUpdate] = useState<
-    ((reload?: boolean) => Promise<void>) | null
-  >(null);
   useEffect(() => {
-    const reload = registerSW({
-      onNeedRefresh() {
-        setUpdate(() => reload);
-      },
-    });
     if (s.db) void navigator.storage?.persist?.().catch(() => {});
   }, [s.db]);
   return (
@@ -54,20 +46,7 @@ function Shell() {
           {s.error} <button onClick={s.clearError}>Dismiss</button>
         </div>
       )}
-      {update &&
-        !s.sync.count &&
-        !s.loading &&
-        !s.rows.some(
-          (r) =>
-            !r.deleted &&
-            r.kind === "session" &&
-            "state" in r.data &&
-            r.data.state === "active",
-        ) && (
-          <button className="notice" onClick={() => void update(true)}>
-            Update available · reload
-          </button>
-        )}
+      <UpdatePrompt />
       <Layout />
     </>
   );

@@ -10,9 +10,7 @@ export function releaseAssets(): Plugin {
         "catalog/exercises.json",
         "catalog/credits.html",
         "catalog/attribution.json",
-        ...["icons", "art"].flatMap((dir) =>
-          readdirSync("public/" + dir).map((name) => dir + "/" + name),
-        ),
+        ...readdirSync("public/icons").map((name) => "icons/" + name),
       ];
       for (const fileName of files)
         this.emitFile({
