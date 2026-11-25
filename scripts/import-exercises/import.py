@@ -96,18 +96,18 @@ def credits_page(records):
                 f'<a href="{esc(LICENSES[item["license"]])}">{esc(item["license"])}</a>. '
                 f'{esc(item["changes"])}</p>'
             )
-            for key, label in [("authorUrl", "Creator"), ("objectUrl", "Credited source"), ("derivativeUrl", "Earlier work")]:
+            for key, label in [("authorUrl", "Creator"), ("objectUrl", "Credited Source"), ("derivativeUrl", "Earlier Work")]:
                 if item.get(key, "").startswith(("https://", "http://")):
                     sections.append(f'<a href="{esc(item[key])}">{label}</a> ')
         toc.append(f'<section id="{row["id"]}"><h2>{esc(row["name"])}</h2>{"".join(sections)}</section>')
     return (
         '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" '
-        'content="width=device-width,initial-scale=1"><title>Exercise credits · GymBunny</title>'
+        'content="width=device-width,initial-scale=1"><title>Exercise Credits · GymBunny</title>'
         '<style>html{color-scheme:light dark}body{font:1rem/1.55 -apple-system,BlinkMacSystemFont,'
         'system-ui,sans-serif;margin:0 auto;padding:1.5rem;max-width:48rem}section{padding:.6rem 0 1rem;'
         'border-bottom:1px solid GrayText;scroll-margin-top:1rem}a{color:LinkText;overflow-wrap:anywhere}'
-        'p{overflow-wrap:anywhere}</style><main><a href="/exercises">Back to exercises</a>'
-        '<h1>Exercise credits</h1><p>Each adapted entry and media file is distributed under the '
+        'p{overflow-wrap:anywhere}</style><main><a href="/exercises">Back to Exercises</a>'
+        '<h1>Exercise Credits</h1><p>Each adapted entry and media file is distributed under the '
         'license shown alongside its creator. Downloaded packs contain the same media used here.</p>'
         + "".join(toc) + "</main></html>\n"
     ).encode()

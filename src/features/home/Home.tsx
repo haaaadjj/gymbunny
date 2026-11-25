@@ -52,15 +52,15 @@ export function Home() {
   const monday = moveDay(today, -((asDate(today).getDay() + 6) % 7));
   return (
     <div className="home">
-      <Heading title="Training overview" overline={prettyDate(today)} />
+      <Heading title="Training Overview" overline={prettyDate(today)} />
       <section className="today-workout">
         <div className="today-details">
           <div className="eyebrow">
-            <CalendarDays size={16} /> Today’s workout
+            <CalendarDays size={16} /> Today’s Workout
           </div>
           <h2>
             {active.length > 1
-              ? "Choose a draft"
+              ? "Choose a Draft"
               : (active[0]?.data.name ??
                 routine?.data.name ??
                 "No workout scheduled")}
@@ -78,18 +78,18 @@ export function Home() {
         </div>
         <button className="button" onClick={() => start()}>
           <Play size={16} />
-          {active.length ? "Resume workout" : "Start workout"}
+          {active.length ? "Resume Workout" : "Start Workout"}
         </button>
       </section>
       <div className="home-grid">
-        <Section title="Weekly activity">
+        <Section title="Weekly Activity">
           <div className="panel">
             <div className="spread">
               <div className="row">
                 <Flame size={21} />
-                <h3>{st.current}-day streak</h3>
+                <h3>{st.current}-Day Streak</h3>
               </div>
-              <small>This week</small>
+              <small>This Week</small>
             </div>
             <div className="week" aria-label="Training days this week">
               {Array.from({ length: 7 }, (_, i) => moveDay(monday, i)).map(
@@ -114,7 +114,7 @@ export function Home() {
             </div>
           </div>
         </Section>
-        <Section title="Quick actions">
+        <Section title="Quick Actions">
           <div className="list">
             {!active.length && routine && (
               <button className="item" onClick={() => start(true)}>
@@ -122,7 +122,7 @@ export function Home() {
                   <Dumbbell />
                 </span>
                 <div>
-                  <strong>Start empty workout</strong>
+                  <strong>Start Empty Workout</strong>
                 </div>
                 <ChevronRight size={16} />
               </button>
@@ -130,13 +130,13 @@ export function Home() {
             <PartnerLink />
             <Link className="item" to="/plan">
               <CalendarDays size={19} />
-              <div>Workout calendar</div>
+              <div>Workout Calendar</div>
               <ChevronRight size={16} />
             </Link>
             <Link className="item" to="/exercises">
               <BookOpen size={19} />
               <div>
-                <strong>Browse exercises</strong>
+                <strong>Browse Exercises</strong>
               </div>
               <ChevronRight size={16} />
             </Link>
@@ -144,11 +144,11 @@ export function Home() {
         </Section>
       </div>
       <Section
-        title="Saved routines"
+        title="Saved Routines"
         action={
           <Link className="link" to="/routine/new">
             <Plus size={17} />
-            New routine
+            New Routine
           </Link>
         }
       >

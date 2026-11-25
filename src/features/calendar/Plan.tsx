@@ -88,7 +88,7 @@ function ScheduleForm({
           />
         </label>
       )}
-      <button className="button">Save schedule</button>
+      <button className="button">Save Schedule</button>
     </form>
   );
 }
@@ -126,7 +126,7 @@ export function Plan() {
           <h3>{name(o)}</h3>
           {history ? (
             <Link className="link" to={"/workout/" + history.id}>
-              View completed workout
+              View Completed Workout
             </Link>
           ) : (
             <button
@@ -138,13 +138,13 @@ export function Plan() {
                 })
               }
             >
-              Start workout
+              Start Workout
             </button>
           )}
         </div>
         {!history && (
           <details>
-            <summary>Schedule options</summary>
+            <summary>Schedule Options</summary>
             <div className="stack">
               <label className="field">
                 Move occurrence to
@@ -157,13 +157,13 @@ export function Plan() {
                 />
               </label>
               {[
-                ["Move occurrence", to],
-                ["Cancel occurrence", null],
+                ["Move Occurrence", to],
+                ["Cancel Occurrence", null],
               ].map(([label, value]) => (
                 <button
                   className="button secondary"
                   key={label}
-                  disabled={label === "Move occurrence" && !to}
+                  disabled={label === "Move Occurrence" && !to}
                   onClick={() =>
                     void s.act(async () => {
                       if (s.db)
@@ -179,7 +179,7 @@ export function Plan() {
                 </button>
               ))}
               <button className="link" onClick={() => open(o.scheduleId)}>
-                Edit schedule
+                Edit Schedule
               </button>
               <button
                 className="link danger"
@@ -190,7 +190,7 @@ export function Plan() {
                   })
                 }
               >
-                Cancel entire schedule
+                Cancel Entire Schedule
               </button>
             </div>
           </details>
@@ -201,7 +201,7 @@ export function Plan() {
   return (
     <>
       <Heading
-        title="Workout plan"
+        title="Workout Plan"
         overline="Plan"
         action={
           <button
@@ -211,7 +211,7 @@ export function Plan() {
             }}
           >
             <Plus size={17} />
-            Schedule workout
+            Schedule Workout
           </button>
         }
       />
@@ -221,7 +221,7 @@ export function Plan() {
           <div className="row">
             <button
               className="icon"
-              aria-label="Previous month"
+              aria-label="Previous Month"
               onClick={() => select(shiftMonth(day, -1))}
             >
               <ChevronLeft />
@@ -231,7 +231,7 @@ export function Plan() {
             </button>
             <button
               className="icon"
-              aria-label="Next month"
+              aria-label="Next Month"
               onClick={() => select(shiftMonth(day, 1))}
             >
               <ChevronRight />
@@ -269,7 +269,7 @@ export function Plan() {
       </div>
       {form && (
         <Section
-          title={target ? "Edit schedule" : "Schedule workout"}
+          title={target ? "Edit Schedule" : "Schedule Workout"}
           action={
             <button className="link" onClick={() => open(null)}>
               Close
@@ -298,7 +298,7 @@ export function Plan() {
               />
             ) : (
               <Link className="link" to="/routine/new">
-                Create your first routine to schedule it
+                Create Your First Routine to Schedule It
               </Link>
             )}
           </div>
@@ -330,17 +330,17 @@ export function Plan() {
         </div>
       </Section>
       <Section
-        title="Saved routines"
+        title="Saved Routines"
         action={
           <Link className="link" to="/routine/new">
-            Create routine
+            Create Routine
           </Link>
         }
       >
         <RoutineList rows={routines} />
       </Section>
       {!!upcoming.length && (
-        <Section title="Coming up">
+        <Section title="Coming Up">
           <div className="list">
             {upcoming.map((o) => (
               <button

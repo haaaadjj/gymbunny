@@ -113,7 +113,7 @@ export function UpdatePrompt() {
         })
       }
     >
-      Update available · reload
+      Update available · Reload
     </button>
   );
 }

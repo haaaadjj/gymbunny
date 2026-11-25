@@ -11,10 +11,10 @@ export function AuthPage() {
     [confirm, repeat] = useState(""),
     [msg, status] = useState(""),
     [busy, wait] = useState(false);
-  const title = register ? "Create account" : "Sign in";
+  const title = register ? "Create Account" : "Sign In";
   return (
     <div className="narrow">
-      <Heading title={title} overline="Your account" />
+      <Heading title={title} overline="Your Account" />
       <form
         className="panel stack"
         onSubmit={async (e) => {
@@ -111,7 +111,7 @@ export function AuthPage() {
             repeat("");
           }}
         >
-          {register ? "Use existing account" : "Create an account"}
+          {register ? "Use Existing Account" : "Create an Account"}
         </button>
       </form>
     </div>

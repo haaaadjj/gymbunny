@@ -47,12 +47,12 @@ export default function Progress() {
         ? ["Reps"]
         : ex.type === "assisted"
           ? ["Assistance", "Reps"]
-          : ["Heaviest set", "Reps", "Volume"];
+          : ["Heaviest Set", "Reps", "Volume"];
   const m = metrics.includes(measure) ? measure : metrics[0],
     unit =
       m === "Volume"
         ? s.prefs.unit + "·reps"
-        : ["Heaviest set", "Assistance"].includes(m)
+        : ["Heaviest Set", "Assistance"].includes(m)
           ? s.prefs.unit
           : m.toLowerCase();
   const data = series(
@@ -65,7 +65,7 @@ export default function Progress() {
   );
   return (
     <>
-      <Heading title="Training progress" overline="Progress" />
+      <Heading title="Training Progress" overline="Progress" />
       {rows.some((r) => r.id === finished) && <NotifyPartner id={finished} />}
       <div className="metrics">
         {[
@@ -150,7 +150,7 @@ export default function Progress() {
                   </LineChart>
                 </ResponsiveContainer>
                 <details>
-                  <summary>Chart values</summary>
+                  <summary>Chart Values</summary>
                   {data.map((p) => (
                     <p key={p.day}>
                       {p.day} · {p.value} {unit}
@@ -164,7 +164,7 @@ export default function Progress() {
           </div>
         </Section>
       )}
-      <Section title="Workout history">
+      <Section title="Workout History">
         {rows.length ? (
           <div className="list">
             {rows.map((r) => (
@@ -184,7 +184,7 @@ export default function Progress() {
             ))}
           </div>
         ) : (
-          <Empty icon={<Activity />} title="Your history starts here">
+          <Empty icon={<Activity />} title="Your History Starts Here">
             Completed workouts will appear here.
           </Empty>
         )}

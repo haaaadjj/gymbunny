@@ -17,11 +17,11 @@ export function Layout() {
   return (
     <>
       <a className="skip" href="#main">
-        Skip to content
+        Skip to Content
       </a>
       <header className="top">
         <div className="shell top-inner">
-          <Link to="/" aria-label="GymBunny home">
+          <Link to="/" aria-label="GymBunny Home">
             <Brand />
           </Link>
           <nav className="tabs" aria-label="Main">
@@ -34,7 +34,7 @@ export function Layout() {
           </nav>
           <Link
             className="profile"
-            aria-label="Profile and settings"
+            aria-label="Profile and Settings"
             to="/settings"
           >
             <UserRound size={20} />

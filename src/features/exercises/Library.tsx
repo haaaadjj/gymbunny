@@ -28,12 +28,12 @@ export function Library() {
   return (
     <>
       <Heading
-        title="Exercise library"
+        title="Exercise Library"
         overline="Exercises"
         action={
           <Link className="button secondary" to="/exercises/new">
             <Plus size={18} />
-            Custom exercise
+            Custom Exercise
           </Link>
         }
       />
@@ -65,7 +65,7 @@ export function Library() {
         <details>
           <summary>
             <SlidersHorizontal size={16} className="inline" /> Muscle and
-            equipment filters
+            Equipment Filters
           </summary>
           <div className="cols">
             <label className="field">
@@ -135,7 +135,7 @@ export function Library() {
           ))}
         </div>
         {s.catalog.length > 0 && !items.length && (
-          <Empty icon={<Search />} title="No matching exercises">
+          <Empty icon={<Search />} title="No Matching Exercises">
             Try another filter or create a custom exercise.
           </Empty>
         )}
@@ -144,7 +144,7 @@ export function Library() {
             className="button secondary"
             onClick={() => setLimit((n) => n + 35)}
           >
-            Show more exercises
+            Show More Exercises
           </button>
         )}
       </div>

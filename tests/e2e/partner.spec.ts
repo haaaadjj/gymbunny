@@ -3,12 +3,12 @@ async function register(page: Page) {
   const username = "gym_" + crypto.randomUUID().slice(0, 8),
     password = crypto.randomUUID();
   await page.goto("/auth");
-  await page.getByRole("button", { name: "Create an account" }).click();
+  await page.getByRole("button", { name: "Create an Account" }).click();
   await page.getByLabel("Username").fill(username);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page
-    .getByRole("button", { name: "Create account", exact: true })
+    .getByRole("button", { name: "Create Account", exact: true })
     .click();
   await page.getByRole("link", { name: "Gym Partner" }).click();
 }
@@ -21,7 +21,7 @@ test("partners share a synced completion and an offline notification until disco
   const peer = await other.newPage();
   try {
     await register(page);
-    await page.getByRole("button", { name: "Create invite code" }).click();
+    await page.getByRole("button", { name: "Create Invite Code" }).click();
     const code = await page.locator("code").innerText();
     await register(peer);
     await peer.getByRole("button", { name: "Connect", exact: true }).click();
@@ -32,29 +32,29 @@ test("partners share a synced completion and an offline notification until disco
     await peer.getByLabel("Partner’s invite code").fill(code);
     await peer.getByRole("button", { name: "Connect", exact: true }).click();
     await expect(
-      peer.getByText("Shared streak", { exact: true }),
+      peer.getByText("Shared Streak", { exact: true }),
     ).toBeVisible();
     await page.reload();
     await expect(
-      page.getByText("Shared streak", { exact: true }),
+      page.getByText("Shared Streak", { exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Home", exact: true }).click();
     await page
-      .getByRole("button", { name: "Start workout", exact: true })
+      .getByRole("button", { name: "Start Workout", exact: true })
       .click();
     await page.getByLabel("Workout name").fill("Partner test workout");
     await page.getByLabel("Workout notes").fill("Personal note");
-    await page.getByRole("link", { name: "Add exercise" }).click();
+    await page.getByRole("link", { name: "Add Exercise" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
     await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
     await page
-      .getByRole("button", { name: "Add exercise", exact: true })
+      .getByRole("button", { name: "Add Exercise", exact: true })
       .click();
     await page.getByLabel("Repetitions").fill("8");
-    await page.getByRole("button", { name: "Complete set 1" }).click();
+    await page.getByRole("button", { name: "Complete Set 1" }).click();
     await context.setOffline(true);
-    await page.getByRole("button", { name: "Finish workout" }).click();
-    await page.getByRole("button", { name: "Notify partner" }).click();
+    await page.getByRole("button", { name: "Finish Workout" }).click();
+    await page.getByRole("button", { name: "Notify Partner" }).click();
     await expect(
       page.getByRole("button", { name: "Notification requested" }),
     ).toBeDisabled();
@@ -62,7 +62,7 @@ test("partners share a synced completion and an offline notification until disco
     await expect(async () => {
       await peer.reload();
       await expect(
-        peer.getByRole("button", { name: "Mark all as read" }),
+        peer.getByRole("button", { name: "Mark All as Read" }),
       ).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 40000 });
     await peer
@@ -71,16 +71,16 @@ test("partners share a synced completion and an offline notification until disco
       .click();
     await expect(peer.getByText("8 reps")).toBeVisible();
     await expect(peer.getByText("Personal note")).toHaveCount(0);
-    await peer.getByRole("button", { name: "Mark all as read" }).click();
+    await peer.getByRole("button", { name: "Mark All as Read" }).click();
     await expect(peer.getByText("Unread ·")).toHaveCount(0);
     await page.goto("/partner");
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Disconnect partner" }).click();
+    await page.getByRole("button", { name: "Disconnect Partner" }).click();
     await expect(
-      page.getByRole("button", { name: "Create invite code" }),
+      page.getByRole("button", { name: "Create Invite Code" }),
     ).toBeVisible();
     await expect(
-      peer.getByRole("button", { name: "Create invite code" }),
+      peer.getByRole("button", { name: "Create Invite Code" }),
     ).toBeVisible({ timeout: 22000 });
     await expect(
       peer.getByText("Partner test workout", { exact: false }),
