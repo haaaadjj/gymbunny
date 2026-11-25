@@ -1,3 +1,5 @@
+import { PerformSet } from "./PerformSet";
+import { setStatus, type SetStatus } from "./sets";
 import { ArrowUp, ArrowDown, Check, Plus, Trash2, X } from "lucide-react";
 import type { Block, Values } from "../../lib/model";
 import { NumberField, TextField } from "../../components/Fields";
@@ -12,7 +14,7 @@ export function BlockEditor({
   change,
   move,
   remove,
-  toggle,
+  mark,
   previous,
 }: {
   block: Block;
@@ -22,7 +24,7 @@ export function BlockEditor({
   change: ModifyBlock;
   move: (d: number) => void;
   remove: () => void;
-  toggle?: (id: string) => void;
+  mark?: (id: string, status: SetStatus) => void;
   previous?: Block;
 }) {
   const { prefs } = useStore(),
@@ -77,74 +79,111 @@ export function BlockEditor({
             .join(" / ")}
         </small>
       )}
-      {b.sets.map((s, i) => (
-        <div className={"set-row " + (s.done ? "complete" : "")} key={s.id}>
-          <div className="spread">
-            <strong>Set {i + 1}</strong>
-            <button
-              className="icon"
-              aria-label={"Remove Set " + (i + 1)}
-              onClick={() =>
-                change((v) => ({
-                  ...v,
-                  sets: v.sets.filter((x) => x.id !== s.id),
-                }))
-              }
-            >
-              <X />
-            </button>
-          </div>
-          {actual && Object.values(s.target).some((v) => v !== null) && (
-            <small>Target · {formatValues(b.type, s.target, prefs.unit)}</small>
-          )}
-          <div className="row set-fields">
-            {b.type !== "timed" && b.type !== "bodyweight" && (
+      {b.sets.map((s, i) =>
+        mode === "active" ? (
+          <PerformSet
+            key={s.id}
+            block={b}
+            set={s}
+            index={i}
+            unit={prefs.unit}
+            remove={() =>
+              change((old) => ({
+                ...old,
+                sets: old.sets.filter((t) => t.id !== s.id),
+              }))
+            }
+            mark={(status) => mark?.(s.id, status)}
+            adjust={(fn) =>
+              change((old) => ({
+                ...old,
+                sets: old.sets.map((t) => (t.id === s.id ? fn(t) : t)),
+              }))
+            }
+          />
+        ) : (
+          <div className={"set-row " + (s.done ? "complete" : "")} key={s.id}>
+            <div className="spread">
+              <strong>
+                Set {i + 1}
+                {actual && " · " + setStatus(b.type, s)}
+              </strong>
+              <button
+                className="icon"
+                aria-label={"Remove Set " + (i + 1)}
+                onClick={() =>
+                  change((v) => ({
+                    ...v,
+                    sets: v.sets.filter((x) => x.id !== s.id),
+                  }))
+                }
+              >
+                <X />
+              </button>
+            </div>
+            {actual && Object.values(s.target).some((v) => v !== null) && (
+              <small>
+                Target · {formatValues(b.type, s.target, prefs.unit)}
+              </small>
+            )}
+            <div className="row set-fields">
+              {b.type !== "timed" && b.type !== "bodyweight" && (
+                <NumberField
+                  label={
+                    (b.type === "assisted"
+                      ? "Assistance"
+                      : b.type === "weighted_bodyweight"
+                        ? "Added weight"
+                        : "Weight") +
+                    " (" +
+                    prefs.unit +
+                    ")"
+                  }
+                  value={
+                    s[field].kg === null
+                      ? null
+                      : displayKg(s[field].kg, prefs.unit)
+                  }
+                  onValue={(v) =>
+                    update(s.id, "kg", v === null ? null : toKg(v, prefs.unit))
+                  }
+                />
+              )}
               <NumberField
-                label={
-                  (b.type === "assisted"
-                    ? "Assistance"
-                    : b.type === "weighted_bodyweight"
-                      ? "Added weight"
-                      : "Weight") +
-                  " (" +
-                  prefs.unit +
-                  ")"
-                }
-                value={
-                  s[field].kg === null
-                    ? null
-                    : displayKg(s[field].kg, prefs.unit)
-                }
+                integer
+                label={b.type === "timed" ? "Duration (s)" : "Repetitions"}
+                value={b.type === "timed" ? s[field].seconds : s[field].reps}
                 onValue={(v) =>
-                  update(s.id, "kg", v === null ? null : toKg(v, prefs.unit))
+                  update(s.id, b.type === "timed" ? "seconds" : "reps", v)
                 }
               />
-            )}
-            <NumberField
-              integer
-              label={b.type === "timed" ? "Duration (s)" : "Repetitions"}
-              value={b.type === "timed" ? s[field].seconds : s[field].reps}
-              onValue={(v) =>
-                update(s.id, b.type === "timed" ? "seconds" : "reps", v)
-              }
-            />
-            {actual && (
-              <button
-                className={"icon " + (s.done ? "checked" : "")}
-                aria-label={
-                  (s.done ? "Undo Completion of Set " : "Complete Set ") +
-                  (i + 1)
-                }
-                aria-pressed={s.done}
-                disabled={!s.done && !meaningful(b.type, s.actual)}
-                onClick={() => toggle?.(s.id)}
-              >
-                <Check />
-              </button>
-            )}
+              {actual && (
+                <button
+                  className={"icon " + (s.done ? "checked" : "")}
+                  aria-label={
+                    (s.done ? "Undo Completion of Set " : "Complete Set ") +
+                    (i + 1)
+                  }
+                  aria-pressed={s.done}
+                  disabled={!s.done && !meaningful(b.type, s.actual)}
+                  onClick={() =>
+                    change((old) => ({
+                      ...old,
+                      sets: old.sets.map((t) =>
+                        t.id === s.id
+                          ? { ...t, done: !t.done, skipped: false }
+                          : t,
+                      ),
+                    }))
+                  }
+                >
+                  <Check />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        ),
+      )}
       <button
         className="button tonal"
         onClick={() => change((v) => ({ ...v, sets: [...v.sets, newSet()] }))}

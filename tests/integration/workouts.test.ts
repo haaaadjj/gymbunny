@@ -1,4 +1,10 @@
 import "fake-indexeddb/auto";
+import {
+  closeReview,
+  adjustTarget,
+} from "../../src/features/workouts/reviewTargets";
+import { markSet } from "../../src/features/workouts/sets";
+import { volume } from "../../src/features/progress/stats";
 import { expect, it } from "vitest";
 import { AccountDB, edit, remove, activeRows } from "../../src/data/local/db";
 import {
@@ -68,5 +74,72 @@ it("re-favorites a tombstone through a new revision-checked operation", async ()
     [1, true],
     [2, false],
   ]);
+  await db.delete();
+});
+
+it("keeps per-set targets and history independent and applies each review once", async () => {
+  const db = new AccountDB(uuid()),
+    r = uuid(),
+    block = newBlock({ ...ex, type: "weighted" });
+  const t = block.sets[0];
+  t.target = { kg: 20, reps: 10, seconds: null };
+  block.rest = 75;
+  block.sets.push({
+    ...structuredClone(t),
+    id: uuid(),
+    target: { ...t.target, reps: 6 },
+  });
+  await edit(db, "routine", r, () => ({
+    name: "A",
+    notes: "",
+    blocks: [block],
+    muscles: [],
+    equipment: [],
+  }));
+  const id = (await startWorkout(db, r)).split("/").pop()!;
+  await edit(db, "session", id, (old) => {
+    const b = old!.blocks[0];
+    expect(b.rest).toBe(75);
+    expect(b.sets[0].actual).toEqual(t.target);
+    b.sets[0] = markSet(b.type, b.sets[0], "Partial");
+    b.sets[1] = markSet(b.type, b.sets[1], "Skipped");
+    expect(volume(b)).toBe(180);
+    return old!;
+  });
+  await finishSession(db, id);
+  const history = await db.rows.get("session:" + id);
+  await adjustTarget(db, id, t.id, t.target, "kg", 5, "lb");
+  await Promise.all([closeReview(db, id, true), closeReview(db, id, true)]);
+  expect(await db.rows.get("session:" + id)).toEqual(history);
+  const updated = activeRows(await db.rows.toArray(), "routine")[0];
+  expect(updated.data.blocks[0].sets.map((s) => s.target.reps)).toEqual([
+    10, 6,
+  ]);
+  expect(updated.data.blocks[0].sets[0].target.kg).toBeCloseTo(22.26796);
+  expect(
+    await db.outbox
+      .where("key")
+      .equals("routine:" + r)
+      .count(),
+  ).toBe(2);
+  await db.delete();
+});
+it("saves a quick timed workout as one routine with independent targets", async () => {
+  const db = new AccountDB(uuid()),
+    id = (await startWorkout(db)).split("/").pop()!;
+  const b = newBlock({ ...ex, type: "timed" });
+  b.sets[0] = markSet(b.type, b.sets[0], "Partial");
+  expect(b.sets[0].actual.seconds).toBe(29);
+  expect(markSet(b.type, b.sets[0], "Pending").done).toBe(false);
+  await edit(db, "session", id, (s) => ({ ...s!, blocks: [b] }));
+  await finishSession(db, id);
+  await Promise.all([closeReview(db, id, true), closeReview(db, id, true)]);
+  const routines = activeRows(await db.rows.toArray(), "routine");
+  expect(routines).toHaveLength(1);
+  expect(routines[0].data.blocks[0].sets[0]).toMatchObject({
+    done: false,
+    target: { seconds: 29 },
+    actual: { seconds: null },
+  });
   await db.delete();
 });

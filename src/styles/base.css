@@ -669,3 +669,14 @@ a {
 .icon[aria-pressed="true"]:not(.checked) {
   color: var(--accent-ink);
 }
+
+.set-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.set-actions .button {
+  min-height: 48px;
+  padding-inline: 0.25rem;
+  flex-wrap: wrap;
+}
