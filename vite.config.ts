@@ -12,7 +12,7 @@ export default defineConfig({
     VitePWA({
       registerType: "prompt",
       injectRegister: null,
-      includeAssets: ["icons/*.png", "art/*.webp"],
+      includeAssets: ["icons/*.png"],
       manifest: {
         name: "GymBunny — Plan. Train. Progress.",
         short_name: "GymBunny",

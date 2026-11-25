@@ -11,7 +11,7 @@ export function Heading({
   return (
     <div className="heading">
       <div>
-        {overline && <div className="overline">{overline}</div>}
+        {overline && <div className="heading-context">{overline}</div>}
         <h1>{title}</h1>
       </div>
       {action}

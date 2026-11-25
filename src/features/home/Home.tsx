@@ -50,11 +50,10 @@ export function Home() {
     });
   const monday = moveDay(today, -((asDate(today).getDay() + 6) % 7));
   return (
-    <>
+    <div className="home">
       <Heading title="Training overview" overline={prettyDate(today)} />
-      <section className="hero">
-        <img className="hero-art" alt="" src="/art/training.webp" />
-        <div className="hero-content">
+      <section className="today-workout">
+        <div className="today-details">
           <div className="eyebrow">
             <CalendarDays size={16} /> Today’s workout
           </div>
@@ -65,22 +64,21 @@ export function Home() {
                 routine?.data.name ??
                 "No workout scheduled")}
           </h2>
-          <p>
-            {active.length
-              ? "Your workout is saved on this device."
-              : routine
-                ? routine.data.blocks.length + " planned exercises"
-                : "Start a session or plan one for later."}
-          </p>
-          <button className="button" onClick={() => start()}>
-            <Play size={16} />
-            {active.length
-              ? "Resume workout"
-              : routine
-                ? "Start workout"
-                : "Quick start"}
-          </button>
+          {active.length > 0 ? (
+            <p>In progress · saved on this device</p>
+          ) : (
+            routine && <p>{routine.data.blocks.length} planned exercises</p>
+          )}
+          {s.sync.status && s.sync.status !== "Synced" && (
+            <Link className="link" to="/settings">
+              {s.sync.status}
+            </Link>
+          )}
         </div>
+        <button className="button" onClick={() => start()}>
+          <Play size={16} />
+          {active.length ? "Resume workout" : "Start workout"}
+        </button>
       </section>
       <div className="home-grid">
         <Section title="Weekly activity">
@@ -92,7 +90,7 @@ export function Home() {
               </div>
               <small>This week</small>
             </div>
-            <div className="week">
+            <div className="week" aria-label="Training days this week">
               {Array.from({ length: 7 }, (_, i) => moveDay(monday, i)).map(
                 (d) => (
                   <div
@@ -100,6 +98,10 @@ export function Home() {
                       "week-cell " +
                       (d === today ? "today " : "") +
                       (days.includes(d) ? "done" : "")
+                    }
+                    aria-current={d === today ? "date" : undefined}
+                    aria-label={
+                      prettyDate(d) + (days.includes(d) ? ", trained" : "")
                     }
                     key={d}
                   >
@@ -113,24 +115,26 @@ export function Home() {
         </Section>
         <Section title="Quick actions">
           <div className="list">
-            <button className="item" onClick={() => start(true)}>
-              <span className="tile-icon">
-                <Dumbbell />
-              </span>
-              <div>
-                <strong>
-                  {active.length ? "Resume session" : "Start empty workout"}
-                </strong>
-              </div>
+            {!active.length && routine && (
+              <button className="item" onClick={() => start(true)}>
+                <span className="tile-icon">
+                  <Dumbbell />
+                </span>
+                <div>
+                  <strong>Start empty workout</strong>
+                </div>
+                <ChevronRight size={16} />
+              </button>
+            )}
+            <Link className="item" to="/plan">
+              <CalendarDays size={19} />
+              <div>Workout calendar</div>
               <ChevronRight size={16} />
-            </button>
+            </Link>
             <Link className="item" to="/exercises">
-              <span className="tile-icon">
-                <BookOpen />
-              </span>
+              <BookOpen size={19} />
               <div>
                 <strong>Browse exercises</strong>
-                <small>{s.catalog.length || 302} exercises</small>
               </div>
               <ChevronRight size={16} />
             </Link>
@@ -146,14 +150,12 @@ export function Home() {
           </Link>
         }
       >
-        <RoutineList rows={routines} />
+        {routines.length ? (
+          <RoutineList rows={routines} />
+        ) : (
+          <p className="routine-empty">No saved routines yet.</p>
+        )}
       </Section>
-      {s.sync.status && s.sync.status !== "Synced" && (
-        <Link className="link" to="/settings">
-          {s.sync.status}
-        </Link>
-      )}
-      <p className="brand-footer">Plan. Train. Progress.</p>
-    </>
+    </div>
   );
 }

@@ -11,3 +11,5 @@ supabase/.branches/
 
 __pycache__/
 *.pyc
+
+.vercel/

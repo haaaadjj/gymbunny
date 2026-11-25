@@ -26,7 +26,7 @@ test("pending offline draft stays isolated across sign-out and comes back for it
     ).toBeVisible();
   }
   await register(owner);
-  await page.getByRole("button", { name: "Quick start", exact: true }).click();
+  await page.getByRole("button", { name: "Start workout", exact: true }).click();
   await page.getByLabel("Workout name").fill("Training draft");
   await context.setOffline(true);
   await page.getByLabel("Workout name").fill("Private offline draft");
@@ -40,7 +40,7 @@ test("pending offline draft stays isolated across sign-out and comes back for it
   await context.setOffline(false);
   await register("next_" + crypto.randomUUID().slice(0, 8));
   await expect(
-    page.getByRole("button", { name: "Quick start", exact: true }),
+    page.getByRole("button", { name: "Start workout", exact: true }),
   ).toBeVisible();
   await logout();
   await page.goto("/auth");
