@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, ChevronRight } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -143,14 +143,31 @@ export function Partner() {
     page,
     tick,
   );
+  const input = useRef<HTMLInputElement>(null);
+  const [hint, setHint] = useState("");
   const refresh = () => reload((i) => i + 1);
   async function change(action: string) {
     if (!db || busy) return;
+    const entered = code.trim().toLowerCase();
+    if (action === "join") {
+      const message = !entered
+        ? "Enter the invite code your partner shared with you."
+        : entered === invite
+          ? "This is your invite. Share it with your partner so they can connect from their account."
+          : !/^[a-f0-9]{32}$/.test(entered)
+            ? "Paste the full 32-character invite code."
+            : "";
+      setHint(message);
+      if (message) {
+        input.current?.focus();
+        return;
+      }
+    }
     setBusy(true);
     await act(async () => {
       const result = await partnerRpc<string | null>(db, "partner_connection", {
         action,
-        code,
+        code: entered,
         expected_pair: data?.pair ?? null,
       });
       setInvite(action === "invite" ? (result ?? "") : "");
@@ -195,6 +212,7 @@ export function Partner() {
           )}
           <form
             className="stack"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               void change("join");
@@ -203,13 +221,23 @@ export function Partner() {
             <label>
               Partner’s invite code
               <input
+                ref={input}
+                aria-invalid={!!hint}
+                aria-describedby="partner-code-help"
                 value={code}
                 required
                 autoCapitalize="none"
-                onChange={(e) => setCode(e.target.value)}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setHint("");
+                }}
               />
             </label>
-            <button className="button" disabled={busy || !code.trim()}>
+            <p id="partner-code-help" aria-live="polite">
+              {hint ||
+                "Paste a code from your partner, or create an invite above and share it with them."}
+            </p>
+            <button type="submit" className="button" disabled={busy}>
               Connect
             </button>
           </form>
