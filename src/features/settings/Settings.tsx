@@ -41,12 +41,12 @@ export function Settings() {
                   })
                 }
               >
-                Sign out
+                Sign Out
               </button>
             </>
           ) : (
             <Link className="button" to="/auth">
-              Sign in
+              Sign In
             </Link>
           )}
         </section>
@@ -54,7 +54,7 @@ export function Settings() {
           <>
             <Appearance prefs={s.prefs} change={change} />
             <section className="panel stack">
-              <h2>Training preferences</h2>
+              <h2>Training Preferences</h2>
               <label className="field">
                 Weight unit
                 <select
@@ -93,16 +93,16 @@ export function Settings() {
                 pending
               </p>
               <button className="button secondary" onClick={s.sync.retry}>
-                Retry synchronization
+                Retry Synchronization
               </button>
               {s.sync.status.includes("Sign in") && (
                 <Link className="link" to="/auth">
-                  Sign in again
+                  Sign In Again
                 </Link>
               )}
               {s.sync.conflicts.map((c) => (
                 <div className="stack" key={c.key}>
-                  <h3>Resolve {c.remote.kind} conflict</h3>
+                  <h3>Resolve {c.remote.kind[0].toUpperCase() + c.remote.kind.slice(1)} Conflict</h3>
                   <small>
                     {"name" in c.remote.data ? c.remote.data.name : c.key}
                   </small>
@@ -122,10 +122,10 @@ export function Settings() {
                           }
                         >
                           {v === "remote"
-                            ? "Use cloud version"
+                            ? "Use Cloud Version"
                             : v === "local"
-                              ? "Keep device version"
-                              : "Save separate copy"}
+                              ? "Keep Device Version"
+                              : "Save Separate Copy"}
                         </button>
                       ))}
                   </div>

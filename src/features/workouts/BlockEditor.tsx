@@ -51,7 +51,7 @@ export function BlockEditor({
         </div>
         <div className="row tight-controls">
           <button
-            aria-label={"Move " + b.name + " up"}
+            aria-label={"Move " + b.name + " Up"}
             className="icon"
             disabled={!index}
             onClick={() => move(-1)}
@@ -59,7 +59,7 @@ export function BlockEditor({
             <ArrowUp />
           </button>
           <button
-            aria-label={"Move " + b.name + " down"}
+            aria-label={"Move " + b.name + " Down"}
             className="icon"
             disabled={index === total - 1}
             onClick={() => move(1)}
@@ -83,7 +83,7 @@ export function BlockEditor({
             <strong>Set {i + 1}</strong>
             <button
               className="icon"
-              aria-label={"Remove set " + (i + 1)}
+              aria-label={"Remove Set " + (i + 1)}
               onClick={() =>
                 change((v) => ({
                   ...v,
@@ -132,7 +132,7 @@ export function BlockEditor({
               <button
                 className={"icon " + (s.done ? "checked" : "")}
                 aria-label={
-                  (s.done ? "Undo completion of set " : "Complete set ") +
+                  (s.done ? "Undo Completion of Set " : "Complete Set ") +
                   (i + 1)
                 }
                 aria-pressed={s.done}
@@ -150,10 +150,10 @@ export function BlockEditor({
         onClick={() => change((v) => ({ ...v, sets: [...v.sets, newSet()] }))}
       >
         <Plus size={17} />
-        Add set
+        Add Set
       </button>
       <details>
-        <summary>Exercise options</summary>
+        <summary>Exercise Options</summary>
         <div className="stack">
           <NumberField
             integer
@@ -170,7 +170,7 @@ export function BlockEditor({
           />
           <button className="link danger" onClick={remove}>
             <Trash2 size={16} />
-            Remove exercise
+            Remove Exercise
           </button>
         </div>
       </details>

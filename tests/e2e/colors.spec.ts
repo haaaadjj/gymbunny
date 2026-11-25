@@ -18,7 +18,7 @@ test("neutral surfaces and readable accents follow appearance independently", as
         await page.getByRole("button", { name: "Red", exact: true }).click();
       else {
         await page.getByLabel("Custom hex color").fill(hex);
-        await page.getByRole("button", { name: "Apply color" }).click();
+        await page.getByRole("button", { name: "Apply Color" }).click();
       }
       await expect(page.locator("body")).toHaveCSS(
         "background-color",
@@ -34,12 +34,12 @@ test("neutral surfaces and readable accents follow appearance independently", as
       );
       await page.getByRole("link", { name: "Home", exact: true }).click();
       const start = page.getByRole("button", {
-        name: "Start workout",
+        name: "Start Workout",
         exact: true,
       });
       await expect(start).toHaveCSS("background-color", fill);
       await expect(start).toHaveCSS("color", foreground);
-      await page.getByRole("link", { name: "Profile and settings" }).click();
+      await page.getByRole("link", { name: "Profile and Settings" }).click();
     }
   }
   await page.getByLabel("Theme", { exact: true }).selectOption("system");

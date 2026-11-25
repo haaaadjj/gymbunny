@@ -36,7 +36,7 @@ function Rest({
   if (!value)
     return (
       <button className="button tonal" onClick={() => change(timer(initial))}>
-        Start rest timer
+        Start Rest Timer
       </button>
     );
   const left = remaining(value, now);
@@ -90,7 +90,7 @@ export function Drafts() {
   const s = useStore();
   return (
     <>
-      <Heading title="Choose a workout to resume" />
+      <Heading title="Choose a Workout to Resume" />
       {activeRows(s.rows, "session")
         .filter((r) => r.data.state === "active")
         .map((r) => (
@@ -129,7 +129,7 @@ export function Workout() {
     <div className="narrow">
       <Heading
         title={v.name}
-        overline={active ? "Active workout" : "Workout history"}
+        overline={active ? "Active Workout" : "Workout History"}
       />
       <div className="panel stack">
         <TextField
@@ -167,7 +167,7 @@ export function Workout() {
         action={
           active && (
             <Link className="button secondary" to={"/exercises?to=" + row.key}>
-              Add exercise
+              Add Exercise
             </Link>
           )
         }
@@ -250,7 +250,7 @@ export function Workout() {
               })
             }
           >
-            Finish workout
+            Finish Workout
           </button>
         )}
         <button
@@ -270,7 +270,7 @@ export function Workout() {
             })
           }
         >
-          {active ? "Discard workout" : "Delete workout"}
+          {active ? "Discard Workout" : "Delete Workout"}
         </button>
       </div>
     </div>

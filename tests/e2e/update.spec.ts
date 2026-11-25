@@ -20,32 +20,32 @@ test("a waiting release preserves a draft, pending changes and stored preference
   });
   try {
     await page.goto("http://127.0.0.1:4174/auth");
-    await page.getByRole("button", { name: "Create an account" }).click();
+    await page.getByRole("button", { name: "Create an Account" }).click();
     const pass = crypto.randomUUID();
     await page.getByLabel("Username").fill("upgrade_" + pass.slice(0, 8));
     await page.getByLabel("Password", { exact: true }).fill(pass);
     await page.getByLabel("Confirm password").fill(pass);
     await page
-      .getByRole("button", { name: "Create account", exact: true })
+      .getByRole("button", { name: "Create Account", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Training overview" }),
+      page.getByRole("heading", { name: "Training Overview" }),
     ).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await page
-      .getByRole("button", { name: "Start workout", exact: true })
+      .getByRole("button", { name: "Start Workout", exact: true })
       .click();
     await page.getByLabel("Workout name").fill("Upgrade draft");
-    await page.getByRole("link", { name: "Add exercise" }).click();
+    await page.getByRole("link", { name: "Add Exercise" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
     await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
     await page
-      .getByRole("button", { name: "Add exercise", exact: true })
+      .getByRole("button", { name: "Add Exercise", exact: true })
       .click();
     await page.getByLabel("Repetitions").fill("6");
-    await page.getByRole("button", { name: "Complete set 1" }).click();
+    await page.getByRole("button", { name: "Complete Set 1" }).click();
     const html = join(directory, "index.html"),
       sw = join(directory, "sw.js");
     const next = (await readFile(html, "utf8")).replace(
@@ -68,27 +68,27 @@ test("a waiting release preserves a draft, pending changes and stored preference
       async () => !!(await navigator.serviceWorker.ready).waiting,
     );
     const update = page.getByRole("button", {
-      name: "Update available · reload",
+      name: "Update available · Reload",
     });
     await expect(update).toHaveCount(0);
     await expect(page.getByLabel("Workout name")).toHaveValue("Upgrade draft");
     await context.setOffline(true);
-    await page.getByRole("button", { name: "Finish workout" }).click();
+    await page.getByRole("button", { name: "Finish Workout" }).click();
     await expect(
       page.getByRole("link", { name: /Upgrade draft/ }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Home", exact: true }).click();
-    await page.getByRole("link", { name: "New routine" }).click();
+    await page.getByRole("link", { name: "New Routine" }).click();
     await page.getByLabel("Routine name").fill("Retained routine");
-    await page.getByRole("button", { name: "Create routine" }).click();
+    await page.getByRole("button", { name: "Create Routine" }).click();
     await expect(
       page.getByRole("heading", { name: "Retained routine" }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Profile and settings" }).click();
+    await page.getByRole("link", { name: "Profile and Settings" }).click();
     await page.getByRole("button", { name: "Red", exact: true }).click();
     await expect(update).toHaveCount(0);
     await context.setOffline(false);
-    await page.getByRole("button", { name: "Retry synchronization" }).click();
+    await page.getByRole("button", { name: "Retry Synchronization" }).click();
     await expect(page.getByRole("status")).toContainText("Synced · 0 pending", {
       timeout: 45000,
     });
@@ -114,9 +114,9 @@ test("a waiting release preserves a draft, pending changes and stored preference
       await other.goto("http://127.0.0.1:4174/auth");
       await other.getByLabel("Username").fill("upgrade_" + pass.slice(0, 8));
       await other.getByLabel("Password", { exact: true }).fill(pass);
-      await other.getByRole("button", { name: "Sign in", exact: true }).click();
+      await other.getByRole("button", { name: "Sign In", exact: true }).click();
       await expect(
-        other.getByRole("heading", { name: "Training overview" }),
+        other.getByRole("heading", { name: "Training Overview" }),
       ).toBeVisible();
       await other.getByRole("link", { name: "Progress", exact: true }).click();
       await expect(

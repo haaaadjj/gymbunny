@@ -85,7 +85,7 @@ function Pages() {
               path="*"
               element={
                 <Link className="link" to="/">
-                  Page unavailable · Return home
+                  Page unavailable · Return Home
                 </Link>
               }
             />

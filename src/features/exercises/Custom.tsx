@@ -62,7 +62,7 @@ function CustomForm({
       .filter(Boolean);
   return (
     <div className="narrow">
-      <Heading title={ex ? "Edit exercise" : "Custom exercise"} />
+      <Heading title={ex ? "Edit Exercise" : "Custom Exercise"} />
       <form
         className="panel stack"
         onSubmit={(e) => {
@@ -127,14 +127,14 @@ function CustomForm({
             onChange={(e) => instructions(e.target.value)}
           />
         </label>
-        <button className="button">Save exercise</button>
+        <button className="button">Save Exercise</button>
         <Link className="link" to="/exercises">
           Cancel
         </Link>
       </form>
       {ex && (
         <button className="link danger" onClick={() => void act(archive)}>
-          Archive exercise
+          Archive Exercise
         </button>
       )}
     </div>

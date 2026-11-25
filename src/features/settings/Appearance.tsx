@@ -32,7 +32,7 @@ export function Appearance({
         </select>
       </label>
       <div>
-        <h3>Accent color</h3>
+        <h3>Accent Color</h3>
         <div className="row wrap">
           {Object.entries(accents).map(([name, color]) => (
             <button
@@ -61,7 +61,7 @@ export function Appearance({
       >
         <input
           className="control"
-          aria-label="Pick custom color"
+          aria-label="Pick Custom Color"
           type="color"
           value={prefs.accent}
           onChange={(e) => {
@@ -78,7 +78,7 @@ export function Appearance({
             onChange={(e) => setHex(e.target.value)}
           />
         </label>
-        <button className="button secondary">Apply color</button>
+        <button className="button secondary">Apply Color</button>
       </form>
     </section>
   );

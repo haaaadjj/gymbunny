@@ -38,14 +38,14 @@ export function Detail() {
         to={"/exercises" + (params.size ? "?" + params : "")}
         className="link"
       >
-        Exercise library
+        Exercise Library
       </Link>
       <Heading
         title={ex.name}
         overline={readable(ex.equipment)}
         action={
           <button
-            aria-label={fav ? "Remove favorite" : "Add favorite"}
+            aria-label={fav ? "Remove Favorite" : "Add Favorite"}
             className="icon"
             onClick={() =>
               void s.act(async () => {
@@ -70,7 +70,7 @@ export function Detail() {
           </span>
         ))}
       </div>
-      <Section title="How to perform">
+      <Section title="How to Perform">
         <div className="panel stack">
           <ol className="steps">
             {ex.instructions.map((step, i) => (
@@ -84,12 +84,12 @@ export function Detail() {
               target="_blank"
               rel="noreferrer"
             >
-              Source and license credits
+              Source and License Credits
             </a>
           )}
         </div>
       </Section>
-      <Section title="Add to training">
+      <Section title="Add to Training">
         <div className="panel stack">
           {targets.length > 0 ? (
             <>
@@ -100,7 +100,7 @@ export function Detail() {
                   {targets.map((r) => (
                     <option key={r.key} value={r.key}>
                       {r.data.name} ·{" "}
-                      {r.kind === "routine" ? "Routine" : "Active workout"}
+                      {r.kind === "routine" ? "Routine" : "Active Workout"}
                     </option>
                   ))}
                 </select>
@@ -135,19 +135,19 @@ export function Detail() {
                 }
               >
                 <Plus size={18} />
-                Add exercise
+                Add Exercise
               </button>
             </>
           ) : (
             <Link className="button secondary" to="/routine/new">
-              Create a routine
+              Create a Routine
             </Link>
           )}
         </div>
       </Section>
       {custom && (
         <Link className="link" to={"/exercises/" + id + "/edit"}>
-          Edit custom exercise
+          Edit Custom Exercise
         </Link>
       )}
     </div>

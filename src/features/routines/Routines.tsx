@@ -33,11 +33,11 @@ export function RoutineList({ rows }: { rows: RecordRow<"routine">[] }) {
   ) : (
     <Empty
       icon={<Layers3 />}
-      title="No saved routines yet"
+      title="No Saved Routines Yet"
       action={
         <Link className="button secondary" to="/routine/new">
           <Plus size={16} />
-          Create routine
+          Create Routine
         </Link>
       }
     >
@@ -51,7 +51,7 @@ export function NewRoutine() {
   const [name, set] = useState("");
   return (
     <div className="narrow">
-      <Heading title="Create routine" />
+      <Heading title="Create Routine" />
       <form
         className="panel stack"
         onSubmit={(e) => {
@@ -80,7 +80,7 @@ export function NewRoutine() {
             onChange={(e) => set(e.target.value)}
           />
         </label>
-        <button className="button">Create routine</button>
+        <button className="button">Create Routine</button>
       </form>
     </div>
   );
@@ -104,9 +104,9 @@ export function RoutinePage() {
   return (
     <div className="narrow">
       <Link className="link" to="/plan">
-        Workout plan
+        Workout Plan
       </Link>
-      <Heading title={r.data.name} overline="Saved routine" />
+      <Heading title={r.data.name} overline="Saved Routine" />
       <div className="row wrap">
         <button
           className="button"
@@ -115,7 +115,7 @@ export function RoutinePage() {
           }
         >
           <Play size={17} />
-          Start workout
+          Start Workout
         </button>
         <button
           className="button secondary"
@@ -130,7 +130,7 @@ export function RoutinePage() {
         </button>
       </div>
       <details className="panel section">
-        <summary>Routine details</summary>
+        <summary>Routine Details</summary>
         <div className="stack">
           <TextField
             required
@@ -159,7 +159,7 @@ export function RoutinePage() {
               })
             }
           >
-            Archive routine
+            Archive Routine
           </button>
         </div>
       </details>
@@ -168,7 +168,7 @@ export function RoutinePage() {
         action={
           <Link className="button secondary" to={"/exercises?to=" + r.key}>
             <Plus size={16} />
-            Add exercise
+            Add Exercise
           </Link>
         }
       >
@@ -202,10 +202,10 @@ export function RoutinePage() {
           ))}
         </div>
       </Section>
-      <Section title="Suggested exercises">
+      <Section title="Suggested Exercises">
         <div className="panel stack">
           <details open={!r.data.blocks.length || undefined}>
-            <summary>Target muscles and equipment</summary>
+            <summary>Target Muscles and Equipment</summary>
             {(["muscles", "equipment"] as const).map((kind) => (
               <fieldset key={kind}>
                 <legend>

@@ -126,7 +126,7 @@ export function NotifyPartner({ id }: { id: string }) {
         })
       }
     >
-      {queued === id ? "Notification requested" : "Notify partner"}
+      {queued === id ? "Notification requested" : "Notify Partner"}
     </button>
   );
 }
@@ -192,7 +192,7 @@ export function Partner() {
         <p>Checking connection…</p>
       ) : !data ? (
         <div className="panel stack">
-          <h2>Connect with a partner</h2>
+          <h2>Connect with a Partner</h2>
           <p>
             Both of you can view each other’s completed workout history. Workout
             notes stay private.
@@ -202,7 +202,7 @@ export function Partner() {
             disabled={busy}
             onClick={() => void change("invite")}
           >
-            Create invite code
+            Create Invite Code
           </button>
           {invite && (
             <p>
@@ -253,7 +253,7 @@ export function Partner() {
               {data.partner} ·{" "}
               {data.partnerToday ? "Completed" : "No workout yet"}
             </p>
-            <h3>Shared streak</h3>
+            <h3>Shared Streak</h3>
             <p>
               {data.current} days current · {data.longest} days longest
             </p>
@@ -274,7 +274,7 @@ export function Partner() {
                   })
                 }
               >
-                Mark all as read
+                Mark All as Read
               </button>
             )}
             {data.alerts.map((a) => (
@@ -285,7 +285,7 @@ export function Partner() {
             ))}
             {!data.alerts.length && <p>No notifications yet.</p>}
           </Section>
-          <Section title={data.partner + "’s workout history"}>
+          <Section title={data.partner + "’s Workout History"}>
             <div className="stack">
               {data.history.map((w) => (
                 <details className="panel" key={w.id}>
@@ -343,7 +343,7 @@ export function Partner() {
                 void change("disconnect");
             }}
           >
-            Disconnect partner
+            Disconnect Partner
           </button>
         </>
       )}

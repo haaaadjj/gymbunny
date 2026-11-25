@@ -6,7 +6,7 @@ test("appearance, text-only catalog and mobile shell survive offline reopening",
   await page.goto("/settings");
   await page.getByLabel("Theme", { exact: true }).selectOption("light");
   await page.getByLabel("Custom hex color").fill("#c74750");
-  await page.getByRole("button", { name: "Apply color" }).click();
+  await page.getByRole("button", { name: "Apply Color" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-mode", "light");
   await expect(page.getByLabel("Custom hex color")).toHaveValue("#c74750");
@@ -17,7 +17,7 @@ test("appearance, text-only catalog and mobile shell survive offline reopening",
   );
   await expect(page.locator(".today-workout img")).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Start workout", exact: true }),
+    page.getByRole("button", { name: "Start Workout", exact: true }),
   ).toHaveCSS("background-color", "rgb(199, 71, 80)");
   await expect(
     page.getByRole("navigation", { name: "Main" }).getByRole("link"),
@@ -35,7 +35,7 @@ test("appearance, text-only catalog and mobile shell survive offline reopening",
     .first()
     .click();
   await expect(
-    page.getByRole("heading", { name: "How to perform" }),
+    page.getByRole("heading", { name: "How to Perform" }),
   ).toBeVisible();
   expect(await page.locator("main video, main img").count()).toBe(0);
   await page.evaluate(async () => {
@@ -46,7 +46,7 @@ test("appearance, text-only catalog and mobile shell survive offline reopening",
   await context.setOffline(true);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "How to perform" }),
+    page.getByRole("heading", { name: "How to Perform" }),
   ).toBeVisible();
   expect(
     await page.evaluate(async () => {
