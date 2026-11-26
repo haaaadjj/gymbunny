@@ -58,8 +58,32 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("button", { name: "Partial Set 1" }).click();
   await page.getByRole("button", { name: "Decrease reps" }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await page.getByRole("button", { name: "Add Set" }).click();
+  await page.getByText("Substitute Exercise", { exact: true }).click();
+  await page
+    .getByLabel("Replacement exercise")
+    .selectOption({ label: "Battle Ropes" });
+  await page.getByRole("button", { name: "Replace Remaining Sets" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Battle Ropes" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Battle Ropes" }),
+  ).toBeVisible();
+  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await page
+    .getByRole("heading", { name: "Battle Ropes" })
+    .locator("xpath=ancestor::article")
+    .getByRole("button", { name: "Complete Set 1" })
+    .click();
+  await expect(page.getByText("Actual · 30 s")).toBeVisible();
   await page.getByRole("button", { name: "Finish Workout" }).click();
-  await page.getByText(/Next Session ·/).click();
+  await page.getByLabel("Use This Replacement in My Routine").check();
+  await page
+    .getByText(/Next Session ·/)
+    .first()
+    .click();
   await page.getByRole("button", { name: "Increase reps" }).click();
   await page.getByRole("button", { name: "Save & Update Routine" }).click();
   await page.getByRole("link", { name: /Offline strength/ }).click();

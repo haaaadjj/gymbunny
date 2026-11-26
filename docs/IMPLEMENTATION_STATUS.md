@@ -47,3 +47,6 @@ Local API checks verified rename collision rollback, password reauthentication, 
 ### Partner and training improvements · feature branch
 - Implemented the partner dashboard, authenticated avatar downloads, opt-in weight display, shared timezone, weekly goal proposals, independent routine copies and workout reactions.
 - The isolated PostgreSQL test passes for three accounts, including revocation, duplicate acceptance, private custom exercise data, distinct attendance days and timezone boundaries. Hosted migration and release verification are pending.
+- Active workouts now suggest substitutions and replace pending sets only. Workout review can explicitly apply the replacement to a saved routine. Optional per-set progression considers up to two earlier performances within six weeks. Manual edits and keeping current targets remain available.
+- Applied hosted migration 20261126152614_partner_training after the isolated database run. Verified the two new tables use RLS, anonymous users cannot call partner actions, and a download-only avatar policy exists.
+- Typecheck, lint, production build, 25 unit/integration tests and the local two-account API suite passed. Chromium and WebKit passed the two-account routine, reaction, goal, disconnect, offline substitution, reload and sync flows. Release uses the existing branch preview and owner-approved main merge.
