@@ -1,3 +1,4 @@
+import { bodySchema } from "../features/profile/calories";
 import { z } from "zod";
 const id = z.uuid();
 const title = z.string().trim().min(1).max(180);
@@ -115,6 +116,12 @@ export const scheduleSchema = z
 export type Schedule = z.infer<typeof scheduleSchema>;
 export const schemas = {
   profile: preferencesSchema,
+  body: bodySchema,
+  weight: z.object({
+    kg: z.number().min(1).max(650),
+    day: daySchema,
+    recorded: z.iso.datetime(),
+  }),
   custom: exerciseSchema,
   favorite: z.object({ exerciseId: id }),
   routine: routineSchema,

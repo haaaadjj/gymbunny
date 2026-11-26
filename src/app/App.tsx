@@ -1,3 +1,4 @@
+import Profile from "../features/profile/Profile";
 import { Review } from "../features/workouts/Review";
 import { Partner } from "../features/partner/Partner";
 import { lazy, Suspense, useEffect } from "react";
@@ -66,6 +67,7 @@ function Pages() {
             <Route path="exercises" element={<Library />} />
             <Route path="exercises/:id" element={<Detail />} />
             <Route path="progress" element={<Progress />} />
+            <Route path="profile" element={<Profile />} />
             <Route path="settings" element={<Settings />} />
             {[
               ["partner", <Partner />],

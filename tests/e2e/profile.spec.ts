@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+test("renames an account and restores private weight measurements and estimates offline", async ({
+  page,
+  context,
+}) => {
+  const suffix = crypto.randomUUID().slice(0, 8),
+    pw = crypto.randomUUID(),
+    next = "new_" + suffix;
+  await page.goto("/auth");
+  await page.getByRole("button", { name: "Create an Account" }).click();
+  await page.getByLabel("Username", { exact: true }).fill("old_" + suffix);
+  await page.getByLabel("Password", { exact: true }).fill(pw);
+  await page.getByLabel("Confirm password").fill(pw);
+  await page
+    .getByRole("button", { name: "Create Account", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Training Overview" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Profile and Settings" }).click();
+  await page.getByText("Change Username", { exact: true }).click();
+  await page.getByLabel("New username").fill(next);
+  await page.getByLabel("Current password").fill(pw);
+  await page.getByRole("button", { name: "Save Username" }).click();
+  await expect(
+    page.getByText("Your login username is now " + next + "."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("checkbox", { name: /Share current weight/ }),
+  ).not.toBeChecked();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.getByLabel("Body weight (kg)").fill("70");
+  await page.getByRole("button", { name: "Record Weight" }).click();
+  await expect(page.getByText("Current weight · 70 kg")).toBeVisible();
+  await page.getByLabel("Height (cm)").fill("170");
+  await page.getByLabel("Height (cm)").blur();
+  await page.getByLabel("Calculation mode").selectOption("estimate");
+  await page.getByLabel("Age (years)").fill("30");
+  await page.getByLabel("Age (years)").blur();
+  await page
+    .getByLabel("Sex parameter for the equation")
+    .selectOption("female");
+  await page.getByLabel("Activity level").selectOption("moderate");
+  await page.reload();
+  await expect(page.getByText("2250 kcal/day")).toBeVisible();
+  await page.getByText("Manage Measurements").click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByLabel("Body weight (kg)").fill("75");
+  await page.getByRole("button", { name: "Save Measurement" }).click();
+  await expect(page.getByText("Current weight · 75 kg")).toBeVisible();
+  await expect(page.getByText("2327 kcal/day")).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Retry Synchronization" }).click();
+  await expect(page.getByRole("status")).toContainText("Synced · 0 pending", {
+    timeout: 45000,
+  });
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(
+    page.getByText("Current weight · No measurement yet"),
+  ).toBeVisible();
+});
