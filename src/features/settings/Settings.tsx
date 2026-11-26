@@ -1,3 +1,5 @@
+import { Privacy } from "../profile/Account";
+import { useOnline } from "../profile/useOnline";
 import { Link, useNavigate } from "react-router-dom";
 import { useStore } from "../../app/Store";
 import { Heading } from "../../components/UI";
@@ -7,17 +9,18 @@ import { edit } from "../../data/local/db";
 import { defaults, type Preferences } from "../../lib/theme";
 import { resolveConflict } from "../../data/sync/engine";
 import { NumberField } from "../../components/Fields";
-export function Settings({ embedded = false }: { embedded?: boolean }) {
+export function Settings() {
   const s = useStore(),
     nav = useNavigate(),
     db = s.db;
+  const online = useOnline();
   const change = (p: Partial<Preferences>) =>
     void s.act(() =>
       edit(db!, "profile", db!.owner, (old) => ({ ...defaults, ...old, ...p })),
     );
   return (
     <div className="narrow">
-      {embedded ? <h2>Settings</h2> : <Heading title="Settings" />}
+      <Heading title="Settings" />
       <div className="stack">
         <section className="panel stack">
           <h2>Account</h2>
@@ -52,6 +55,7 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
         </section>
         {db ? (
           <>
+            <Privacy owner={db.owner} online={online} />
             <Appearance prefs={s.prefs} change={change} />
             <section className="panel stack">
               <h2>Training Preferences</h2>

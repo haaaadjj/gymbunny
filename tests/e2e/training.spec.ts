@@ -67,6 +67,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByLabel("Repetitions").fill("10");
   await context.setOffline(false);
   await page.getByRole("link", { name: "Profile and Settings" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByLabel("Theme", { exact: true }).selectOption("dark");
   await page.getByRole("button", { name: "Red", exact: true }).click();
   await page.getByLabel("Weight unit").selectOption("lb");

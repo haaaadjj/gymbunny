@@ -1,4 +1,9 @@
 import { expect, test } from "@playwright/test";
+test.use({
+  isMobile: true,
+  hasTouch: true,
+  viewport: { width: 390, height: 844 },
+});
 test("renames an account and restores private weight measurements and estimates offline", async ({
   page,
   context,
@@ -18,6 +23,7 @@ test("renames an account and restores private weight measurements and estimates 
     page.getByRole("heading", { name: "Training Overview" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Profile and Settings" }).click();
+  await page.getByRole("link", { name: "Edit Profile", exact: true }).click();
   await page.getByText("Change Username", { exact: true }).click();
   await page.getByLabel("New username").fill(next);
   await page.getByLabel("Current password").fill(pw);
@@ -25,20 +31,35 @@ test("renames an account and restores private weight measurements and estimates 
   await expect(
     page.getByText("Your login username is now " + next + "."),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(
-    page.getByRole("checkbox", { name: /Share current weight/ }),
+    page.getByRole("switch", { name: /Share current weight/ }),
   ).not.toBeChecked();
+  await page
+    .getByRole("link", { name: "Profile and Settings", exact: true })
+    .click();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
+  await page.getByRole("link", { name: "Record Weight", exact: true }).click();
+  await expect(page.getByLabel("Body weight (kg)")).toHaveAttribute(
+    "inputmode",
+    "decimal",
+  );
   await page.getByLabel("Body weight (kg)").fill("70");
   await page.getByRole("button", { name: "Record Weight" }).click();
-  await expect(page.getByText("Current weight · 70 kg")).toBeVisible();
+  await expect(page.getByText("70 kg", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Edit Profile", exact: true }).click();
   await page.getByLabel("Height (cm)").fill("170");
   await page.getByLabel("Height (cm)").blur();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Set Up Calculator", exact: true })
+    .click();
   await page.getByLabel("Calculation mode").selectOption("estimate");
   await page.getByLabel("Age (years)").fill("30");
   await page.getByLabel("Age (years)").blur();
@@ -48,20 +69,58 @@ test("renames an account and restores private weight measurements and estimates 
   await page.getByLabel("Activity level").selectOption("moderate");
   await page.reload();
   await expect(page.getByText("2250 kcal/day")).toBeVisible();
-  await page.getByText("Manage Measurements").click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await page.getByRole("link", { name: "History", exact: true }).click();
+
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page.getByLabel("Body weight (kg)").fill("75");
   await page.getByRole("button", { name: "Save Measurement" }).click();
-  await expect(page.getByText("Current weight · 75 kg")).toBeVisible();
+  await expect(page.getByText("75 kg", { exact: true })).toBeVisible();
   await expect(page.getByText("2327 kcal/day")).toBeVisible();
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(
+      page.getByRole("heading", { name: "Profile", exact: true }),
+    ).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await expect(
+      page.getByText("Add another measurement", { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole("spinbutton")).toHaveCount(0);
+    await expect(page.locator("body")).toHaveCSS(
+      "background-color",
+      colorScheme === "dark" ? "rgb(0, 0, 0)" : "rgb(247, 247, 247)",
+    );
+    await page
+      .getByRole("link", { name: "Settings", exact: true })
+      .scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const entry = await page
+        .getByRole("link", { name: "Settings", exact: true })
+        .boundingBox(),
+      tabs = await page.locator("nav.tabs").boundingBox();
+    expect(entry!.y + entry!.height).toBeLessThanOrEqual(tabs!.y);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({
+      path: test.info().outputPath("profile-" + colorScheme + ".png"),
+    });
+  }
   await context.setOffline(false);
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Retry Synchronization" }).click();
   await expect(page.getByRole("status")).toContainText("Synced · 0 pending", {
     timeout: 45000,
   });
+  await page
+    .getByRole("link", { name: "Profile and Settings", exact: true })
+    .click();
+  await page.getByRole("link", { name: "History", exact: true }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(
-    page.getByText("Current weight · No measurement yet"),
-  ).toBeVisible();
+  await expect(page.getByText("No measurements yet.")).toBeVisible();
 });
