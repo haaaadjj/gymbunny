@@ -33,3 +33,13 @@ Hosted additive migration 20261125041818 is applied. Local PostgreSQL integratio
 [PR #3](https://github.com/highoncodeine/gymbunny/pull/3) passed CI and preview checks and merged into main at `f5816a4`. Main CI passed and Vercel marked the production deployment ready. Supabase recorded the Gym Partner migration under version `20261125041818`, matching the committed filename. The release verification reused that migration.
 
 A fresh Chromium test on [production](https://gymbunny-rho.vercel.app/) registered two isolated QA accounts, paired them by invitation, completed a workout offline, requested a notification, and verified delivery after reconnection. The recipient saw completed repetitions and could mark the notification read. Private notes stayed hidden. Disconnection removed the workout from the recipient’s open dashboard. The QA accounts were left disconnected.
+
+## Profile and Daily Calorie Requirements · 2026-11-26
+
+The profile icon opens body measurements, dated weight history, a progression chart, avatar controls, weight privacy and the existing account and appearance settings. Measurement edits and deletions use the account’s IndexedDB, revision checks, outbox and tombstones. Weight is stored in kg and displayed in the selected unit. Height is stored in cm. Current weight is the latest dated measurement, with recording time breaking same-day ties.
+
+The hosted profile and private avatar migrations are 20261126071904 and 20261126071907. Existing clients retain their original training-record endpoint. Username changes require a distinct, newly password-authenticated session bound to a short-lived challenge. The login and provider identity change atomically. Private pictures are cropped to a 320-pixel square and compressed as JPEGs, with a 128 KiB bucket limit. Only the owner can manage the picture. The partner weight accessor checks current membership and explicit consent on every request and returns only the latest weight in kg.
+
+Estimation is optional. Adult estimates use Mifflin–St Jeor resting energy, an activity multiplier, and a 10% adjustment for deficit and surplus. The calculator omits estimates outside its 1,500–4,500 kcal/day display range. Users can enter three manual targets or skip calculation. [Original equation](https://pubmed.ncbi.nlm.nih.gov/2305711/)
+
+Local API checks verified rename collision rollback, password reauthentication, account isolation and partner revocation. The Chromium and WebKit suites verified offline weight entry, reload, editing, deletion and calorie recalculation. Hosted checks verified that renamed accounts retain their UUID and partner, and that owners can upload, replace, download and delete private pictures while another account cannot access them.

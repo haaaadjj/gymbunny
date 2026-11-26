@@ -7,7 +7,7 @@ import { edit } from "../../data/local/db";
 import { defaults, type Preferences } from "../../lib/theme";
 import { resolveConflict } from "../../data/sync/engine";
 import { NumberField } from "../../components/Fields";
-export function Settings() {
+export function Settings({ embedded = false }: { embedded?: boolean }) {
   const s = useStore(),
     nav = useNavigate(),
     db = s.db;
@@ -17,7 +17,7 @@ export function Settings() {
     );
   return (
     <div className="narrow">
-      <Heading title="Settings" />
+      {embedded ? <h2>Settings</h2> : <Heading title="Settings" />}
       <div className="stack">
         <section className="panel stack">
           <h2>Account</h2>
@@ -102,7 +102,11 @@ export function Settings() {
               )}
               {s.sync.conflicts.map((c) => (
                 <div className="stack" key={c.key}>
-                  <h3>Resolve {c.remote.kind[0].toUpperCase() + c.remote.kind.slice(1)} Conflict</h3>
+                  <h3>
+                    Resolve{" "}
+                    {c.remote.kind[0].toUpperCase() + c.remote.kind.slice(1)}{" "}
+                    Conflict
+                  </h3>
                   <small>
                     {"name" in c.remote.data ? c.remote.data.name : c.key}
                   </small>

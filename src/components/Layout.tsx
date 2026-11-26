@@ -35,7 +35,7 @@ export function Layout() {
           <Link
             className="profile"
             aria-label="Profile and Settings"
-            to="/settings"
+            to="/profile"
           >
             <UserRound size={20} />
           </Link>

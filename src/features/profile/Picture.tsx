@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from "react";
+import { accountClient } from "../../data/sync/remote";
+import { useStore } from "../../app/Store";
+
+export function Picture({ owner, online }: { owner: string; online: boolean }) {
+  const { act } = useStore(),
+    canvas = useRef<HTMLCanvasElement>(null),
+    [photo, setPhoto] = useState(""),
+    [file, choose] = useState<File | null>(null),
+    [source, setSource] = useState<HTMLImageElement | null>(null);
+  const [zoom, setZoom] = useState(1),
+    [x, setX] = useState(50),
+    [y, setY] = useState(50),
+    [tick, refresh] = useState(0),
+    [busy, lock] = useState(false),
+    [message, report] = useState("");
+  const path = owner + "/avatar.jpg";
+  useEffect(() => {
+    let live = true,
+      url = "";
+    setPhoto("");
+    report("");
+    if (online)
+      void (async () => {
+        const storage = (await accountClient(owner, false)).storage.from(
+          "profile-pictures",
+        );
+        const list = await storage.list(owner, { search: "avatar.jpg" });
+        if (list.error) throw list.error;
+        if (!list.data.some((o) => o.name === "avatar.jpg")) return;
+        const res = await storage.download(
+          path,
+          { cacheNonce: crypto.randomUUID() },
+          { cache: "no-store" },
+        );
+        if (res.error) throw res.error;
+        if (live) {
+          url = URL.createObjectURL(res.data);
+          setPhoto(url);
+        }
+      })().catch(() => {
+        if (live) report("Could not load the profile picture.");
+      });
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [owner, online, path, tick]);
+  useEffect(() => {
+    setSource(null);
+    if (!file) return;
+    let live = true;
+    const url = URL.createObjectURL(file),
+      img = new Image();
+    img.onload = () => {
+      if (live) setSource(img);
+    };
+    img.onerror = () => {
+      if (live) {
+        report("Choose a readable JPEG, PNG or WebP image.");
+        choose(null);
+      }
+    };
+    img.src = url;
+    return () => {
+      live = false;
+      URL.revokeObjectURL(url);
+    };
+  }, [file]);
+  useEffect(() => {
+    if (!source || !canvas.current) return;
+    const c = canvas.current.getContext("2d");
+    if (!c) return;
+    const side = Math.min(source.width, source.height) / zoom;
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, 320, 320);
+    c.drawImage(
+      source,
+      ((source.width - side) * x) / 100,
+      ((source.height - side) * y) / 100,
+      side,
+      side,
+      0,
+      0,
+      320,
+      320,
+    );
+  }, [source, zoom, x, y]);
+  async function save(remove: boolean) {
+    lock(true);
+    await act(async () => {
+      const bucket = (await accountClient(owner, false)).storage.from(
+        "profile-pictures",
+      );
+      if (remove) {
+        const { error } = await bucket.remove([path]);
+        if (error) throw Error(error.message);
+      } else {
+        const blob = await new Promise<Blob>((resolve, reject) =>
+          canvas.current?.toBlob(
+            (b) =>
+              b ? resolve(b) : reject(Error("Picture compression failed.")),
+            "image/jpeg",
+            0.78,
+          ),
+        );
+        if (blob.size > 131072) throw Error("Choose a smaller crop.");
+        const { error } = await bucket.upload(path, blob, {
+          upsert: true,
+          contentType: "image/jpeg",
+          cacheControl: "0",
+        });
+        if (error) throw Error(error.message);
+      }
+      choose(null);
+      refresh((i) => i + 1);
+    });
+    lock(false);
+  }
+  return (
+    <section className="panel stack">
+      <h2>Profile Picture</h2>
+      {photo && !file && (
+        <img
+          width="80"
+          height="80"
+          style={{ borderRadius: "50%" }}
+          src={photo}
+          alt="Your profile"
+        />
+      )}
+      <label>
+        Choose a picture
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          disabled={!online || busy}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            if (f.size > 20 * 1024 * 1024) {
+              report("Choose a picture smaller than 20 MB.");
+              return;
+            }
+            setZoom(1);
+            setX(50);
+            setY(50);
+            report("");
+            choose(f);
+          }}
+        />
+      </label>
+      {file && (
+        <>
+          <canvas
+            ref={canvas}
+            width={320}
+            height={320}
+            style={{ width: "min(100%, 220px)", height: "auto" }}
+            aria-label="Square crop preview"
+          />
+          {(
+            [
+              ["Zoom", zoom, setZoom, 1, 3, 0.05],
+              ["Horizontal position", x, setX, 0, 100, 1],
+              ["Vertical position", y, setY, 0, 100, 1],
+            ] as const
+          ).map(([label, value, set, min, max, step]) => (
+            <label key={label}>
+              {label}
+              <input
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={value}
+                onChange={(e) => set(Number(e.target.value))}
+              />
+            </label>
+          ))}
+          <button
+            className="button"
+            disabled={!online || busy || !source}
+            onClick={() => void save(false)}
+          >
+            Save Cropped Picture
+          </button>
+          <button className="link" disabled={busy} onClick={() => choose(null)}>
+            Cancel
+          </button>
+        </>
+      )}
+      {photo && !file && (
+        <button
+          className="link danger"
+          disabled={busy || !online}
+          onClick={() => void save(true)}
+        >
+          Remove Picture
+        </button>
+      )}
+      {message && <small>{message}</small>}
+    </section>
+  );
+}

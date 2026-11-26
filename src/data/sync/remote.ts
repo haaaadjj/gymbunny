@@ -23,20 +23,25 @@ export async function connected(
   const api = await accountClient(owner, refresh);
   return {
     async push(op) {
-      const { data, error } = await api.rpc("apply_training_operation", {
-        op: op.operation,
-        entity_kind: op.kind,
-        entity_id: op.id,
-        expected_revision: op.base,
-        body: op.data,
-        is_deleted: op.deleted,
-      });
+      const { data, error } = await api.rpc(
+        op.kind === "weight" || op.kind === "body"
+          ? "apply_body_operation"
+          : "apply_training_operation",
+        {
+          op: op.operation,
+          entity_kind: op.kind,
+          entity_id: op.id,
+          expected_revision: op.base,
+          body: op.data,
+          is_deleted: op.deleted,
+        },
+      );
       if (error) throw new Error(error.message);
       return data;
     },
     async page(offset) {
       const { data, error } = await api
-        .from("training_records")
+        .from("account_sync_records")
         .select("owner_id,kind,id,revision,payload,deleted")
         .eq("owner_id", owner)
         .order("kind")
