@@ -114,27 +114,29 @@ export function Account({ owner, online }: { owner: string; online: boolean }) {
       </details>
       <section className="panel stack">
         <h2>Profile Privacy</h2>
-        <label className="row">
-          <input
-            type="checkbox"
-            disabled={!online || visible === null || busy}
-            checked={visible === true}
-            onChange={(e) => {
-              const setting = e.target.checked;
-              lock(true);
-              void s
-                .act(async () => {
-                  const { data, error } = await (
-                    await accountClient(owner, false)
-                  ).rpc("weight_visibility", { setting });
-                  if (error) throw Error(error.message);
-                  setVisible(data === true);
-                })
-                .finally(() => lock(false));
-            }}
-          />
-          Share current weight with my connected gym partner
-        </label>
+        {visible !== null && online && (
+          <label className="row">
+            <input
+              type="checkbox"
+              disabled={!online || visible === null || busy}
+              checked={visible === true}
+              onChange={(e) => {
+                const setting = e.target.checked;
+                lock(true);
+                void s
+                  .act(async () => {
+                    const { data, error } = await (
+                      await accountClient(owner, false)
+                    ).rpc("weight_visibility", { setting });
+                    if (error) throw Error(error.message);
+                    setVisible(data === true);
+                  })
+                  .finally(() => lock(false));
+              }}
+            />
+            Share current weight with my connected gym partner
+          </label>
+        )}
         {online && visible === null && (
           <button className="link" onClick={() => reload((i) => i + 1)}>
             Refresh Privacy Setting
