@@ -1,3 +1,5 @@
+import { SubstitutePicker } from "./SubstitutePicker";
+import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
 import { reviewKey } from "./reviewTargets";
 import { markSet } from "./sets";
@@ -118,7 +120,10 @@ export function Workout() {
     return <p>{s.loading ? "Loading workout…" : "Workout unavailable."}</p>;
   const v = row.data,
     db = s.db,
-    active = v.state === "active";
+    active = v.state === "active",
+    routine = activeRows(s.rows, "routine").find(
+      (r) => r.id === v.routineId,
+    )?.data;
   function mutate(fn: (v: Session) => Session) {
     void s.act(() =>
       edit(db, "session", row!.id, (old) => {
@@ -205,6 +210,24 @@ export function Workout() {
                 total={v.blocks.length}
                 mode={active ? "active" : "finished"}
                 previous={previous}
+                substitute={
+                  active && (
+                    <SubstitutePicker
+                      block={b}
+                      onPick={(ex) =>
+                        mutate((v) => ({
+                          ...v,
+                          blocks: substitute(
+                            v.blocks,
+                            b.id,
+                            ex,
+                            routine?.blocks.find((x) => x.id === b.id),
+                          ),
+                        }))
+                      }
+                    />
+                  )
+                }
                 change={(fn) =>
                   mutate((v) => ({
                     ...v,

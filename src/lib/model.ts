@@ -59,6 +59,13 @@ const set = z.object({
 const block = z.object({
   id,
   exerciseId: id,
+  substitution: z
+    .object({
+      blockId: id,
+      exerciseId: id,
+      targets: z.record(id, valuesSchema),
+    })
+    .optional(),
   name: title,
   type: measurement,
   rest: z.number().int().min(0).max(3600).nullable(),

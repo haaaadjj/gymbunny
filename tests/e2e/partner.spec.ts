@@ -58,6 +58,7 @@ test("partners share a synced completion and an offline notification until disco
     await expect(
       page.getByRole("button", { name: "Notification requested" }),
     ).toBeDisabled();
+    await page.getByRole("button", { name: "Save as Routine" }).click();
     await context.setOffline(false);
     await expect(async () => {
       await peer.reload();
@@ -71,9 +72,33 @@ test("partners share a synced completion and an offline notification until disco
       .click();
     await expect(peer.getByText("8 reps")).toBeVisible();
     await expect(peer.getByText("Personal note")).toHaveCount(0);
+    await peer.getByRole("button", { name: "heart", exact: true }).click();
     await peer.getByRole("button", { name: "Mark All as Read" }).click();
     await expect(peer.getByText("Unread ·")).toHaveCount(0);
     await page.goto("/partner");
+    await expect(
+      page.getByText(/❤️ reaction · Partner test workout/),
+    ).toBeVisible();
+    await page
+      .getByLabel("Saved routine")
+      .selectOption({ label: "Partner test workout" });
+    await page.getByRole("button", { name: "Send Routine" }).click();
+    await expect(page.getByText("Routine sent.")).toBeVisible();
+    await page.getByText("Goal and Timezone Settings").click();
+    await page.getByRole("button", { name: "Propose Goal" }).click();
+    await expect(
+      page.getByText(/Waiting for your partner to agree/),
+    ).toBeVisible();
+    await peer.reload();
+    await peer.getByRole("button", { name: "Agree to Goal" }).click();
+    await expect(peer.getByText("3 workout days each")).toBeVisible();
+    await peer.getByRole("button", { name: "Accept Routine" }).click();
+    await expect(peer.getByText("Accepted", { exact: true })).toBeVisible();
+    await expect(
+      peer
+        .getByLabel("Saved routine")
+        .locator("option", { hasText: "Partner test workout" }),
+    ).toBeAttached();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Disconnect Partner" }).click();
     await expect(

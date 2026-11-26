@@ -1,3 +1,4 @@
+import { applySubstitution } from "./substitute";
 import { edit, type AccountDB } from "../../data/local/db";
 import {
   blankValues,
@@ -22,6 +23,7 @@ export async function adjustTarget(
   field: keyof Values,
   delta: number,
   unit: "kg" | "lb",
+  suggestion = false,
 ) {
   await db.transaction("rw", db.meta, db.rows, async () => {
     const session = (await db.rows.get(keyOf("session", id)))?.data as
@@ -31,6 +33,7 @@ export async function adjustTarget(
     const saved = (await db.meta.get(key))?.value;
     if (saved === "closed") return;
     const draft: Targets = JSON.parse(saved ?? "{}");
+    if (suggestion && draft[setId]) return;
     const target = { ...(draft[setId] ?? base) },
       previous = target[field] ?? 0;
     const value =
@@ -42,7 +45,12 @@ export async function adjustTarget(
     await db.meta.put({ key, value: JSON.stringify(draft) });
   });
 }
-export async function closeReview(db: AccountDB, id: string, save: boolean) {
+export async function closeReview(
+  db: AccountDB,
+  id: string,
+  save: boolean,
+  replacements: string[] = [],
+) {
   await db.transaction("rw", db.rows, db.outbox, db.meta, async () => {
     const row = await db.rows.get(keyOf("session", id)),
       s = row?.data as Session | undefined;
@@ -61,6 +69,7 @@ export async function closeReview(db: AccountDB, id: string, save: boolean) {
             equipment: [],
             blocks: s.blocks.map((b) => ({
               ...b,
+              substitution: undefined,
               notes: "",
               sets: b.sets.map((t) => ({
                 id: t.id,
@@ -71,13 +80,24 @@ export async function closeReview(db: AccountDB, id: string, save: boolean) {
             })),
           };
         });
-    } else if (save && s.routineId && Object.keys(draft).length) {
+    } else if (
+      save &&
+      s.routineId &&
+      (Object.keys(draft).length || replacements.length)
+    ) {
       const original = await db.rows.get(keyOf("routine", s.routineId));
       if (!original || original.deleted)
         throw Error("The original routine is unavailable.");
       const routine = structuredClone(original.data) as Routine;
       let changed = false;
-      for (const b of s.blocks)
+      for (const b of [...s.blocks].reverse()) {
+        if (b.substitution) {
+          if (replacements.includes(b.id)) {
+            applySubstitution(routine, b, draft);
+            changed = true;
+          }
+          continue;
+        }
         for (const t of b.sets) {
           const target = draft[t.id];
           if (!target) continue;
@@ -102,6 +122,7 @@ export async function closeReview(db: AccountDB, id: string, save: boolean) {
             dest.target[field] = target[field];
           }
         }
+      }
       if (changed) await edit(db, "routine", s.routineId, () => routine);
     }
     await db.meta.put({ key, value: "closed" });

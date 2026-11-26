@@ -43,3 +43,10 @@ The hosted profile and private avatar migrations are 20261126071904 and 20261126
 Estimation is optional. Adult estimates use Mifflin–St Jeor resting energy, an activity multiplier, and a 10% adjustment for deficit and surplus. The calculator omits estimates outside its 1,500–4,500 kcal/day display range. Users can enter three manual targets or skip calculation. [Original equation](https://pubmed.ncbi.nlm.nih.gov/2305711/)
 
 Local API checks verified rename collision rollback, password reauthentication, account isolation and partner revocation. The Chromium and WebKit suites verified offline weight entry, reload, editing, deletion and calorie recalculation. Hosted checks verified that renamed accounts retain their UUID and partner, and that owners can upload, replace, download and delete private pictures while another account cannot access them.
+
+### Partner and training improvements · feature branch
+- Implemented the partner dashboard, authenticated avatar downloads, opt-in weight display, shared timezone, weekly goal proposals, independent routine copies and workout reactions.
+- The isolated PostgreSQL test passes for three accounts, including revocation, duplicate acceptance, private custom exercise data, distinct attendance days and timezone boundaries. Hosted migration and release verification are pending.
+- Active workouts now suggest substitutions and replace pending sets only. Workout review can explicitly apply the replacement to a saved routine. Optional per-set progression considers up to two earlier performances within six weeks. Manual edits and keeping current targets remain available.
+- Applied hosted migration 20261126152614_partner_training after the isolated database run. Verified the two new tables use RLS, anonymous users cannot call partner actions, and a download-only avatar policy exists.
+- Typecheck, lint, production build, 25 unit/integration tests and the local two-account API suite passed. Chromium and WebKit passed the two-account routine, reaction, goal, disconnect, offline substitution, reload and sync flows. Release uses the existing branch preview and owner-approved main merge.

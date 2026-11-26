@@ -1,3 +1,10 @@
+import {
+  Member,
+  SharedTraining,
+  reactions,
+  type SharedDetails,
+  type Reaction,
+} from "./SharedTraining";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, ChevronRight } from "lucide-react";
@@ -14,10 +21,11 @@ type Workout = {
   name: string;
   end: string;
   duration: number;
+  reaction: Reaction | null;
   blocks: { name: string; sets: Values[] }[];
 };
 type Alert = Pick<Workout, "id" | "name" | "end"> & { seen: boolean };
-type Dashboard = {
+type Dashboard = SharedDetails & {
   pair: string;
   me: string;
   partner: string;
@@ -131,7 +139,7 @@ export function NotifyPartner({ id }: { id: string }) {
   );
 }
 export function Partner() {
-  const { db, act } = useStore();
+  const { db, act, sync } = useStore();
   const [page, setPage] = useState(0),
     [tick, reload] = useState(0),
     [code, setCode] = useState(""),
@@ -146,6 +154,30 @@ export function Partner() {
   const input = useRef<HTMLInputElement>(null);
   const [hint, setHint] = useState("");
   const refresh = () => reload((i) => i + 1);
+  const [feedback, setFeedback] = useState("");
+  async function sharedAction(
+    action: string,
+    item: string | null = null,
+    setting: string | null = null,
+  ) {
+    if (!db || !data || busy) return;
+    setBusy(true);
+    await act(async () => {
+      try {
+        await partnerRpc(db, "partner_action", {
+          expected_pair: data.pair,
+          action,
+          item,
+          setting,
+        });
+        if (action === "accept") sync.retry();
+        setFeedback(action === "send" ? "Routine sent." : "");
+      } finally {
+        refresh();
+      }
+    });
+    setBusy(false);
+  }
   async function change(action: string) {
     if (!db || busy) return;
     const entered = code.trim().toLowerCase();
@@ -245,20 +277,78 @@ export function Partner() {
       ) : (
         <>
           <div className="panel stack">
-            <h2>Today · UTC</h2>
-            <p>
-              {data.me} · {data.mineToday ? "Completed" : "No workout yet"}
-            </p>
-            <p>
-              {data.partner} ·{" "}
-              {data.partnerToday ? "Completed" : "No workout yet"}
-            </p>
+            <h2>Today</h2>
+            <Member
+              name={data.me}
+              id={data.meId}
+              photo={data.myPhoto}
+              kg={data.myKg}
+              completed={data.mineToday}
+            />
+            <Member
+              name={data.partner}
+              id={data.peerId}
+              photo={data.peerPhoto}
+              kg={data.partnerKg}
+              completed={data.partnerToday}
+            />
             <h3>Shared Streak</h3>
             <p>
               {data.current} days current · {data.longest} days longest
             </p>
           </div>
+          <SharedTraining
+            key={data.pair}
+            data={data}
+            action={sharedAction}
+            busy={busy}
+          />
+          {feedback && <p role="status">{feedback}</p>}
           <Section title="Notifications">
+            {data.inbox.map((n) => (
+              <div className="panel stack" key={n.id}>
+                <p>
+                  {!n.seen && <strong>Unread · </strong>}
+                  {n.kind === "routine"
+                    ? "Shared routine"
+                    : reactions[n.state as Reaction] + " reaction"}{" "}
+                  · {n.name}
+                </p>
+                <small>{new Date(n.sent).toLocaleString()}</small>
+                {n.kind === "routine" &&
+                  (n.state === "pending" ? (
+                    <div className="row">
+                      <button
+                        className="button tonal"
+                        disabled={busy}
+                        onClick={() => void sharedAction("accept", n.id)}
+                      >
+                        Accept Routine
+                      </button>
+                      <button
+                        className="link"
+                        disabled={busy}
+                        onClick={() => void sharedAction("decline", n.id)}
+                      >
+                        Decline Routine
+                      </button>
+                    </div>
+                  ) : (
+                    <small>
+                      {n.state === "accepted" ? "Accepted" : "Declined"}
+                    </small>
+                  ))}
+                {!n.seen && (
+                  <button
+                    className="link"
+                    disabled={busy}
+                    onClick={() => void sharedAction("read", n.id)}
+                  >
+                    Mark as Read
+                  </button>
+                )}
+              </div>
+            ))}
             {data.alerts.some((a) => !a.seen) && (
               <button
                 className="link"
@@ -283,7 +373,9 @@ export function Partner() {
                 {a.name} · {new Date(a.end).toLocaleString()}
               </p>
             ))}
-            {!data.alerts.length && <p>No notifications yet.</p>}
+            {!data.inbox.length && !data.alerts.length && (
+              <p>No notifications yet.</p>
+            )}
           </Section>
           <Section title={data.partner + "’s Workout History"}>
             <div className="stack">
@@ -296,6 +388,28 @@ export function Partner() {
                     {Math.floor(w.duration / 60)} min{" "}
                     {Math.floor(w.duration % 60)} s
                   </p>
+                  <div className="row" aria-label="Workout reactions">
+                    {(Object.keys(reactions) as Reaction[]).map((r) => (
+                      <button
+                        key={r}
+                        className={
+                          "button " + (w.reaction === r ? "" : "tonal")
+                        }
+                        aria-label={r}
+                        aria-pressed={w.reaction === r}
+                        disabled={busy}
+                        onClick={() =>
+                          void sharedAction(
+                            "react",
+                            w.id,
+                            w.reaction === r ? null : r,
+                          )
+                        }
+                      >
+                        {reactions[r]}
+                      </button>
+                    ))}
+                  </div>
                   {w.blocks.map((b, i) => (
                     <div key={i}>
                       <h3>{b.name}</h3>

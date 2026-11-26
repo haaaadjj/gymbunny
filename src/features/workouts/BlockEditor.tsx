@@ -16,6 +16,7 @@ export function BlockEditor({
   remove,
   mark,
   previous,
+  substitute,
 }: {
   block: Block;
   index: number;
@@ -26,6 +27,7 @@ export function BlockEditor({
   remove: () => void;
   mark?: (id: string, status: SetStatus) => void;
   previous?: Block;
+  substitute?: import("react").ReactNode;
 }) {
   const { prefs } = useStore(),
     actual = mode !== "plan",
@@ -191,6 +193,7 @@ export function BlockEditor({
         <Plus size={17} />
         Add Set
       </button>
+      {substitute}
       <details>
         <summary>Exercise Options</summary>
         <div className="stack">
