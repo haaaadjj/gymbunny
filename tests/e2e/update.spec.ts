@@ -86,6 +86,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
       page.getByRole("heading", { name: "Retained routine" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Profile and Settings" }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Red", exact: true }).click();
     await expect(update).toHaveCount(0);
     await context.setOffline(false);

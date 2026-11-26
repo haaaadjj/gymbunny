@@ -40,6 +40,7 @@ test("neutral surfaces and readable accents follow appearance independently", as
       await expect(start).toHaveCSS("background-color", fill);
       await expect(start).toHaveCSS("color", foreground);
       await page.getByRole("link", { name: "Profile and Settings" }).click();
+      await page.getByRole("link", { name: "Settings", exact: true }).click();
     }
   }
   await page.getByLabel("Theme", { exact: true }).selectOption("system");

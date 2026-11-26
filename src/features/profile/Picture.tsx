@@ -1,8 +1,19 @@
+import { Link } from "react-router-dom";
+import { UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { accountClient } from "../../data/sync/remote";
 import { useStore } from "../../app/Store";
 
-export function Picture({ owner, online }: { owner: string; online: boolean }) {
+export function Picture({
+  owner,
+  online,
+  preview = false,
+}: {
+  owner: string;
+  online: boolean;
+  preview?: boolean;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
   const { act } = useStore(),
     canvas = useRef<HTMLCanvasElement>(null),
     [photo, setPhoto] = useState(""),
@@ -117,40 +128,58 @@ export function Picture({ owner, online }: { owner: string; online: boolean }) {
     });
     lock(false);
   }
+  const avatar = photo ? <img src={photo} alt="" /> : <UserRound size={38} />;
+  if (preview)
+    return (
+      <Link
+        className="profile-avatar"
+        to="?view=photo"
+        aria-label="Edit Profile Picture"
+      >
+        {avatar}
+      </Link>
+    );
   return (
     <section className="panel stack">
-      <h2>Profile Picture</h2>
-      {photo && !file && (
-        <img
-          width="80"
-          height="80"
-          style={{ borderRadius: "50%" }}
-          src={photo}
-          alt="Your profile"
-        />
-      )}
-      <label>
-        Choose a picture
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
+      <div className="profile-identity">
+        <button
           disabled={!online || busy}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (!f) return;
-            if (f.size > 20 * 1024 * 1024) {
-              report("Choose a picture smaller than 20 MB.");
-              return;
-            }
-            setZoom(1);
-            setX(50);
-            setY(50);
-            report("");
-            choose(f);
-          }}
-        />
-      </label>
+          className="profile-avatar"
+          onClick={() => picker.current?.click()}
+          aria-label="Edit Profile Picture"
+        >
+          {avatar}
+        </button>
+        <button
+          disabled={!online || busy}
+          className="link"
+          onClick={() => picker.current?.click()}
+        >
+          Change Photo
+        </button>
+      </div>
+      <input
+        ref={picker}
+        hidden
+        aria-label="Choose a picture"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        disabled={!online || busy}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          if (f.size > 20 * 1024 * 1024) {
+            report("Choose a picture smaller than 20 MB.");
+            return;
+          }
+          setZoom(1);
+          setX(50);
+          setY(50);
+          report("");
+          choose(f);
+        }}
+      />
       {file && (
         <>
           <canvas
@@ -167,7 +196,7 @@ export function Picture({ owner, online }: { owner: string; online: boolean }) {
               ["Vertical position", y, setY, 0, 100, 1],
             ] as const
           ).map(([label, value, set, min, max, step]) => (
-            <label key={label}>
+            <label className="field" key={label}>
               {label}
               <input
                 type="range"

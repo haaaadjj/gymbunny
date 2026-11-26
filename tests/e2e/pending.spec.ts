@@ -20,13 +20,16 @@ test("pending offline draft stays isolated across sign-out and comes back for it
   }
   async function logout() {
     await page.getByRole("link", { name: "Profile and Settings" }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Sign Out", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Training Overview" }),
     ).toBeVisible();
   }
   await register(owner);
-  await page.getByRole("button", { name: "Start Workout", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Start Workout", exact: true })
+    .click();
   await page.getByLabel("Workout name").fill("Training draft");
   await context.setOffline(true);
   await page.getByLabel("Workout name").fill("Private offline draft");
