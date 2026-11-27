@@ -15,7 +15,9 @@ export const defaults = {
   rest: 90,
   autoRest: true,
 };
-export type Preferences = typeof defaults;
+export type Preferences = typeof defaults & {
+  interfaceStyle?: "legacy" | "modern";
+};
 export const validColor = (input: string) => /^#[0-9a-f]{6}$/i.test(input);
 function luminance(hex: string) {
   const rgb = hex
@@ -66,6 +68,7 @@ export function applyTheme(p: Preferences) {
     system = window.matchMedia("(prefers-color-scheme: dark)");
   const render = () => {
     const dark = p.theme === "dark" || (p.theme === "system" && system.matches);
+    el.dataset.interfaceStyle = p.interfaceStyle ?? "legacy";
     el.dataset.mode = p.theme;
     el.dataset.appearance = dark ? "dark" : "light";
     el.style.setProperty("--accent", p.accent);

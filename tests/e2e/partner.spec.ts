@@ -10,7 +10,7 @@ async function register(page: Page) {
   await page
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
-  await page.getByRole("link", { name: "Gym Partner" }).click();
+  await page.getByRole("link", { name: /Gym Partner/ }).click();
 }
 test("partners share a synced completion and an offline notification until disconnect", async ({
   page,

@@ -35,6 +35,7 @@ export const exerciseSchema = z.object({
 });
 export type Exercise = z.infer<typeof exerciseSchema>;
 export const preferencesSchema = z.object({
+  interfaceStyle: z.enum(["legacy", "modern"]).optional(),
   accent: z.string().regex(/^#[0-9a-f]{6}$/i),
   theme: z.enum(["system", "dark", "light"]),
   unit: z.enum(["kg", "lb"]),

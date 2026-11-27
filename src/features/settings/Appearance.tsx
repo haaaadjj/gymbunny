@@ -17,6 +17,25 @@ export function Appearance({
   return (
     <section className="panel stack">
       <h2>Appearance</h2>
+      <fieldset className="style-options">
+        <legend>Interface Style</legend>
+        {(["legacy", "modern"] as const).map((style) => (
+          <button
+            type="button"
+            key={style}
+            aria-pressed={(prefs.interfaceStyle ?? "legacy") === style}
+            onClick={() => change({ interfaceStyle: style })}
+          >
+            <span aria-hidden className={"mini-screen mini-" + style}>
+              <i />
+              <b />
+              <span />
+              <em />
+            </span>
+            {style === "legacy" ? "Legacy" : "Modern"}
+          </button>
+        ))}
+      </fieldset>
       <label className="field">
         Theme
         <select

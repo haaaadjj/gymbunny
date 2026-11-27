@@ -15,7 +15,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "New Routine" }).click();
   await page.getByLabel("Routine name").fill("Strength A");
@@ -62,7 +62,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Discard Workout" }).click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.goto("/plan");
 
@@ -132,7 +132,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   });
   await page.getByRole("button", { name: "Sign Out" }).click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   const fresh = await browser.newContext({
     baseURL: "http://127.0.0.1:4173",
@@ -144,7 +144,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await other.getByLabel("Password", { exact: true }).fill(pwd);
   await other.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(
-    other.getByRole("heading", { name: "Training Overview" }),
+    other.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await other.getByRole("link", { name: "Progress", exact: true }).click();
   await expect(

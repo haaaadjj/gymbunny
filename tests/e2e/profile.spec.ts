@@ -20,7 +20,7 @@ test("renames an account and restores private weight measurements and estimates 
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Profile and Settings" }).click();
   await page.getByRole("link", { name: "Edit Profile", exact: true }).click();

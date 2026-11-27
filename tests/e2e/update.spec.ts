@@ -29,7 +29,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
       .getByRole("button", { name: "Create Account", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Training Overview" }),
+      page.getByRole("heading", { name: "Today", exact: true }),
     ).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
@@ -49,6 +49,31 @@ test("a waiting release preserves a draft, pending changes and stored preference
       .click();
 
     await page.getByRole("button", { name: "Complete Set 1" }).click();
+    const activeURL = page.url();
+    await context.setOffline(true);
+    await page.goto("http://127.0.0.1:4174/settings");
+    await page.getByRole("button", { name: "Legacy", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-interface-style",
+      "legacy",
+    );
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Legacy", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "Home", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Training Overview" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Resume Workout" }).click();
+    await expect(page).toHaveURL(activeURL);
+    await expect(
+      page.getByRole("button", { name: "Complete Set 1" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: "Pause", exact: true }),
+    ).toBeVisible();
+    await context.setOffline(false);
     const html = join(directory, "index.html"),
       sw = join(directory, "sw.js");
     const next = (await readFile(html, "utf8")).replace(
@@ -121,7 +146,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
       await other.getByLabel("Password", { exact: true }).fill(pass);
       await other.getByRole("button", { name: "Sign In", exact: true }).click();
       await expect(
-        other.getByRole("heading", { name: "Training Overview" }),
+        other.getByRole("heading", { name: "Training Overview", exact: true }),
       ).toBeVisible();
       await other.getByRole("link", { name: "Progress", exact: true }).click();
       await expect(

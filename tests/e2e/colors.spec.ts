@@ -4,6 +4,7 @@ test("neutral surfaces and readable accents follow appearance independently", as
   page,
 }) => {
   await page.goto("/settings");
+  await page.getByRole("button", { name: "Legacy", exact: true }).click();
   for (const [mode, background, card, meta] of [
     ["dark", "rgb(0, 0, 0)", "rgb(20, 20, 20)", "#000000"],
     ["light", "rgb(247, 247, 247)", "rgb(255, 255, 255)", "#f7f7f7"],

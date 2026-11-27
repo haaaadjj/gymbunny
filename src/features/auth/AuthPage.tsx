@@ -1,3 +1,5 @@
+import { AccountDB, edit } from "../../data/local/db";
+import { defaults } from "../../lib/theme";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heading } from "../../components/UI";
@@ -39,6 +41,18 @@ export function AuthPage() {
               throw Error(
                 "Registration requires automatic confirmation in the server settings.",
               );
+            if (register) {
+              const account = new AccountDB(result.data.session.user.id);
+              try {
+                await edit(account, "profile", account.owner, (old) => ({
+                  ...defaults,
+                  ...old,
+                  interfaceStyle: "modern",
+                }));
+              } finally {
+                account.close();
+              }
+            }
             const dest = sessionStorage.getItem("gymbunny:return");
             sessionStorage.removeItem("gymbunny:return");
             nav(dest?.startsWith("/") && !dest.startsWith("//") ? dest : "/", {

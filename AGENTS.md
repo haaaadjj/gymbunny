@@ -9,3 +9,5 @@
 - Use a feature branch and focused imperative commits for substantial changes. Push the branch to the private personal GitHub repository, open a PR, obtain Vercel's preview URL, test it and wait for successful CI and owner approval before merging to main. A small direct change to main requires owner authorization and passing checks.
 - Vercel's native Git integration publishes branch previews and deploys main to production. GitHub Actions verifies code. Keep credentials for deployment out of CI. Keep repository and provider URLs in the deployment guide current and report actual deployment status.
 - Apply version-controlled migrations deliberately before dependent frontend releases. Review the remote migration history and dry run against the identified project. Never reset production. Obtain owner approval before destructive changes. Use the rollback and recovery procedure in docs/DEPLOYMENT.md.
+
+- Support both Legacy and Modern for every feature and fix. Share routes, data and workout logic. Scope Modern presentation to the interface preference and verify changes in both styles.

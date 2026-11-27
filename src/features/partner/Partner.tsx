@@ -105,6 +105,62 @@ function usePartnerView<T extends { pair: string }>(
   }, [db, rpc, page, tick]);
   return { data, error };
 }
+export function PartnerSummary() {
+  const { db } = useStore(),
+    { data, error } = usePartnerView<Dashboard>(db, "partner_dashboard", 0, 0);
+  const unread = data
+    ? [...data.alerts, ...data.inbox].filter((n) => !n.seen).length
+    : 0;
+  return (
+    <Link className="partner-summary panel stack" to="/partner">
+      <div className="spread">
+        <div className="row">
+          <Users />
+          <div>
+            <strong>
+              Gym Partner{unread > 0 && " · " + unread + " unread"}
+            </strong>
+            <small>
+              {data
+                ? data.current + "-Day Shared Streak"
+                : !db
+                  ? "Sign in to connect"
+                  : error
+                    ? "Connect to view partner activity"
+                    : data === null
+                      ? "Connect with a partner"
+                      : "Checking connection…"}
+            </small>
+          </div>
+        </div>
+        <ChevronRight size={18} />
+      </div>
+      {data?.goal && (
+        <div className="goal-summary">
+          <div className="spread">
+            <small>Weekly Goal</small>
+            <small>
+              {data.myDays}/{data.goal} · {data.peerDays}/{data.goal} days
+            </small>
+          </div>
+          <div className="row">
+            {[
+              [data.me, data.myDays],
+              [data.partner, data.peerDays],
+            ].map(([name, days]) => (
+              <progress
+                key={name}
+                aria-label={name + " weekly attendance"}
+                value={Number(days)}
+                max={data.goal!}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </Link>
+  );
+}
 export function PartnerLink() {
   const { db } = useStore();
   const { data } = usePartnerView<Status>(db, "partner_status", 0, 0);

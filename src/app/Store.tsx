@@ -45,10 +45,23 @@ function useStoreValue() {
       live = false;
     };
   }, [reload]);
+  const [guest, setGuest] = useState(readGuest);
+  useEffect(() => {
+    const reread = () => setGuest(readGuest());
+    window.addEventListener("gymbunny:appearance", reread);
+    window.addEventListener("storage", reread);
+    return () => {
+      window.removeEventListener("gymbunny:appearance", reread);
+      window.removeEventListener("storage", reread);
+    };
+  }, []);
   const prefs = db
     ? (activeRows(rows ?? [], "profile")[0]?.data ?? defaults)
-    : readGuest();
-  useEffect(() => applyTheme(prefs), [prefs.theme, prefs.accent]);
+    : guest;
+  useEffect(
+    () => applyTheme(prefs),
+    [prefs.theme, prefs.accent, prefs.interfaceStyle],
+  );
   function requireAccount(returnTo = location.pathname + location.search) {
     if (db) return db;
     sessionStorage.setItem("gymbunny:return", returnTo);

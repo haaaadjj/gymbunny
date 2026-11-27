@@ -63,3 +63,9 @@ The live two-account workflow also passed for private-by-default weight, explici
 Home resumes drafts, starts today's scheduled routine or opens a routine chooser. Routine deletion confirms linked schedules and preserves workout snapshots. Profile charts show dated measurements and changes in the selected unit. Partner goals display individual progress and forms share mobile input styling.
 
 The production build, lint, typecheck and 25 unit/integration tests passed. Ten focused WebKit and Chromium browser cases passed, including the Chromium training case rerun after correcting a race in the test's confirmation handling.
+
+### Interface styles · Phase 1 preview
+
+Legacy is based on production commit 253c1ea. Light and dark iPhone-size Home captures were taken before editing. Modern Home and the Appearance style previews share the existing workout, account preference and partner data paths. Existing accounts without a style preference use Legacy. New registrations initialize Modern. The remaining screen redesigns and production promotion require separate owner approval after the Phase 1 preview.
+
+Verified the production build, lint, 25 unit/integration checks and seven mobile WebKit workflows. Both Legacy screenshots match the baseline exactly. Offline switching and reload retained the active session, set status and timer. A fresh browser restored the account's selected style. The preview uses the existing Git integration.
