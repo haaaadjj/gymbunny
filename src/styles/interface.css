@@ -221,22 +221,82 @@
   }
 }
 
-[data-interface-style=modern] {
- .main:not([data-screen=home]) {max-width:760px;}
- .main:not([data-screen=home]) .heading-context {display:none;}
- .list {padding-inline:14px;overflow:hidden;}
- .list .item {border:0;border-radius:0;background:transparent;padding:10px 0;min-height:52px;}
- .list .item + .item {border-top:1px solid var(--border);}
- .list .tile-icon {background:transparent;width:24px;}
- .editor-sheet .section {margin:0;}
- .editor-sheet .panel {padding:0;}
- .calendar {gap:1px;margin-top:8px;}
- .date {min-height:44px;border-radius:12px;font-variant-numeric:tabular-nums;}
- .library-segments {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;background:var(--sub);padding:3px;border-radius:13px;}
- .library-segments .button {border:0;background:transparent;color:var(--muted);padding-inline:4px;}
- .library-segments [aria-pressed=true] {background:var(--surface);color:var(--accent-ink);}
- [data-screen=exercises] .list .tile-icon {display:none;}
- .steps {gap:12px;padding-left:1.4rem;}
- .steps li::marker {color:var(--accent-ink);font-weight:650;}
- [data-screen=routine] .block .set-row {background:transparent;border-top:1px solid var(--border);border-radius:0;padding:12px 0;}
+[data-interface-style="modern"]
+  .main:is(
+    [data-screen="plan"],
+    [data-screen="routine"],
+    [data-screen="exercises"]
+  ) {
+  max-width: 760px;
+  .heading-context {
+    display: none;
+  }
+  .list {
+    padding-inline: 14px;
+    overflow: hidden;
+  }
+  .list .item {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 0;
+    min-height: 52px;
+  }
+  .list .item + .item {
+    border-top: 1px solid var(--border);
+  }
+  .list .tile-icon {
+    background: transparent;
+    width: 24px;
+  }
+  .editor-sheet .section {
+    margin: 0;
+  }
+  .editor-sheet .panel {
+    padding: 0;
+  }
+  .calendar {
+    gap: 1px;
+    margin-top: 8px;
+  }
+  .date {
+    min-height: 44px;
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .library-segments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    background: var(--sub);
+    padding: 3px;
+    border-radius: 13px;
+  }
+  .library-segments .button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding-inline: 4px;
+  }
+  .library-segments [aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--accent-ink);
+  }
+  &[data-screen="exercises"] .list .tile-icon {
+    display: none;
+  }
+  .steps {
+    gap: 12px;
+    padding-left: 1.4rem;
+  }
+  .steps li::marker {
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+  &[data-screen="routine"] .block .set-row {
+    background: transparent;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding: 12px 0;
+  }
 }

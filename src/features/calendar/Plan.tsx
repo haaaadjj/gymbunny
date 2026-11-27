@@ -1,4 +1,4 @@
-import {EditorSheet} from "../../components/UI";
+import { EditorSheet } from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -270,7 +270,11 @@ export function Plan() {
         </div>
       </div>
       {form && (
-        <EditorSheet modal={s.prefs.interfaceStyle==="modern"} title={target?"Edit Schedule":"Schedule Workout"} close={()=>open(null)}>
+        <EditorSheet
+          modal={s.prefs.interfaceStyle === "modern"}
+          title={target ? "Edit Schedule" : "Schedule Workout"}
+          close={() => open(null)}
+        >
           <div className="panel">
             {routines.length ? (
               <ScheduleForm

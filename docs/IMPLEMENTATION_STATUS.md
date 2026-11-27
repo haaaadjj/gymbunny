@@ -72,3 +72,7 @@ Verified the production build, lint, 25 unit/integration checks and seven mobile
 
 ### Phase 2 · Planning and exercises
 Modern scheduling opens in a mobile dialog. Calendar controls, library filters, exercise instructions, routine editors and lists use the shared Modern presentation. Legacy retains inline scheduling. Typecheck passed.
+
+Phase 2 is complete on PR #12. Modern opens saved routines in a compact overview with per-set targets and a dedicated Edit Routine action. Creating a routine or adding an exercise returns directly to editing. Modern scheduling uses a sheet, while Legacy retains inline scheduling and editing. Both styles use the existing catalog, calendar, favorites and routine records.
+
+The production build, TypeScript, lint and nine catalog and training unit checks passed. The iPhone-size Chromium and WebKit planning workflow passed for creating, editing, duplicating and deleting routines, selecting an exercise, recording a favorite, scheduling, switching styles and saving a custom exercise. This checkpoint ends at Phase 2. Later local work is preserved separately.
