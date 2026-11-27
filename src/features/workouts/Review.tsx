@@ -59,8 +59,18 @@ export function Review() {
     void s.act(() => closeReview(db!, id, save, replacements));
   }
   return (
-    <div className="narrow">
+    <div className="narrow workout-review">
       <Heading title="Workout Review" overline={session.name} />
+      {s.prefs.interfaceStyle === "modern" && (
+        <p className="review-total">
+          {session.name} ·{" "}
+          {session.blocks.reduce(
+            (n, b) => n + b.sets.filter((t) => t.done).length,
+            0,
+          )}{" "}
+          sets logged
+        </p>
+      )}
       {session.blocks.map((b) => (
         <Section key={b.id} title={b.name}>
           <div className="panel stack">

@@ -20,11 +20,12 @@ export function readGuest() {
         ...defaults,
         accent: value.accent,
         theme: value.theme,
+        interfaceStyle: value.interfaceStyle === "modern" ? "modern" : "legacy",
       } as Preferences;
   } catch {
     /* Unavailable storage uses the system theme. */
   }
-  return defaults;
+  return { ...defaults, interfaceStyle: "modern" } as Preferences;
 }
 export function GuestSettings() {
   const [prefs, set] = useState(readGuest);
@@ -37,8 +38,13 @@ export function GuestSettings() {
         applyTheme(next);
         localStorage.setItem(
           "gymbunny:appearance",
-          JSON.stringify({ accent: next.accent, theme: next.theme }),
+          JSON.stringify({
+            accent: next.accent,
+            theme: next.theme,
+            interfaceStyle: next.interfaceStyle,
+          }),
         );
+        window.dispatchEvent(new Event("gymbunny:appearance"));
       }}
     />
   );

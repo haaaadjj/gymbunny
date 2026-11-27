@@ -1,4 +1,7 @@
-import { NavLink, Link, Outlet } from "react-router-dom";
+import { useStore } from "../app/Store";
+import { Picture } from "../features/profile/Picture";
+import { useOnline } from "../features/profile/useOnline";
+import { NavLink, Link, Outlet,useLocation } from "react-router-dom";
 import {
   House,
   CalendarDays,
@@ -14,6 +17,9 @@ const links = [
   { to: "/progress", text: "Progress", icon: ChartNoAxesColumnIncreasing },
 ];
 export function Layout() {
+  const { db, prefs } = useStore(),
+    online = useOnline();
+  const screen=useLocation().pathname.split("/")[1]||"home";
   return (
     <>
       <a className="skip" href="#main">
@@ -32,16 +38,20 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <Link
-            className="profile"
-            aria-label="Profile and Settings"
-            to="/profile"
-          >
-            <UserRound size={20} />
-          </Link>
+          {db && prefs.interfaceStyle === "modern" ? (
+            <Picture key={db.owner} owner={db.owner} online={online} header />
+          ) : (
+            <Link
+              className="profile"
+              aria-label="Profile and Settings"
+              to="/profile"
+            >
+              <UserRound size={20} />
+            </Link>
+          )}
         </div>
       </header>
-      <main className="shell main" id="main">
+      <main data-screen={screen} className="shell main" id="main">
         <Outlet />
       </main>
     </>

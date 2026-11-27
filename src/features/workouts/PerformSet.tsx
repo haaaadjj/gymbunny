@@ -99,7 +99,7 @@ export function PerformSet({
             onClick={() => mark(status === state ? "Pending" : state)}
           >
             <Icon size={19} />
-            {label}
+            <span>{label}</span>
           </button>
         ))}
       </div>

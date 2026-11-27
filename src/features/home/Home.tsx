@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { countLabel } from "../../lib/count";
-import { PartnerLink } from "../partner/Partner";
+import { PartnerLink, PartnerSummary } from "../partner/Partner";
 import { Link, useNavigate } from "react-router-dom";
 import {
   CalendarDays,
@@ -22,6 +22,7 @@ import { streaks } from "../progress/stats";
 export function Home() {
   const s = useStore(),
     nav = useNavigate(),
+    modern = s.prefs.interfaceStyle === "modern",
     today = localDate(),
     routines = activeRows(s.rows, "routine"),
     sessions = activeRows(s.rows, "session"),
@@ -39,6 +40,19 @@ export function Home() {
         ),
     ),
     routine = routines.find((r) => r.id === o?.routineId);
+  const recent = new Map<string, string>();
+  for (const { data } of sessions)
+    if (data.routineId && data.start > (recent.get(data.routineId) ?? ""))
+      recent.set(data.routineId, data.start);
+  const shortcuts = modern
+    ? [...routines]
+        .sort(
+          (a, b) =>
+            (recent.get(b.id) ?? "").localeCompare(recent.get(a.id) ?? "") ||
+            a.data.name.localeCompare(b.data.name),
+        )
+        .slice(0, 2)
+    : routines;
   const sheet = useRef<HTMLDialogElement>(null),
     [choice, choose] = useState("");
   const start = (quick = false) =>
@@ -61,18 +75,22 @@ export function Home() {
   const monday = moveDay(today, -((asDate(today).getDay() + 6) % 7));
   return (
     <div className="home">
-      <Heading title="Training Overview" overline={prettyDate(today)} />
+      <Heading
+        title={modern ? "Today" : "Training Overview"}
+        overline={prettyDate(today)}
+      />
       <section className="today-workout">
         <div className="today-details">
           <div className="eyebrow">
-            <CalendarDays size={16} /> Today’s Workout
+            {modern ? <Dumbbell size={16} /> : <CalendarDays size={16} />}{" "}
+            Today’s Workout
           </div>
           <h2>
             {active.length > 1
               ? "Choose a Draft"
               : (active[0]?.data.name ??
                 routine?.data.name ??
-                "No workout scheduled")}
+                (modern ? "Ready to Train?" : "No workout scheduled"))}
           </h2>
           {active.length > 0 ? (
             <p>In progress · saved on this device</p>
@@ -82,6 +100,9 @@ export function Home() {
                 {countLabel(routine.data.blocks.length, "planned exercise")}
               </p>
             )
+          )}
+          {modern && !active.length && !routine && (
+            <p>Choose a routine to get started.</p>
           )}
           {s.sync.status && s.sync.status !== "Synced" && (
             <Link className="link" to="/settings">
@@ -169,54 +190,66 @@ export function Home() {
                     }
                     key={d}
                   >
-                    <span>{prettyDate(d, { weekday: "short" })}</span>
-                    <b>{d.slice(-2)}</b>
+                    <span>
+                      {prettyDate(d, { weekday: modern ? "narrow" : "short" })}
+                    </span>
+                    <b>{modern && days.includes(d) ? "✓" : d.slice(-2)}</b>
                   </div>
                 ),
               )}
             </div>
           </div>
         </Section>
-        <Section title="Quick Actions">
-          <div className="list">
-            {!active.length && routine && (
-              <button className="item" onClick={() => start(true)}>
-                <span className="tile-icon">
-                  <Dumbbell />
-                </span>
+        {modern ? (
+          <PartnerSummary />
+        ) : (
+          <Section title="Quick Actions">
+            <div className="list">
+              {!active.length && routine && (
+                <button className="item" onClick={() => start(true)}>
+                  <span className="tile-icon">
+                    <Dumbbell />
+                  </span>
+                  <div>
+                    <strong>Start Empty Workout</strong>
+                  </div>
+                  <ChevronRight size={16} />
+                </button>
+              )}
+              <PartnerLink />
+              <Link className="item" to="/plan">
+                <CalendarDays size={19} />
+                <div>Workout Calendar</div>
+                <ChevronRight size={16} />
+              </Link>
+              <Link className="item" to="/exercises">
+                <BookOpen size={19} />
                 <div>
-                  <strong>Start Empty Workout</strong>
+                  <strong>Browse Exercises</strong>
                 </div>
                 <ChevronRight size={16} />
-              </button>
-            )}
-            <PartnerLink />
-            <Link className="item" to="/plan">
-              <CalendarDays size={19} />
-              <div>Workout Calendar</div>
-              <ChevronRight size={16} />
-            </Link>
-            <Link className="item" to="/exercises">
-              <BookOpen size={19} />
-              <div>
-                <strong>Browse Exercises</strong>
-              </div>
-              <ChevronRight size={16} />
-            </Link>
-          </div>
-        </Section>
+              </Link>
+            </div>
+          </Section>
+        )}
       </div>
       <Section
-        title="Saved Routines"
+        title={modern ? "Recent Routines" : "Saved Routines"}
         action={
-          <Link className="link" to="/routine/new">
-            <Plus size={17} />
-            New Routine
-          </Link>
+          modern && routines.length ? (
+            <Link className="link" to="/plan">
+              View All
+            </Link>
+          ) : (
+            <Link className="link" to="/routine/new">
+              <Plus size={17} />
+              New Routine
+            </Link>
+          )
         }
       >
         {routines.length ? (
-          <RoutineList rows={routines} />
+          <RoutineList rows={shortcuts} />
         ) : (
           <p className="routine-empty">No saved routines yet.</p>
         )}

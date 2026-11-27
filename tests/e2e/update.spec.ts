@@ -29,7 +29,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
       .getByRole("button", { name: "Create Account", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Training Overview" }),
+      page.getByRole("heading", { name: "Today", exact: true }),
     ).toBeVisible();
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.reload();
@@ -40,6 +40,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await page
       .getByRole("button", { name: "Quick Workout", exact: true })
       .click();
+    await page.getByText("Workout Details", { exact: true }).click();
     await page.getByLabel("Workout name").fill("Upgrade draft");
     await page.getByRole("link", { name: "Add Exercise" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
@@ -48,7 +49,35 @@ test("a waiting release preserves a draft, pending changes and stored preference
       .getByRole("button", { name: "Add Exercise", exact: true })
       .click();
 
-    await page.getByRole("button", { name: "Complete Set 1" }).click();
+    const completed = page.getByRole("button", { name: "Complete Set 1" });
+    await completed.click();
+    await expect(completed).toHaveAttribute("aria-pressed", "true");
+    const activeURL = page.url();
+    await context.setOffline(true);
+    await page.getByText("Workout Details", { exact: true }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Legacy", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-interface-style",
+      "legacy",
+    );
+    await page.reload();
+    await expect(
+      page.getByRole("button", { name: "Legacy", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "Home", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "Training Overview" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Resume Workout" }).click();
+    await expect(page).toHaveURL(activeURL);
+    await expect(
+      page.getByRole("button", { name: "Complete Set 1" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.getByRole("button", { name: "Pause", exact: true }),
+    ).toBeVisible();
+    await context.setOffline(false);
     const html = join(directory, "index.html"),
       sw = join(directory, "sw.js");
     const next = (await readFile(html, "utf8")).replace(
@@ -121,7 +150,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
       await other.getByLabel("Password", { exact: true }).fill(pass);
       await other.getByRole("button", { name: "Sign In", exact: true }).click();
       await expect(
-        other.getByRole("heading", { name: "Training Overview" }),
+        other.getByRole("heading", { name: "Training Overview", exact: true }),
       ).toBeVisible();
       await other.getByRole("link", { name: "Progress", exact: true }).click();
       await expect(

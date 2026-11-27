@@ -58,7 +58,13 @@ function Pages() {
   const { db } = useIdentity();
   return (
     <StoreProvider key={db?.owner ?? "guest"}>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense
+        fallback={
+          <p className="route-loading" role="status">
+            Loading…
+          </p>
+        }
+      >
         <Routes>
           <Route element={<Shell />}>
             <Route index element={<Home />} />

@@ -20,7 +20,7 @@ test("renames an account and restores private weight measurements and estimates 
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Profile and Settings" }).click();
   await page.getByRole("link", { name: "Edit Profile", exact: true }).click();
@@ -134,11 +134,11 @@ test("renames an account and restores private weight measurements and estimates 
     page.getByText("+2 kg since previous · +2 kg overall"),
   ).toBeVisible();
   await page.getByRole("link", { name: "History", exact: true }).click();
-  page.once("dialog", (d) => d.accept());
   await page
     .getByRole("button", { name: "Delete", exact: true })
     .last()
     .click();
+  await page.getByRole("button", { name: "Delete Measurement" }).click();
   await page.getByRole("link", { name: "Profile", exact: true }).click();
   await expect(page.getByText(/Add another measurement/)).toBeVisible();
   await context.setOffline(false);
@@ -151,7 +151,7 @@ test("renames an account and restores private weight measurements and estimates 
     .getByRole("link", { name: "Profile and Settings", exact: true })
     .click();
   await page.getByRole("link", { name: "History", exact: true }).click();
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Delete Measurement" }).click();
   await expect(page.getByText("No measurements yet.")).toBeVisible();
 });

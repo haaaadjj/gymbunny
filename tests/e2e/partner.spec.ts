@@ -10,14 +10,15 @@ async function register(page: Page) {
   await page
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
-  await page.getByRole("link", { name: "Gym Partner" }).click();
+  await page.getByRole("link", { name: /Gym Partner/ }).click();
 }
 test("partners share a synced completion and an offline notification until disconnect", async ({
   page,
   browser,
+  baseURL,
   context,
 }) => {
-  const other = await browser.newContext({ baseURL: "http://127.0.0.1:4173" });
+  const other = await browser.newContext({ baseURL });
   const peer = await other.newPage();
   try {
     await register(page);
@@ -45,6 +46,7 @@ test("partners share a synced completion and an offline notification until disco
     await page
       .getByRole("button", { name: "Quick Workout", exact: true })
       .click();
+    await page.getByText("Workout Details", { exact: true }).click();
     await page.getByLabel("Workout name").fill("Partner test workout");
     await page.getByLabel("Workout notes").fill("Personal note");
     await page.getByRole("link", { name: "Add Exercise" }).click();
@@ -115,8 +117,11 @@ test("partners share a synced completion and an offline notification until disco
         .getByLabel("Saved routine")
         .locator("option", { hasText: "Partner test workout" }),
     ).toBeAttached();
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Disconnect Partner" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Disconnect Partner" })
+      .click();
     await expect(
       page.getByRole("button", { name: "Create Invite Code" }),
     ).toBeVisible();

@@ -63,3 +63,34 @@ The live two-account workflow also passed for private-by-default weight, explici
 Home resumes drafts, starts today's scheduled routine or opens a routine chooser. Routine deletion confirms linked schedules and preserves workout snapshots. Profile charts show dated measurements and changes in the selected unit. Partner goals display individual progress and forms share mobile input styling.
 
 The production build, lint, typecheck and 25 unit/integration tests passed. Ten focused WebKit and Chromium browser cases passed, including the Chromium training case rerun after correcting a race in the test's confirmation handling.
+
+### Interface styles · Phase 1 preview
+
+Legacy is based on production commit 253c1ea. Light and dark iPhone-size Home captures were taken before editing. Modern Home and the Appearance style previews share the existing workout, account preference and partner data paths. Existing accounts without a style preference use Legacy. New registrations initialize Modern. The remaining screen redesigns and production promotion require separate owner approval after the Phase 1 preview.
+
+Verified the production build, lint, 25 unit/integration checks and seven mobile WebKit workflows. Both Legacy screenshots match the baseline exactly. Offline switching and reload retained the active session, set status and timer. A fresh browser restored the account's selected style. The preview uses the existing Git integration.
+
+### Phase 2 · Planning and exercises
+Modern scheduling opens in a mobile dialog. Calendar controls, library filters, exercise instructions, routine editors and lists use the shared Modern presentation. Legacy retains inline scheduling. Typecheck passed.
+
+Phase 2 is complete on PR #12. Modern opens saved routines in a compact overview with per-set targets and a dedicated Edit Routine action. Creating a routine or adding an exercise returns directly to editing. Modern scheduling uses a sheet, while Legacy retains inline scheduling and editing. Both styles use the existing catalog, calendar, favorites and routine records.
+
+The production build, TypeScript, lint and nine catalog and training unit checks passed. The iPhone-size Chromium and WebKit planning workflow passed for creating, editing, duplicating and deleting routines, selecting an exercise, recording a favorite, scheduling, switching styles and saving a custom exercise. This checkpoint ends at Phase 2. Later local work is preserved separately.
+
+### Phase 3 · Progress, Profile and Gym Partner
+
+Modern workout history opens on actual results, including partial and skipped sets. Edit Workout opens the existing editor. Chart Settings groups the graph controls. Profile and settings use compact surfaces for measurements, weight history, calorie estimates and privacy controls. Gym Partner groups notifications with an unread count and retains individual weekly progress, shared streaks, routine sharing and reactions.
+
+The production build, typecheck, lint and all 25 unit/integration tests passed. Six iPhone-size Chromium and WebKit cases passed against the local backend, including Modern and Legacy history editing, light and dark Profile, private weight restoration offline, two-account routine sharing, reactions, goal agreement, offline notifications and disconnect. This PR checkpoint ends at Phase 3.
+
+### Phase 4 · Workout experience
+
+Modern active training displays one exercise at a time, its planned targets, set outcomes, elapsed time and rest controls. Exercise navigation survives reloads. The shared workout editor still supports notes, weight corrections, substitutions and per-set changes. Post-workout review groups target adjustments under the actual results. Legacy uses the same session records and timers. The build, eight workout/substitution tests and the iPhone-size WebKit training flow passed.
+
+### Phase 5 · Interface consistency
+
+Modern registration, sign-in, form controls, secondary screens, empty states, notices and confirmations use the shared appearance settings. Destructive confirmations focus Cancel and dismiss safely when the route or account changes. Legacy retains native confirmations.
+
+The production build, lint, 25 unit/integration tests and all 16 mobile browser cases passed across the final runs. The update test now observes the saved set and follows the workout Settings link before switching offline. Chromium and WebKit verified that the set, rest timer, session and preferences survive switching styles and a waiting release. Legacy Home matched the saved light and dark screenshots exactly. Modern registration fit a 320-pixel viewport with a custom accent in both themes.
+
+Phases 4 and 5 are separate checkpoints on PR #12. Production promotion requires owner approval.

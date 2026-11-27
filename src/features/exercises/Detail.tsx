@@ -129,7 +129,11 @@ export function Detail() {
                       });
                     nav(
                       (row.kind === "routine" ? "/routine/" : "/workout/") +
-                        row.id,
+                        row.id +
+                        (row.kind === "routine" &&
+                        s.prefs.interfaceStyle === "modern"
+                          ? "?edit=1"
+                          : ""),
                     );
                   })
                 }

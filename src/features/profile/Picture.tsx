@@ -8,10 +8,12 @@ export function Picture({
   owner,
   online,
   preview = false,
+  header = false,
 }: {
   owner: string;
   online: boolean;
   preview?: boolean;
+  header?: boolean;
 }) {
   const picker = useRef<HTMLInputElement>(null);
   const { act } = useStore(),
@@ -129,6 +131,16 @@ export function Picture({
     lock(false);
   }
   const avatar = photo ? <img src={photo} alt="" /> : <UserRound size={38} />;
+  if (header)
+    return (
+      <Link
+        className="profile modern-avatar"
+        aria-label="Profile and Settings"
+        to="/profile"
+      >
+        {avatar}
+      </Link>
+    );
   if (preview)
     return (
       <Link

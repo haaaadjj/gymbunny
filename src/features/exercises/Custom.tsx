@@ -26,9 +26,10 @@ export function Custom() {
         if (
           ex &&
           s.db &&
-          confirm(
+          (await s.confirmAction(
+            "Archive Exercise",
             "Archive this exercise? Previous workouts will keep their saved details.",
-          )
+          ))
         ) {
           await remove(s.db, "custom", ex.id);
           nav("/exercises");

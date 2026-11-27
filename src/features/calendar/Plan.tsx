@@ -1,3 +1,4 @@
+import { EditorSheet } from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -186,7 +187,13 @@ export function Plan() {
                 className="link danger"
                 onClick={() =>
                   void s.act(async () => {
-                    if (s.db && confirm("Cancel this entire schedule?"))
+                    if (
+                      s.db &&
+                      (await s.confirmAction(
+                        "Cancel Entire Schedule",
+                        "Cancel this entire schedule?",
+                      ))
+                    )
                       await remove(s.db, "schedule", o.scheduleId);
                   })
                 }
@@ -269,13 +276,10 @@ export function Plan() {
         </div>
       </div>
       {form && (
-        <Section
+        <EditorSheet
+          modal={s.prefs.interfaceStyle === "modern"}
           title={target ? "Edit Schedule" : "Schedule Workout"}
-          action={
-            <button className="link" onClick={() => open(null)}>
-              Close
-            </button>
-          }
+          close={() => open(null)}
         >
           <div className="panel">
             {routines.length ? (
@@ -303,7 +307,7 @@ export function Plan() {
               </Link>
             )}
           </div>
-        </Section>
+        </EditorSheet>
       )}
       <Section title={prettyDate(day)}>
         <div className="stack">

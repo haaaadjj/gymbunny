@@ -15,7 +15,7 @@ test("pending offline draft stays isolated across sign-out and comes back for it
       .getByRole("button", { name: "Create Account", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Training Overview" }),
+      page.getByRole("heading", { name: "Today", exact: true }),
     ).toBeVisible();
   }
   async function logout() {
@@ -23,7 +23,7 @@ test("pending offline draft stays isolated across sign-out and comes back for it
     await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Sign Out", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Training Overview" }),
+      page.getByRole("heading", { name: "Today", exact: true }),
     ).toBeVisible();
   }
   await register(owner);
@@ -33,15 +33,18 @@ test("pending offline draft stays isolated across sign-out and comes back for it
   await page
     .getByRole("button", { name: "Quick Workout", exact: true })
     .click();
+  await page.getByText("Workout Details", { exact: true }).click();
   await page.getByLabel("Workout name").fill("Training draft");
   await context.setOffline(true);
   await page.getByLabel("Workout name").fill("Private offline draft");
-  const warning = page.waitForEvent("dialog").then(async (d) => {
-    expect(d.message()).toContain("Changes are pending");
-    await d.accept();
-  });
-  await logout();
-  await warning;
+  await page.getByRole("link", { name: "Back to Home" }).click();
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Changes are pending");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Sign Out" })
+    .click();
   await expect(page.getByText("Private offline draft")).toHaveCount(0);
   await context.setOffline(false);
   await register("next_" + crypto.randomUUID().slice(0, 8));

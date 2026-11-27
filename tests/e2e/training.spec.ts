@@ -3,6 +3,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   page,
   context,
   browser,
+  baseURL,
 }) => {
   const username = "runner_" + crypto.randomUUID().slice(0, 8),
     pwd = crypto.randomUUID();
@@ -15,7 +16,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .getByRole("button", { name: "Create Account", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "New Routine" }).click();
   await page.getByLabel("Routine name").fill("Strength A");
@@ -51,18 +52,24 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   );
   await page.goto("/");
   await page.getByRole("link", { name: /Strength A \(copy\)/ }).click();
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete Routine" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete Routine" })
+    .click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/");
   await page.getByRole("button", { name: "Resume Workout" }).click();
   await expect(page.getByLabel("Workout name")).toHaveValue(
     "Strength A (copy)",
   );
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Discard Workout" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Discard Workout" })
+    .click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.goto("/plan");
 
@@ -79,6 +86,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
+  await page.getByText("Workout Details", { exact: true }).click();
   await page.getByLabel("Workout name").fill("Offline strength");
   await page.getByRole("button", { name: "Skip Set 1" }).click();
   await expect(page.getByText("Skipped", { exact: true })).toBeVisible();
@@ -87,6 +95,18 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.reload();
   await expect(page.getByLabel("Workout name")).toHaveValue("Offline strength");
   await expect(page.getByText("Actual · 8 reps")).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: test.info().outputPath("active-" + colorScheme + ".png"),
+    });
+  }
   await page.getByRole("button", { name: "Partial Set 1" }).click();
   await page.getByRole("button", { name: "Decrease reps" }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
@@ -96,6 +116,8 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .getByLabel("Replacement exercise")
     .selectOption({ label: "Battle Ropes" });
   await page.getByRole("button", { name: "Replace Remaining Sets" }).click();
+  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await page.getByRole("button", { name: "Next Exercise" }).click();
   await expect(
     page.getByRole("heading", { name: "Battle Ropes" }),
   ).toBeVisible();
@@ -103,7 +125,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await expect(
     page.getByRole("heading", { name: "Battle Ropes" }),
   ).toBeVisible();
-  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await expect(page.getByText("Exercise 2 of 2")).toBeVisible();
   await page
     .getByRole("heading", { name: "Battle Ropes" })
     .locator("xpath=ancestor::article")
@@ -119,6 +141,8 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("button", { name: "Increase reps" }).click();
   await page.getByRole("button", { name: "Save & Update Routine" }).click();
   await page.getByRole("link", { name: /Offline strength/ }).click();
+  await expect(page.getByLabel("Workout name")).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit Workout" }).click();
   await page.getByLabel("Workout name").fill("Logged strength");
   await page.getByLabel("Repetitions").fill("10");
   await context.setOffline(false);
@@ -132,10 +156,10 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   });
   await page.getByRole("button", { name: "Sign Out" }).click();
   await expect(
-    page.getByRole("heading", { name: "Training Overview" }),
+    page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   const fresh = await browser.newContext({
-    baseURL: "http://127.0.0.1:4173",
+    baseURL,
     viewport: { width: 390, height: 844 },
   });
   const other = await fresh.newPage();
@@ -144,7 +168,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await other.getByLabel("Password", { exact: true }).fill(pwd);
   await other.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(
-    other.getByRole("heading", { name: "Training Overview" }),
+    other.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await other.getByRole("link", { name: "Progress", exact: true }).click();
   await expect(
@@ -155,6 +179,17 @@ test("username account plans, trains offline, reloads, syncs and edits history",
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await other.getByText("Chart Settings", { exact: true }).click();
+  await expect(other.getByLabel("Measurement")).toBeVisible();
+  await other.goto("/settings");
+  await expect(other.getByRole("button", { name: "Sign Out" })).toBeVisible();
+  const legacy = other.getByRole("button", { name: "Legacy", exact: true });
+  await legacy.click();
+  await expect(legacy).toHaveAttribute("aria-pressed", "true");
+  await other.getByRole("link", { name: "Progress", exact: true }).click();
+  await expect(other.getByLabel("Measurement")).toBeVisible();
+  await other.getByRole("link", { name: /Logged strength/ }).click();
+  await expect(other.getByLabel("Workout name")).toHaveValue("Logged strength");
   await other.goto("/");
   await other.getByRole("link", { name: /Strength A/ }).click();
   other.once("dialog", async (d) => {

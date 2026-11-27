@@ -105,6 +105,62 @@ function usePartnerView<T extends { pair: string }>(
   }, [db, rpc, page, tick]);
   return { data, error };
 }
+export function PartnerSummary() {
+  const { db } = useStore(),
+    { data, error } = usePartnerView<Dashboard>(db, "partner_dashboard", 0, 0);
+  const unread = data
+    ? [...data.alerts, ...data.inbox].filter((n) => !n.seen).length
+    : 0;
+  return (
+    <Link className="partner-summary panel stack" to="/partner">
+      <div className="spread">
+        <div className="row">
+          <Users />
+          <div>
+            <strong>
+              Gym Partner{unread > 0 && " · " + unread + " unread"}
+            </strong>
+            <small>
+              {data
+                ? data.current + "-Day Shared Streak"
+                : !db
+                  ? "Sign in to connect"
+                  : error
+                    ? "Connect to view partner activity"
+                    : data === null
+                      ? "Connect with a partner"
+                      : "Checking connection…"}
+            </small>
+          </div>
+        </div>
+        <ChevronRight size={18} />
+      </div>
+      {data?.goal && (
+        <div className="goal-summary">
+          <div className="spread">
+            <small>Weekly Goal</small>
+            <small>
+              {data.myDays}/{data.goal} · {data.peerDays}/{data.goal} days
+            </small>
+          </div>
+          <div className="row">
+            {[
+              [data.me, data.myDays],
+              [data.partner, data.peerDays],
+            ].map(([name, days]) => (
+              <progress
+                key={name}
+                aria-label={name + " weekly attendance"}
+                value={Number(days)}
+                max={data.goal!}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </Link>
+  );
+}
 export function PartnerLink() {
   const { db } = useStore();
   const { data } = usePartnerView<Status>(db, "partner_status", 0, 0);
@@ -141,7 +197,7 @@ export function NotifyPartner({ id }: { id: string }) {
   );
 }
 export function Partner() {
-  const { db, act, sync } = useStore();
+  const { db, act, sync, prefs, confirmAction } = useStore();
   const [page, setPage] = useState(0),
     [tick, reload] = useState(0),
     [code, setCode] = useState(""),
@@ -308,77 +364,87 @@ export function Partner() {
           />
           {feedback && <p role="status">{feedback}</p>}
           <Section title="Notifications">
-            {data.inbox.map((n) => (
-              <div className="panel stack" key={n.id}>
-                <p>
-                  {!n.seen && <strong>Unread · </strong>}
-                  {n.kind === "routine"
-                    ? "Shared routine"
-                    : reactions[n.state as Reaction] + " reaction"}{" "}
-                  · {n.name}
+            {prefs.interfaceStyle === "modern" &&
+              data.inbox.length + data.alerts.length > 0 && (
+                <small>
+                  {data.inbox.filter((n) => !n.seen).length +
+                    data.alerts.filter((n) => !n.seen).length}{" "}
+                  unread
+                </small>
+              )}
+            <div className="notification-list">
+              {data.inbox.map((n) => (
+                <div className="panel stack" key={n.id}>
+                  <p>
+                    {!n.seen && <strong>Unread · </strong>}
+                    {n.kind === "routine"
+                      ? "Shared routine"
+                      : reactions[n.state as Reaction] + " reaction"}{" "}
+                    · {n.name}
+                  </p>
+                  <small>{new Date(n.sent).toLocaleString()}</small>
+                  {n.kind === "routine" &&
+                    (n.state === "pending" ? (
+                      <div className="row">
+                        <button
+                          className="button tonal"
+                          disabled={busy}
+                          onClick={() => void sharedAction("accept", n.id)}
+                        >
+                          Accept Routine
+                        </button>
+                        <button
+                          className="link"
+                          disabled={busy}
+                          onClick={() => void sharedAction("decline", n.id)}
+                        >
+                          Decline Routine
+                        </button>
+                      </div>
+                    ) : (
+                      <small>
+                        {n.state === "accepted" ? "Accepted" : "Declined"}
+                      </small>
+                    ))}
+                  {!n.seen && (
+                    <button
+                      className="link"
+                      disabled={busy}
+                      onClick={() => void sharedAction("read", n.id)}
+                    >
+                      Mark as Read
+                    </button>
+                  )}
+                </div>
+              ))}
+              {data.alerts.some((a) => !a.seen) && (
+                <button
+                  className="link"
+                  onClick={() =>
+                    void act(async () => {
+                      await partnerRpc(db!, "partner_read", {
+                        expected_pair: data.pair,
+                        workout_ids: data.alerts
+                          .filter((a) => !a.seen)
+                          .map((a) => a.id),
+                      });
+                      refresh();
+                    })
+                  }
+                >
+                  Mark All as Read
+                </button>
+              )}
+              {data.alerts.map((a) => (
+                <p key={a.id}>
+                  {!a.seen && <strong>Unread · </strong>}
+                  {a.name} · {new Date(a.end).toLocaleString()}
                 </p>
-                <small>{new Date(n.sent).toLocaleString()}</small>
-                {n.kind === "routine" &&
-                  (n.state === "pending" ? (
-                    <div className="row">
-                      <button
-                        className="button tonal"
-                        disabled={busy}
-                        onClick={() => void sharedAction("accept", n.id)}
-                      >
-                        Accept Routine
-                      </button>
-                      <button
-                        className="link"
-                        disabled={busy}
-                        onClick={() => void sharedAction("decline", n.id)}
-                      >
-                        Decline Routine
-                      </button>
-                    </div>
-                  ) : (
-                    <small>
-                      {n.state === "accepted" ? "Accepted" : "Declined"}
-                    </small>
-                  ))}
-                {!n.seen && (
-                  <button
-                    className="link"
-                    disabled={busy}
-                    onClick={() => void sharedAction("read", n.id)}
-                  >
-                    Mark as Read
-                  </button>
-                )}
-              </div>
-            ))}
-            {data.alerts.some((a) => !a.seen) && (
-              <button
-                className="link"
-                onClick={() =>
-                  void act(async () => {
-                    await partnerRpc(db!, "partner_read", {
-                      expected_pair: data.pair,
-                      workout_ids: data.alerts
-                        .filter((a) => !a.seen)
-                        .map((a) => a.id),
-                    });
-                    refresh();
-                  })
-                }
-              >
-                Mark All as Read
-              </button>
-            )}
-            {data.alerts.map((a) => (
-              <p key={a.id}>
-                {!a.seen && <strong>Unread · </strong>}
-                {a.name} · {new Date(a.end).toLocaleString()}
-              </p>
-            ))}
-            {!data.inbox.length && !data.alerts.length && (
-              <p>No notifications yet.</p>
-            )}
+              ))}
+              {!data.inbox.length && !data.alerts.length && (
+                <p>No notifications yet.</p>
+              )}
+            </div>
           </Section>
           <Section title={data.partner + "’s Workout History"}>
             <div className="stack">
@@ -453,9 +519,12 @@ export function Partner() {
           <button
             className="link danger"
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm("Disconnect and end workout sharing for both accounts?")
+                await confirmAction(
+                  "Disconnect Partner",
+                  "Disconnect and end workout sharing for both accounts?",
+                )
               )
                 void change("disconnect");
             }}

@@ -386,8 +386,7 @@ export default function Profile() {
           }
         />
         {weights.length === 0 && <p>No measurements yet.</p>}
-        <div className="stack">
-          {" "}
+        <div className="stack weight-history">
           {[...weights].reverse().map((r) => (
             <div key={r.id} className="row wrap profile-history-row">
               <span>
@@ -403,8 +402,13 @@ export default function Profile() {
               </button>
               <button
                 className="link danger"
-                onClick={() => {
-                  if (confirm("Delete this weight measurement?"))
+                onClick={async () => {
+                  if (
+                    await s.confirmAction(
+                      "Delete Measurement",
+                      "Delete this weight measurement?",
+                    )
+                  )
                     void s.act(async () => {
                       await remove(db, "weight", r.id);
                     });
