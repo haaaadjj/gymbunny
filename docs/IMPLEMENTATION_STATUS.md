@@ -50,3 +50,11 @@ Local API checks verified rename collision rollback, password reauthentication, 
 - Active workouts now suggest substitutions and replace pending sets only. Workout review can explicitly apply the replacement to a saved routine. Optional per-set progression considers up to two earlier performances within six weeks. Manual edits and keeping current targets remain available.
 - Applied hosted migration 20261126152614_partner_training after the isolated database run. Verified the two new tables use RLS, anonymous users cannot call partner actions, and a download-only avatar policy exists.
 - Typecheck, lint, production build, 25 unit/integration tests and the local two-account API suite passed. Chromium and WebKit passed the two-account routine, reaction, goal, disconnect, offline substitution, reload and sync flows. Release uses the existing branch preview and owner-approved main merge.
+
+### Production verification after PR #9
+
+Production reproduced a missing partner avatar. Hosted Storage checks the object metadata before responding to an authenticated image download. Migration 20261127085830 permits that single additional operation for the current partner's avatar. A live browser verified the photo download. The regression test covers unrelated and disconnected accounts and retains the restriction on signing URLs.
+
+A production test account completed two sessions with the same eight-rep target. Review recommended maintaining the first target, then offered nine reps after the second completion. Accepting the suggestion and saving updated the routine to nine.
+
+The live two-account workflow also passed for private-by-default weight, explicit weight sharing, offline workout notification delivery, reactions, routine acceptance, weekly goal agreement and disconnection. The disconnected dashboard cleared the avatar and workout history.

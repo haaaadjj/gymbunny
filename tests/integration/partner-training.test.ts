@@ -64,8 +64,10 @@ it("authorizes partner downloads, copies plans once, and recomputes shared calen
     };
     expect(await avatars("storage.object.sign")).toBe(0);
     expect(await avatars("storage.object.get_authenticated")).toBe(1);
+    expect(await avatars("object.get_authenticated_info")).toBe(1);
     await login(e);
     expect(await avatars("storage.object.get_authenticated")).toBe(0);
+    expect(await avatars("object.get_authenticated_info")).toBe(0);
     await expect(action("propose", null, "2")).rejects.toThrow(/active/);
     await login(a);
     const apply = (kind: string, id: string, body: unknown) =>
@@ -203,6 +205,7 @@ it("authorizes partner downloads, copies plans once, and recomputes shared calen
     await scalar("partner_connection('disconnect','',$1)", [pair]);
     await login(b);
     expect(await avatars("storage.object.get_authenticated")).toBe(0);
+    expect(await avatars("object.get_authenticated_info")).toBe(0);
     expect(await scalar("partner_dashboard()")).toBeNull();
     await expect(action("accept", offer.id)).rejects.toThrow(/active/);
     expect(
