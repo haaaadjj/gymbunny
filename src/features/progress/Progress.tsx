@@ -1,3 +1,5 @@
+import { countLabel } from "../../lib/count";
+import { DisclosureTitle } from "../../components/UI";
 import { NotifyPartner } from "../partner/Partner";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -102,7 +104,7 @@ export default function Progress() {
                 >
                   {[7, 30, 90, 0].map((n) => (
                     <option key={n} value={n}>
-                      {n ? n + " days" : "All time"}
+                      {n ? countLabel(n, "day") : "All time"}
                     </option>
                   ))}
                 </select>
@@ -150,7 +152,7 @@ export default function Progress() {
                   </LineChart>
                 </ResponsiveContainer>
                 <details>
-                  <summary>Chart Values</summary>
+                  <DisclosureTitle>Chart Values</DisclosureTitle>
                   {data.map((p) => (
                     <p key={p.day}>
                       {p.day} · {p.value} {unit}
@@ -173,11 +175,13 @@ export default function Progress() {
                   <strong>{r.data.name}</strong>
                   <small>
                     {r.data.day} ·{" "}
-                    {r.data.blocks.reduce(
-                      (n, b) => n + b.sets.filter((t) => t.done).length,
-                      0,
-                    )}{" "}
-                    completed sets
+                    {countLabel(
+                      r.data.blocks.reduce(
+                        (n, b) => n + b.sets.filter((t) => t.done).length,
+                        0,
+                      ),
+                      "completed set",
+                    )}
                   </small>
                 </div>
               </Link>

@@ -163,6 +163,7 @@ export default function Profile() {
       "Calorie Surplus — Gain Weight",
     ];
   const show = (kg: number) => Number(displayKg(kg, unit).toFixed(2));
+  const delta = (kg: number) => (kg > 0 ? "+" : "") + show(kg) + " " + unit;
   const back = (
     <Link className="link profile-back" to="/profile">
       <ChevronLeft size={17} />
@@ -214,37 +215,58 @@ export default function Profile() {
             </div>
             <div className="panel stack">
               {weights.length > 1 ? (
-                <ResponsiveContainer width="100%" height={170}>
-                  <LineChart
-                    data={weights.map((r) => ({
-                      day: r.data.day,
-                      weight: show(r.data.kg),
-                    }))}
-                  >
-                    <XAxis
-                      dataKey="day"
-                      stroke="var(--muted)"
-                      tickFormatter={(d) => String(d).slice(5)}
-                    />
-                    <YAxis
-                      domain={["auto", "auto"]}
-                      unit={unit}
-                      stroke="var(--muted)"
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--surface)",
-                        color: "var(--text)",
-                        borderColor: "var(--border)",
-                      }}
-                    />
-                    <Line
-                      dataKey="weight"
-                      stroke="var(--accent-ink)"
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                <>
+                  <p>
+                    {delta(last!.data.kg - weights.at(-2)!.data.kg)} since
+                    previous · {delta(last!.data.kg - weights[0].data.kg)}{" "}
+                    overall
+                  </p>
+                  <ResponsiveContainer width="100%" height={170}>
+                    <LineChart
+                      data={weights.map((r) => ({
+                        day: Date.parse(r.data.day + "T00:00:00Z"),
+                        weight: show(r.data.kg),
+                      }))}
+                    >
+                      <XAxis
+                        dataKey="day"
+                        type="number"
+                        domain={["dataMin", "dataMax"]}
+                        ticks={[
+                          ...new Set(
+                            weights.map((r) =>
+                              Date.parse(r.data.day + "T00:00:00Z"),
+                            ),
+                          ),
+                        ]}
+                        stroke="var(--muted)"
+                        tickFormatter={(d) =>
+                          new Date(d).toISOString().slice(5, 10)
+                        }
+                      />
+                      <YAxis
+                        domain={["auto", "auto"]}
+                        unit={unit}
+                        stroke="var(--muted)"
+                      />
+                      <Tooltip
+                        labelFormatter={(d) =>
+                          new Date(Number(d)).toISOString().slice(0, 10)
+                        }
+                        contentStyle={{
+                          backgroundColor: "var(--surface)",
+                          color: "var(--text)",
+                          borderColor: "var(--border)",
+                        }}
+                      />
+                      <Line
+                        dataKey="weight"
+                        stroke="var(--accent-ink)"
+                        isAnimationActive={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </>
               ) : (
                 <p>
                   {last

@@ -58,3 +58,8 @@ Production reproduced a missing partner avatar. Hosted Storage checks the object
 A production test account completed two sessions with the same eight-rep target. Review recommended maintaining the first target, then offered nine reps after the second completion. Accepting the suggestion and saving updated the routine to nine.
 
 The live two-account workflow also passed for private-by-default weight, explicit weight sharing, offline workout notification delivery, reactions, routine acceptance, weekly goal agreement and disconnection. The disconnected dashboard cleared the avatar and workout history.
+
+### Mobile usability and workout selection
+Home resumes drafts, starts today's scheduled routine or opens a routine chooser. Routine deletion confirms linked schedules and preserves workout snapshots. Profile charts show dated measurements and changes in the selected unit. Partner goals display individual progress and forms share mobile input styling.
+
+The production build, lint, typecheck and 25 unit/integration tests passed. Ten focused WebKit and Chromium browser cases passed, including the Chromium training case rerun after correcting a race in the test's confirmation handling.

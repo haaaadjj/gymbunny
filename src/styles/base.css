@@ -705,3 +705,15 @@ a {
 .profile-history-row { border-bottom: 1px solid var(--border); }
 .profile-history-row span { margin-right: auto; }
 .profile-identity h2 { overflow-wrap: anywhere; text-align: center; }
+
+.field {grid-template-columns:minmax(0,1fr);}
+.field > :is(input,textarea,select), .control {box-sizing:border-box;width:100%;min-inline-size:0;max-inline-size:100%;}
+.field input[type=date] {appearance:none;-webkit-appearance:none;display:block;}
+.field input[type=date]::-webkit-date-and-time-value {text-align:start;}
+summary.disclosure-title {list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+summary.disclosure-title::-webkit-details-marker {display:none;}
+.disclosure-title > svg {flex:none;}
+details[open] > .disclosure-title > svg {transform:rotate(90deg);}
+progress {width:100%;height:.55rem;accent-color:var(--accent);}
+.routine-sheet {color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem;width:min(28rem,calc(100% - 2rem));max-height:85dvh;margin:auto;}
+.routine-sheet::backdrop {background:rgb(0 0 0 / 55%);}

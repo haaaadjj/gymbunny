@@ -1,3 +1,4 @@
+import { DisclosureTitle } from "../../components/UI";
 import { Check, Minus, X } from "lucide-react";
 import { NumberField } from "../../components/Fields";
 import type { Block } from "../../lib/model";
@@ -126,7 +127,7 @@ export function PerformSet({
         <small>Actual · {formatValues(block.type, set.actual, unit)}</small>
       )}
       <details>
-        <summary>Adjust Actual Values</summary>
+        <DisclosureTitle>Adjust Actual Values</DisclosureTitle>
         <div className="row set-fields">
           {weight !== null && (
             <NumberField

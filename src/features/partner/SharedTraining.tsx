@@ -1,3 +1,5 @@
+import { countLabel } from "../../lib/count";
+import { DisclosureTitle } from "../../components/UI";
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
 import { useStore } from "../../app/Store";
@@ -124,22 +126,41 @@ export function SharedTraining({
             {achieved
               ? "Goal achieved together"
               : data.goal
-                ? data.goal + " workout days each"
+                ? countLabel(data.goal, "workout day") + " each"
                 : "Choose a goal together"}
           </strong>
-          <small>Monday–Sunday · {data.zone.replaceAll("_", " ")}</small>
-          <p>
-            {data.me} · {data.myDays} days
-            <br />
-            {data.partner} · {data.peerDays} days
-          </p>
+          <small>Monday–Sunday</small>
+          {(
+            [
+              [data.me, data.myDays],
+              [data.partner, data.peerDays],
+            ] as const
+          ).map(([name, days]) => (
+            <div key={name}>
+              <div className="spread">
+                <strong>{name}</strong>
+                <span>
+                  {data.goal
+                    ? days + " / " + countLabel(data.goal, "day")
+                    : countLabel(days, "day")}
+                </span>
+              </div>
+              {data.goal && (
+                <progress
+                  aria-label={name + " weekly attendance"}
+                  value={Math.min(days, data.goal)}
+                  max={data.goal}
+                />
+              )}
+            </div>
+          ))}
           {data.proposed !== null && (
             <div>
               <p>
                 {data.myProposal
                   ? "Waiting for your partner to agree"
                   : data.partner + " suggests"}{" "}
-                · {data.proposed} days each
+                · {countLabel(data.proposed, "day")} each
               </p>
               {!data.myProposal && (
                 <div className="row">
@@ -164,9 +185,9 @@ export function SharedTraining({
             </div>
           )}
           <details>
-            <summary>Goal and Timezone Settings</summary>
+            <DisclosureTitle>Goal and Timezone Settings</DisclosureTitle>
             <div className="stack">
-              <label>
+              <label className="field">
                 Workout days per week
                 <select
                   value={target}
@@ -184,7 +205,7 @@ export function SharedTraining({
               >
                 Propose Goal
               </button>
-              <label>
+              <label className="field">
                 Shared timezone
                 <input
                   list="partner-zones"
@@ -218,7 +239,7 @@ export function SharedTraining({
         <div className="panel stack">
           {routines.length ? (
             <>
-              <label>
+              <label className="field">
                 Saved routine
                 <select
                   value={routine}

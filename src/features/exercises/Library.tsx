@@ -1,3 +1,4 @@
+import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -63,10 +64,10 @@ export function Library() {
           ))}
         </div>
         <details>
-          <summary>
+          <DisclosureTitle>
             <SlidersHorizontal size={16} className="inline" /> Muscle and
             Equipment Filters
-          </summary>
+          </DisclosureTitle>
           <div className="cols">
             <label className="field">
               Muscle group

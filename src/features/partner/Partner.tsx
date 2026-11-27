@@ -1,3 +1,5 @@
+import { countLabel } from "../../lib/count";
+import { DisclosureTitle } from "../../components/UI";
 import {
   Member,
   SharedTraining,
@@ -250,7 +252,7 @@ export function Partner() {
               void change("join");
             }}
           >
-            <label>
+            <label className="field">
               Partner’s invite code
               <input
                 ref={input}
@@ -294,7 +296,8 @@ export function Partner() {
             />
             <h3>Shared Streak</h3>
             <p>
-              {data.current} days current · {data.longest} days longest
+              {countLabel(data.current, "day")} current ·{" "}
+              {countLabel(data.longest, "day")} longest
             </p>
           </div>
           <SharedTraining
@@ -381,9 +384,9 @@ export function Partner() {
             <div className="stack">
               {data.history.map((w) => (
                 <details className="panel" key={w.id}>
-                  <summary>
+                  <DisclosureTitle>
                     {w.name} · {new Date(w.end).toLocaleString()}
-                  </summary>
+                  </DisclosureTitle>
                   <p>
                     {Math.floor(w.duration / 60)} min{" "}
                     {Math.floor(w.duration % 60)} s
