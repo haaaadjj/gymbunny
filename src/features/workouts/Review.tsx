@@ -1,3 +1,4 @@
+import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { progression } from "./progression";
 import { keyOf, type Session } from "../../lib/model";
@@ -103,10 +104,10 @@ export function Review() {
                   )}
                   {adjustable && (
                     <details>
-                      <summary>
+                      <DisclosureTitle>
                         Next Session ·{" "}
                         {formatValues(b.type, target, s.prefs.unit)}
-                      </summary>
+                      </DisclosureTitle>
                       {!draft[t.id] && !dismissed.includes(t.id) && (
                         <div className="stack">
                           <small>{suggestion.reason}</small>

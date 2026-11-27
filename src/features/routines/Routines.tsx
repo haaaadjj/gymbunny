@@ -1,3 +1,5 @@
+import { countLabel } from "../../lib/count";
+import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus, Copy, Play, Layers3, ChevronRight } from "lucide-react";
@@ -22,8 +24,11 @@ export function RoutineList({ rows }: { rows: RecordRow<"routine">[] }) {
           <div>
             <strong>{r.data.name}</strong>
             <small>
-              {r.data.blocks.length} exercises ·{" "}
-              {r.data.blocks.reduce((n, b) => n + b.sets.length, 0)} sets
+              {countLabel(r.data.blocks.length, "exercise")} ·{" "}
+              {countLabel(
+                r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
+                "set",
+              )}
             </small>
           </div>
           <ChevronRight size={18} />
@@ -128,9 +133,65 @@ export function RoutinePage() {
           <Copy size={16} />
           Duplicate
         </button>
+        <button
+          className="link danger"
+          onClick={() =>
+            void s.act(async () => {
+              const schedules = async () =>
+                activeRows(
+                  await db.rows.where("kind").equals("schedule").toArray(),
+                  "schedule",
+                ).filter((x) => x.data.routineId === r.id);
+              const linked = await schedules();
+              const recurring = linked.filter(
+                (x) => x.data.weekdays.length,
+              ).length;
+              const warning = linked.length
+                ? " This also removes " +
+                  countLabel(linked.length, "linked schedule") +
+                  " (" +
+                  recurring +
+                  " recurring), including future workouts."
+                : "";
+              if (
+                !confirm(
+                  "Delete " +
+                    r.data.name +
+                    "?" +
+                    warning +
+                    " Active and completed workouts are kept.",
+                )
+              )
+                return;
+              await db.transaction("rw", db.rows, db.outbox, async () => {
+                const current = await schedules();
+                if (
+                  current.length !== linked.length ||
+                  current.some(
+                    (x) =>
+                      !linked.some(
+                        (before) =>
+                          before.id === x.id &&
+                          JSON.stringify(before.data) ===
+                            JSON.stringify(x.data),
+                      ),
+                  )
+                )
+                  throw Error(
+                    "The linked schedules changed. Review the deletion again.",
+                  );
+                for (const x of linked) await remove(db, "schedule", x.id);
+                await remove(db, "routine", r.id);
+              });
+              nav("/plan");
+            })
+          }
+        >
+          Delete Routine
+        </button>
       </div>
       <details className="panel section">
-        <summary>Routine Details</summary>
+        <DisclosureTitle>Routine Details</DisclosureTitle>
         <div className="stack">
           <TextField
             required
@@ -144,23 +205,6 @@ export function RoutinePage() {
             value={r.data.notes}
             onValue={(notes) => mutate((v) => ({ ...v, notes }))}
           />
-          <button
-            className="link danger"
-            onClick={() =>
-              void s.act(async () => {
-                if (
-                  confirm(
-                    "Archive this routine? Completed workouts will be preserved.",
-                  )
-                ) {
-                  await remove(db, "routine", r.id);
-                  nav("/plan");
-                }
-              })
-            }
-          >
-            Archive Routine
-          </button>
         </div>
       </details>
       <Section
@@ -205,7 +249,7 @@ export function RoutinePage() {
       <Section title="Suggested Exercises">
         <div className="panel stack">
           <details open={!r.data.blocks.length || undefined}>
-            <summary>Target Muscles and Equipment</summary>
+            <DisclosureTitle>Target Muscles and Equipment</DisclosureTitle>
             {(["muscles", "equipment"] as const).map((kind) => (
               <fieldset key={kind}>
                 <legend>

@@ -1,3 +1,4 @@
+import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -144,7 +145,7 @@ export function Plan() {
         </div>
         {!history && (
           <details>
-            <summary>Schedule Options</summary>
+            <DisclosureTitle>Schedule Options</DisclosureTitle>
             <div className="stack">
               <label className="field">
                 Move occurrence to

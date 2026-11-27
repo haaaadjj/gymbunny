@@ -33,7 +33,39 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await expect(
     page.getByRole("heading", { name: "Strength A (copy)", exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Workout Plan" }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Workout" }).click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Saved Routine")
+    .selectOption({ label: "Strength A (copy) · 1 exercise · 1 set" });
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("button", { name: "Start Workout" }).click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Saved Routine")
+    .selectOption({ label: "Strength A (copy) · 1 exercise · 1 set" });
+  await page.getByRole("button", { name: "Start Selected Routine" }).click();
+  await expect(page.getByLabel("Workout name")).toHaveValue(
+    "Strength A (copy)",
+  );
+  await page.goto("/");
+  await page.getByRole("link", { name: /Strength A \(copy\)/ }).click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Delete Routine" }).click();
+  await expect(page).toHaveURL(/\/plan$/);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Resume Workout" }).click();
+  await expect(page.getByLabel("Workout name")).toHaveValue(
+    "Strength A (copy)",
+  );
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Discard Workout" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Training Overview" }),
+  ).toBeVisible();
+  await page.goto("/plan");
+
   await page.getByRole("button", { name: "Schedule Workout" }).click();
   await page
     .getByLabel("Routine", { exact: true })
@@ -123,5 +155,17 @@ test("username account plans, trains offline, reloads, syncs and edits history",
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await other.goto("/");
+  await other.getByRole("link", { name: /Strength A/ }).click();
+  other.once("dialog", async (d) => {
+    expect(d.message()).toContain("1 linked schedule");
+    await d.accept();
+  });
+  await other.getByRole("button", { name: "Delete Routine" }).click();
+  await expect(other).toHaveURL(/plan$/);
+  await other.getByRole("link", { name: "Progress", exact: true }).click();
+  await expect(
+    other.getByRole("link", { name: /Logged strength/ }),
+  ).toBeVisible();
   await fresh.close();
 });

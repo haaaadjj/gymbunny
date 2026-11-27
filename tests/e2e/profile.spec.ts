@@ -50,6 +50,14 @@ test("renames an account and restores private weight measurements and estimates 
     "inputmode",
     "decimal",
   );
+  const dateField = page.locator("input[type=date]");
+  expect(
+    await dateField.evaluate(
+      (el) =>
+        el.getBoundingClientRect().right <=
+        el.closest("form")!.getBoundingClientRect().right,
+    ),
+  ).toBe(true);
   await page.getByLabel("Body weight (kg)").fill("70");
   await page.getByRole("button", { name: "Record Weight" }).click();
   await expect(page.getByText("70 kg", { exact: true })).toBeVisible();
@@ -110,6 +118,29 @@ test("renames an account and restores private weight measurements and estimates 
       path: test.info().outputPath("profile-" + colorScheme + ".png"),
     });
   }
+  await page.getByRole("link", { name: "Record Weight", exact: true }).click();
+  await page.locator("input[type=date]").fill("2020-01-02");
+  await page.getByLabel("Body weight (kg)").fill("72");
+  await page.getByRole("button", { name: "Record Weight" }).click();
+  await expect(
+    page.getByText("+3 kg since previous · +3 kg overall"),
+  ).toBeVisible();
+  await expect(page.locator(".recharts-line-dot")).toHaveCount(2);
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).last().click();
+  await page.getByLabel("Body weight (kg)").fill("73");
+  await page.getByRole("button", { name: "Save Measurement" }).click();
+  await expect(
+    page.getByText("+2 kg since previous · +2 kg overall"),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  page.once("dialog", (d) => d.accept());
+  await page
+    .getByRole("button", { name: "Delete", exact: true })
+    .last()
+    .click();
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await expect(page.getByText(/Add another measurement/)).toBeVisible();
   await context.setOffline(false);
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Retry Synchronization" }).click();

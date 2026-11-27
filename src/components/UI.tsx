@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 export function Heading({
   title,
@@ -57,5 +58,14 @@ export function Section({
       </div>
       {children}
     </section>
+  );
+}
+
+export function DisclosureTitle({ children }: { children: ReactNode }) {
+  return (
+    <summary className="disclosure-title">
+      <span>{children}</span>
+      <ChevronRight size={17} aria-hidden />
+    </summary>
   );
 }

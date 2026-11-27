@@ -42,6 +42,9 @@ test("partners share a synced completion and an offline notification until disco
     await page
       .getByRole("button", { name: "Start Workout", exact: true })
       .click();
+    await page
+      .getByRole("button", { name: "Quick Workout", exact: true })
+      .click();
     await page.getByLabel("Workout name").fill("Partner test workout");
     await page.getByLabel("Workout notes").fill("Personal note");
     await page.getByRole("link", { name: "Add Exercise" }).click();
@@ -82,6 +85,17 @@ test("partners share a synced completion and an offline notification until disco
     await page
       .getByLabel("Saved routine")
       .selectOption({ label: "Partner test workout" });
+    expect(
+      await page.getByLabel("Saved routine").evaluate((el) => {
+        const bounds = el.getBoundingClientRect(),
+          label = el.closest("label")!.getBoundingClientRect();
+        return (
+          bounds.top > label.top &&
+          bounds.right <= label.right + 1 &&
+          bounds.right <= innerWidth
+        );
+      }),
+    ).toBe(true);
     await page.getByRole("button", { name: "Send Routine" }).click();
     await expect(page.getByText("Routine sent.")).toBeVisible();
     await page.getByText("Goal and Timezone Settings").click();
@@ -92,6 +106,8 @@ test("partners share a synced completion and an offline notification until disco
     await peer.reload();
     await peer.getByRole("button", { name: "Agree to Goal" }).click();
     await expect(peer.getByText("3 workout days each")).toBeVisible();
+    await expect(peer.getByRole("progressbar")).toHaveCount(2);
+    await expect(peer.getByText("1 / 3 days")).toBeVisible();
     await peer.getByRole("button", { name: "Accept Routine" }).click();
     await expect(peer.getByText("Accepted", { exact: true })).toBeVisible();
     await expect(

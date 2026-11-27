@@ -1,3 +1,4 @@
+import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import type { Block, Exercise } from "../../lib/model";
 import { alternatives } from "./substitute";
@@ -21,7 +22,7 @@ export function SubstitutePicker({
   if (!block.sets.some((t) => !t.done && !t.skipped)) return null;
   return (
     <details onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Substitute Exercise</summary>
+      <DisclosureTitle>Substitute Exercise</DisclosureTitle>
       {open && (
         <div className="stack">
           <p>

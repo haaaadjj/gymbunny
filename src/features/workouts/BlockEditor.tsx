@@ -1,3 +1,4 @@
+import { DisclosureTitle } from "../../components/UI";
 import { PerformSet } from "./PerformSet";
 import { setStatus, type SetStatus } from "./sets";
 import { ArrowUp, ArrowDown, Check, Plus, Trash2, X } from "lucide-react";
@@ -195,7 +196,7 @@ export function BlockEditor({
       </button>
       {substitute}
       <details>
-        <summary>Exercise Options</summary>
+        <DisclosureTitle>Exercise Options</DisclosureTitle>
         <div className="stack">
           <NumberField
             integer

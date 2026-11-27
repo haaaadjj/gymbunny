@@ -37,6 +37,9 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await page
       .getByRole("button", { name: "Start Workout", exact: true })
       .click();
+    await page
+      .getByRole("button", { name: "Quick Workout", exact: true })
+      .click();
     await page.getByLabel("Workout name").fill("Upgrade draft");
     await page.getByRole("link", { name: "Add Exercise" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");

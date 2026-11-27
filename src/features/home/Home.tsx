@@ -1,3 +1,5 @@
+import { useState, useRef } from "react";
+import { countLabel } from "../../lib/count";
 import { PartnerLink } from "../partner/Partner";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -37,17 +39,24 @@ export function Home() {
         ),
     ),
     routine = routines.find((r) => r.id === o?.routineId);
+  const sheet = useRef<HTMLDialogElement>(null),
+    [choice, choose] = useState("");
   const start = (quick = false) =>
     void s.act(async () => {
       const db = s.requireAccount("/");
-      if (db)
-        nav(
-          await startWorkout(
-            db,
-            quick ? undefined : routine?.id,
-            quick ? undefined : o,
-          ),
-        );
+      if (!db || s.loading) return;
+      if (!quick && !active.length && !routine) {
+        choose("");
+        sheet.current?.showModal();
+        return;
+      }
+      nav(
+        await startWorkout(
+          db,
+          quick ? undefined : routine?.id,
+          quick || active.length ? undefined : o,
+        ),
+      );
     });
   const monday = moveDay(today, -((asDate(today).getDay() + 6) % 7));
   return (
@@ -68,7 +77,11 @@ export function Home() {
           {active.length > 0 ? (
             <p>In progress · saved on this device</p>
           ) : (
-            routine && <p>{routine.data.blocks.length} planned exercises</p>
+            routine && (
+              <p>
+                {countLabel(routine.data.blocks.length, "planned exercise")}
+              </p>
+            )
           )}
           {s.sync.status && s.sync.status !== "Synced" && (
             <Link className="link" to="/settings">
@@ -81,6 +94,56 @@ export function Home() {
           {active.length ? "Resume Workout" : "Start Workout"}
         </button>
       </section>
+      <dialog
+        ref={sheet}
+        className="routine-sheet"
+        aria-labelledby="choose-workout"
+      >
+        <div className="stack">
+          <h2 id="choose-workout">Choose a Workout</h2>
+          {routines.length ? (
+            <>
+              <label className="field">
+                Saved Routine
+                <select value={choice} onChange={(e) => choose(e.target.value)}>
+                  <option value="">Choose a routine</option>
+                  {routines.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.data.name} ·{" "}
+                      {countLabel(r.data.blocks.length, "exercise")} ·{" "}
+                      {countLabel(
+                        r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
+                        "set",
+                      )}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                className="button"
+                disabled={!choice}
+                onClick={() =>
+                  void s.act(async () => {
+                    if (s.db) nav(await startWorkout(s.db, choice));
+                  })
+                }
+              >
+                Start Selected Routine
+              </button>
+            </>
+          ) : (
+            <Link className="button" to="/routine/new">
+              Create Routine
+            </Link>
+          )}
+          <button className="button tonal" onClick={() => start(true)}>
+            Quick Workout
+          </button>
+          <button className="link" onClick={() => sheet.current?.close()}>
+            Cancel
+          </button>
+        </div>
+      </dialog>
       <div className="home-grid">
         <Section title="Weekly Activity">
           <div className="panel">
