@@ -94,3 +94,7 @@ Modern registration, sign-in, form controls, secondary screens, empty states, no
 The production build, lint, 25 unit/integration tests and all 16 mobile browser cases passed across the final runs. The update test now observes the saved set and follows the workout Settings link before switching offline. Chromium and WebKit verified that the set, rest timer, session and preferences survive switching styles and a waiting release. Legacy Home matched the saved light and dark screenshots exactly. Modern registration fit a 320-pixel viewport with a custom accent in both themes.
 
 Phases 4 and 5 are separate checkpoints on PR #12. Production promotion requires owner approval.
+
+### Legacy and Modern · Production release
+
+All five phases shipped through owner-approved PR #12 after all four existing checks passed. Vercel marked the production deployment of main commit `487fa13` ready and assigned [the production URL](https://gymbunny-rho.vercel.app). A public HTTPS request returned the GymBunny application title.
