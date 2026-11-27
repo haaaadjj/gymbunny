@@ -386,8 +386,7 @@ export default function Profile() {
           }
         />
         {weights.length === 0 && <p>No measurements yet.</p>}
-        <div className="stack">
-          {" "}
+        <div className="stack weight-history">
           {[...weights].reverse().map((r) => (
             <div key={r.id} className="row wrap profile-history-row">
               <span>

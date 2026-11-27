@@ -15,9 +15,10 @@ async function register(page: Page) {
 test("partners share a synced completion and an offline notification until disconnect", async ({
   page,
   browser,
+  baseURL,
   context,
 }) => {
-  const other = await browser.newContext({ baseURL: "http://127.0.0.1:4173" });
+  const other = await browser.newContext({ baseURL });
   const peer = await other.newPage();
   try {
     await register(page);

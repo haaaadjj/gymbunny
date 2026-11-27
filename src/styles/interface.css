@@ -300,3 +300,112 @@
     padding: 12px 0;
   }
 }
+
+[data-interface-style="modern"]
+  .main:is(
+    [data-screen="profile"],
+    [data-screen="progress"],
+    [data-screen="settings"],
+    [data-screen="partner"]
+  ) {
+  max-width: 760px;
+  .heading-context {
+    display: none;
+  }
+  .metrics,
+  .profile-metrics {
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    padding: 12px 4px;
+    gap: 0;
+  }
+  .metrics .card,
+  .profile-metrics .panel {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 4px 10px;
+  }
+  .metrics .card + .card,
+  .profile-metrics .panel + .panel {
+    border-left: 1px solid var(--border);
+  }
+  .metrics h2,
+  .profile-metrics strong {
+    font-size: 1.55rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .profile-entry {
+    padding: 14px 16px;
+    font-weight: 600;
+  }
+  .profile-screen .profile-identity {
+    padding-block: 6px;
+  }
+  &[data-screen="partner"] progress {
+    height: 6px;
+  }
+  &[data-screen="partner"] .partner-photo {
+    border-radius: 50%;
+  }
+  &[data-screen="settings"] .panel,
+  &[data-screen="partner"] .panel,
+  &[data-screen="profile"] .panel {
+    padding: 14px 16px;
+  }
+  &[data-screen="partner"] .section .panel + .panel {
+    margin-top: 6px;
+  }
+  .recharts-wrapper {
+    font-size: 0.8rem;
+  }
+}
+
+[data-interface-style="modern"]
+  .main:is([data-screen="profile"], [data-screen="progress"])
+  .list
+  .item {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  min-height: 48px;
+}
+[data-interface-style="modern"]
+  .main:is([data-screen="profile"], [data-screen="progress"])
+  .list
+  .item
+  + .item,
+[data-interface-style="modern"] .notification-list .panel + .panel {
+  border-top: 1px solid var(--border);
+}
+.notification-list {
+  display: contents;
+}
+[data-interface-style="modern"] .notification-list {
+  display: block;
+  background: var(--surface);
+  border-radius: var(--card-radius);
+}
+[data-interface-style="modern"] .notification-list > .panel {
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-interface-style="modern"] .weight-history:not(:empty) {
+  background: var(--surface);
+  border-radius: var(--card-radius);
+  padding-inline: 16px;
+  gap: 0;
+}
+[data-interface-style="modern"] .weight-history .profile-history-row {
+  min-height: 48px;
+  font-variant-numeric: tabular-nums;
+}
+[data-interface-style="modern"]
+  .weight-history
+  .profile-history-row:last-child {
+  border-bottom: 0;
+}
+[data-interface-style="modern"] .profile-value strong {
+  font-variant-numeric: tabular-nums;
+}

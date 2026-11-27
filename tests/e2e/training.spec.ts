@@ -3,6 +3,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   page,
   context,
   browser,
+  baseURL,
 }) => {
   const username = "runner_" + crypto.randomUUID().slice(0, 8),
     pwd = crypto.randomUUID();
@@ -119,6 +120,8 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("button", { name: "Increase reps" }).click();
   await page.getByRole("button", { name: "Save & Update Routine" }).click();
   await page.getByRole("link", { name: /Offline strength/ }).click();
+  await expect(page.getByLabel("Workout name")).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit Workout" }).click();
   await page.getByLabel("Workout name").fill("Logged strength");
   await page.getByLabel("Repetitions").fill("10");
   await context.setOffline(false);
@@ -135,7 +138,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   const fresh = await browser.newContext({
-    baseURL: "http://127.0.0.1:4173",
+    baseURL,
     viewport: { width: 390, height: 844 },
   });
   const other = await fresh.newPage();
@@ -155,6 +158,17 @@ test("username account plans, trains offline, reloads, syncs and edits history",
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await other.getByText("Chart Settings", { exact: true }).click();
+  await expect(other.getByLabel("Measurement")).toBeVisible();
+  await other.goto("/settings");
+  await expect(other.getByRole("button", { name: "Sign Out" })).toBeVisible();
+  const legacy = other.getByRole("button", { name: "Legacy", exact: true });
+  await legacy.click();
+  await expect(legacy).toHaveAttribute("aria-pressed", "true");
+  await other.getByRole("link", { name: "Progress", exact: true }).click();
+  await expect(other.getByLabel("Measurement")).toBeVisible();
+  await other.getByRole("link", { name: /Logged strength/ }).click();
+  await expect(other.getByLabel("Workout name")).toHaveValue("Logged strength");
   await other.goto("/");
   await other.getByRole("link", { name: /Strength A/ }).click();
   other.once("dialog", async (d) => {

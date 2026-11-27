@@ -113,3 +113,21 @@ export function EditorSheet({
     content
   );
 }
+export function OptionalDetails({
+  collapse,
+  title,
+  children,
+}: {
+  collapse: boolean;
+  title: string;
+  children: ReactNode;
+}) {
+  return collapse ? (
+    <details>
+      <DisclosureTitle>{title}</DisclosureTitle>
+      <div className="stack">{children}</div>
+    </details>
+  ) : (
+    <>{children}</>
+  );
+}

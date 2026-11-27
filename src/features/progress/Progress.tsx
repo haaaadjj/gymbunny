@@ -15,7 +15,7 @@ import {
 } from "recharts";
 import { useStore } from "../../app/Store";
 import { activeRows } from "../../data/local/db";
-import { Heading, Empty, Section } from "../../components/UI";
+import { OptionalDetails, Heading, Empty, Section } from "../../components/UI";
 import { localDate, moveDay } from "../../lib/dates";
 import { series, streaks } from "./stats";
 export default function Progress() {
@@ -84,40 +84,48 @@ export default function Progress() {
       {rows.length > 0 && (
         <Section title="Progression">
           <div className="panel stack">
-            <div className="cols">
+            <OptionalDetails
+              collapse={s.prefs.interfaceStyle === "modern"}
+              title="Chart Settings"
+            >
+              <div className="cols">
+                <label className="field">
+                  Exercise
+                  <select
+                    value={which}
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value="">Workout count</option>
+                    {blocks.map((b) => (
+                      <option key={b.exerciseId} value={b.exerciseId}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  Date range
+                  <select
+                    value={range}
+                    onChange={(e) => filter(Number(e.target.value))}
+                  >
+                    {[7, 30, 90, 0].map((n) => (
+                      <option key={n} value={n}>
+                        {n ? countLabel(n, "day") : "All time"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               <label className="field">
-                Exercise
-                <select value={which} onChange={(e) => choose(e.target.value)}>
-                  <option value="">Workout count</option>
-                  {blocks.map((b) => (
-                    <option key={b.exerciseId} value={b.exerciseId}>
-                      {b.name}
-                    </option>
+                Measurement
+                <select value={m} onChange={(e) => metric(e.target.value)}>
+                  {metrics.map((x) => (
+                    <option key={x}>{x}</option>
                   ))}
                 </select>
               </label>
-              <label className="field">
-                Date range
-                <select
-                  value={range}
-                  onChange={(e) => filter(Number(e.target.value))}
-                >
-                  {[7, 30, 90, 0].map((n) => (
-                    <option key={n} value={n}>
-                      {n ? countLabel(n, "day") : "All time"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className="field">
-              Measurement
-              <select value={m} onChange={(e) => metric(e.target.value)}>
-                {metrics.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
+            </OptionalDetails>
             <h3>
               {m} · {unit}
             </h3>

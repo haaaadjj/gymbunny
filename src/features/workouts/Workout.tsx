@@ -2,7 +2,7 @@ import { SubstitutePicker } from "./SubstitutePicker";
 import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
 import { reviewKey } from "./reviewTargets";
-import { markSet } from "./sets";
+import { formatValues, markSet, setStatus } from "./sets";
 import { NotifyPartner } from "../partner/Partner";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -110,6 +110,8 @@ export function Workout() {
   const s = useStore(),
     { id } = useParams(),
     nav = useNavigate();
+  const [editingId, setEditingId] = useState<string>();
+  const editing = editingId === id && s.prefs.interfaceStyle === "modern";
   const sessions = activeRows(s.rows, "session"),
     row = sessions.find((r) => r.id === id);
   const review = useLiveQuery(
@@ -139,8 +141,55 @@ export function Workout() {
       }),
     );
   }
+  if (!active && s.prefs.interfaceStyle === "modern" && !editing)
+    return (
+      <div className="narrow stack">
+        <Heading
+          title={v.name}
+          action={
+            <button className="link" onClick={() => setEditingId(id)}>
+              Edit Workout
+            </button>
+          }
+        />
+        <p>
+          {v.day} ·{" "}
+          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 60000)} min{" "}
+          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 1000) % 60} s
+        </p>
+        {v.notes && <p>{v.notes}</p>}
+        {v.blocks.map((b) => (
+          <Section key={b.id} title={b.name}>
+            <div className="panel stack">
+              {b.notes && <small>{b.notes}</small>}
+              {b.sets.map((t, i) => (
+                <div className="spread" key={t.id}>
+                  <strong>Set {i + 1}</strong>
+                  <span>
+                    {setStatus(b.type, t)}
+                    {t.done &&
+                      " · " + formatValues(b.type, t.actual, s.prefs.unit)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Section>
+        ))}
+        {review?.value !== "closed" && (
+          <Link className="link" to={"/workout/" + row.id + "/review"}>
+            Review Workout
+          </Link>
+        )}
+        <NotifyPartner id={row.id} />
+      </div>
+    );
   return (
     <div className="narrow">
+      {!active && editing && (
+        <button className="link" onClick={() => setEditingId(undefined)}>
+          Done Editing
+        </button>
+      )}
       <Heading
         title={v.name}
         overline={active ? "Active Workout" : "Workout History"}

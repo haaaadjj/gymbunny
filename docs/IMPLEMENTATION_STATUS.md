@@ -76,3 +76,9 @@ Modern scheduling opens in a mobile dialog. Calendar controls, library filters, 
 Phase 2 is complete on PR #12. Modern opens saved routines in a compact overview with per-set targets and a dedicated Edit Routine action. Creating a routine or adding an exercise returns directly to editing. Modern scheduling uses a sheet, while Legacy retains inline scheduling and editing. Both styles use the existing catalog, calendar, favorites and routine records.
 
 The production build, TypeScript, lint and nine catalog and training unit checks passed. The iPhone-size Chromium and WebKit planning workflow passed for creating, editing, duplicating and deleting routines, selecting an exercise, recording a favorite, scheduling, switching styles and saving a custom exercise. This checkpoint ends at Phase 2. Later local work is preserved separately.
+
+### Phase 3 · Progress, Profile and Gym Partner
+
+Modern workout history opens on actual results, including partial and skipped sets. Edit Workout opens the existing editor. Chart Settings groups the graph controls. Profile and settings use compact surfaces for measurements, weight history, calorie estimates and privacy controls. Gym Partner groups notifications with an unread count and retains individual weekly progress, shared streaks, routine sharing and reactions.
+
+The production build, typecheck, lint and all 25 unit/integration tests passed. Six iPhone-size Chromium and WebKit cases passed against the local backend, including Modern and Legacy history editing, light and dark Profile, private weight restoration offline, two-account routine sharing, reactions, goal agreement, offline notifications and disconnect. This PR checkpoint ends at Phase 3.
