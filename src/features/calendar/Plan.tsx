@@ -187,7 +187,13 @@ export function Plan() {
                 className="link danger"
                 onClick={() =>
                   void s.act(async () => {
-                    if (s.db && confirm("Cancel this entire schedule?"))
+                    if (
+                      s.db &&
+                      (await s.confirmAction(
+                        "Cancel Entire Schedule",
+                        "Cancel this entire schedule?",
+                      ))
+                    )
                       await remove(s.db, "schedule", o.scheduleId);
                   })
                 }

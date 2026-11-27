@@ -402,8 +402,13 @@ export default function Profile() {
               </button>
               <button
                 className="link danger"
-                onClick={() => {
-                  if (confirm("Delete this weight measurement?"))
+                onClick={async () => {
+                  if (
+                    await s.confirmAction(
+                      "Delete Measurement",
+                      "Delete this weight measurement?",
+                    )
+                  )
                     void s.act(async () => {
                       await remove(db, "weight", r.id);
                     });

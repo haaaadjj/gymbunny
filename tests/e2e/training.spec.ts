@@ -52,16 +52,22 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   );
   await page.goto("/");
   await page.getByRole("link", { name: /Strength A \(copy\)/ }).click();
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete Routine" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete Routine" })
+    .click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/");
   await page.getByRole("button", { name: "Resume Workout" }).click();
   await expect(page.getByLabel("Workout name")).toHaveValue(
     "Strength A (copy)",
   );
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Discard Workout" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Discard Workout" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();

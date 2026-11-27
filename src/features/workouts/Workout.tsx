@@ -460,7 +460,8 @@ export function Workout() {
           onClick={() =>
             void s.act(async () => {
               if (
-                confirm(
+                await s.confirmAction(
+                  active ? "Discard Workout" : "Delete Workout",
                   active
                     ? "Discard this workout?"
                     : "Delete this completed workout?",

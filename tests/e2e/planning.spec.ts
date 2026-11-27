@@ -29,8 +29,14 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   await expect(
     page.getByRole("heading", { name: "Planning Test (copy)" }),
   ).toBeVisible();
-  page.once("dialog", (dialog) => dialog.accept());
   await button("Delete Routine").click();
+  const confirmation = page.getByRole("dialog", { name: "Delete Routine" });
+  await confirmation.getByRole("button", { name: "Cancel" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Planning Test (copy)" }),
+  ).toBeVisible();
+  await button("Delete Routine").click();
+  await confirmation.getByRole("button", { name: "Delete Routine" }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await button("Schedule Workout").click();
   const sheet = page.getByRole("dialog", { name: "Schedule Workout" });

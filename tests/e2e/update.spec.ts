@@ -49,10 +49,13 @@ test("a waiting release preserves a draft, pending changes and stored preference
       .getByRole("button", { name: "Add Exercise", exact: true })
       .click();
 
-    await page.getByRole("button", { name: "Complete Set 1" }).click();
+    const completed = page.getByRole("button", { name: "Complete Set 1" });
+    await completed.click();
+    await expect(completed).toHaveAttribute("aria-pressed", "true");
     const activeURL = page.url();
     await context.setOffline(true);
-    await page.goto("http://127.0.0.1:4174/settings");
+    await page.getByText("Workout Details", { exact: true }).click();
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Legacy", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-interface-style",

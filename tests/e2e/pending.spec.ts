@@ -38,12 +38,13 @@ test("pending offline draft stays isolated across sign-out and comes back for it
   await context.setOffline(true);
   await page.getByLabel("Workout name").fill("Private offline draft");
   await page.getByRole("link", { name: "Back to Home" }).click();
-  const warning = page.waitForEvent("dialog").then(async (d) => {
-    expect(d.message()).toContain("Changes are pending");
-    await d.accept();
-  });
-  await logout();
-  await warning;
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Changes are pending");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Sign Out" })
+    .click();
   await expect(page.getByText("Private offline draft")).toHaveCount(0);
   await context.setOffline(false);
   await register("next_" + crypto.randomUUID().slice(0, 8));

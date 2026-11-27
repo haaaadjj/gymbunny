@@ -587,3 +587,89 @@
     border: none;
   }
 }
+
+[data-interface-style="modern"] {
+  .main {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  .section {
+    margin-top: 20px;
+  }
+  .section-title {
+    gap: 12px;
+    align-items: center;
+  }
+  .heading,
+  .spread {
+    min-width: 0;
+  }
+  .heading h1,
+  .section-title h2,
+  .item strong {
+    overflow-wrap: anywhere;
+  }
+  .empty {
+    border: 0;
+    background: var(--surface);
+    padding: 16px;
+    border-radius: var(--card-radius);
+  }
+  .empty-icon {
+    color: var(--accent-ink);
+    background: transparent;
+  }
+  .notice {
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .disclosure-title {
+    min-height: 44px;
+  }
+  .field {
+    gap: 5px;
+    font-size: 0.85rem;
+  }
+  .field > :is(input, textarea, select),
+  .control {
+    background: var(--sub);
+    border-color: transparent;
+    border-radius: 12px;
+  }
+  .routine-sheet {
+    border: 0;
+    border-radius: 20px;
+    padding: 16px;
+    max-height: 80dvh;
+    overflow: auto;
+  }
+  [data-screen="auth"] .narrow {
+    max-width: 420px;
+  }
+  [data-screen="auth"] .panel {
+    padding: 16px;
+    gap: 14px;
+  }
+  [data-screen="auth"] .field input {
+    min-height: 48px;
+  }
+  @media (max-width: 420px) {
+    .section-title,
+    .heading {
+      flex-wrap: wrap;
+    }
+    .focus-bar strong {
+      font-size: 0.94rem;
+    }
+  }
+}
+
+[data-interface-style="modern"] .route-loading {
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 12px 16px;
+  color: var(--muted);
+}

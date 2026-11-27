@@ -1,7 +1,13 @@
 import {
+  Confirmation,
+  type ConfirmationRequest,
+} from "../components/Confirmation";
+import {
   createContext,
   useContext,
   useEffect,
+  useCallback,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -82,6 +88,26 @@ function useStoreValue() {
       );
     }
   }
+  const [request, setRequest] = useState<ConfirmationRequest | null>(null);
+  const pending = useRef<ConfirmationRequest | null>(null);
+  const finishConfirmation = useCallback((approved: boolean) => {
+    pending.current?.resolve(approved);
+    pending.current = null;
+    setRequest(null);
+  }, []);
+  useEffect(
+    () => () => finishConfirmation(false),
+    [location.key, db, finishConfirmation],
+  );
+  function confirmAction(label: string, message: string) {
+    if (prefs.interfaceStyle !== "modern")
+      return Promise.resolve(window.confirm(message));
+    if (pending.current) return Promise.resolve(false);
+    return new Promise<boolean>((resolve) => {
+      pending.current = { message, label, resolve };
+      setRequest(pending.current);
+    });
+  }
   const exercises = [
     ...catalog,
     ...activeRows(rows ?? [], "custom").map((r) => r.data),
@@ -97,6 +123,9 @@ function useStoreValue() {
     catalog,
     loadError,
     reloadCatalog: () => refresh((i) => i + 1),
+    request,
+    finishConfirmation,
+    confirmAction,
     requireAccount,
     act,
     error,
@@ -106,5 +135,13 @@ function useStoreValue() {
 const Store = createContext<ReturnType<typeof useStoreValue>>(null!);
 export const useStore = () => useContext(Store);
 export function StoreProvider({ children }: { children: ReactNode }) {
-  return <Store.Provider value={useStoreValue()}>{children}</Store.Provider>;
+  const store = useStoreValue();
+  return (
+    <Store.Provider value={store}>
+      {children}
+      {store.request && (
+        <Confirmation request={store.request} done={store.finishConfirmation} />
+      )}
+    </Store.Provider>
+  );
 }

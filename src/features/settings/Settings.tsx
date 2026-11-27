@@ -34,9 +34,10 @@ export function Settings() {
                     if (navigator.onLine) await s.sync.flush();
                     if (
                       (await db.outbox.count()) &&
-                      !confirm(
+                      !(await s.confirmAction(
+                        "Sign Out",
                         "Changes are pending on this device. Sign out and keep them for your next sign-in?",
-                      )
+                      ))
                     )
                       return;
                     await s.auth.signOut();

@@ -86,3 +86,11 @@ The production build, typecheck, lint and all 25 unit/integration tests passed. 
 ### Phase 4 · Workout experience
 
 Modern active training displays one exercise at a time, its planned targets, set outcomes, elapsed time and rest controls. Exercise navigation survives reloads. The shared workout editor still supports notes, weight corrections, substitutions and per-set changes. Post-workout review groups target adjustments under the actual results. Legacy uses the same session records and timers. The build, eight workout/substitution tests and the iPhone-size WebKit training flow passed.
+
+### Phase 5 · Interface consistency
+
+Modern registration, sign-in, form controls, secondary screens, empty states, notices and confirmations use the shared appearance settings. Destructive confirmations focus Cancel and dismiss safely when the route or account changes. Legacy retains native confirmations.
+
+The production build, lint, 25 unit/integration tests and all 16 mobile browser cases passed across the final runs. The update test now observes the saved set and follows the workout Settings link before switching offline. Chromium and WebKit verified that the set, rest timer, session and preferences survive switching styles and a waiting release. Legacy Home matched the saved light and dark screenshots exactly. Modern registration fit a 320-pixel viewport with a custom accent in both themes.
+
+Phases 4 and 5 are separate checkpoints on PR #12. Production promotion requires owner approval.

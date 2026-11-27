@@ -182,13 +182,14 @@ export function RoutinePage() {
                   " recurring), including future workouts."
                 : "";
               if (
-                !confirm(
+                !(await s.confirmAction(
+                  "Delete Routine",
                   "Delete " +
                     r.data.name +
                     "?" +
                     warning +
                     " Active and completed workouts are kept.",
-                )
+                ))
               )
                 return;
               await db.transaction("rw", db.rows, db.outbox, async () => {

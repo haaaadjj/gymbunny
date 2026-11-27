@@ -197,7 +197,7 @@ export function NotifyPartner({ id }: { id: string }) {
   );
 }
 export function Partner() {
-  const { db, act, sync, prefs } = useStore();
+  const { db, act, sync, prefs, confirmAction } = useStore();
   const [page, setPage] = useState(0),
     [tick, reload] = useState(0),
     [code, setCode] = useState(""),
@@ -519,9 +519,12 @@ export function Partner() {
           <button
             className="link danger"
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm("Disconnect and end workout sharing for both accounts?")
+                await confirmAction(
+                  "Disconnect Partner",
+                  "Disconnect and end workout sharing for both accounts?",
+                )
               )
                 void change("disconnect");
             }}
