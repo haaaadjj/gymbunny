@@ -1,3 +1,4 @@
+import {EditorSheet} from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -269,14 +270,7 @@ export function Plan() {
         </div>
       </div>
       {form && (
-        <Section
-          title={target ? "Edit Schedule" : "Schedule Workout"}
-          action={
-            <button className="link" onClick={() => open(null)}>
-              Close
-            </button>
-          }
-        >
+        <EditorSheet modal={s.prefs.interfaceStyle==="modern"} title={target?"Edit Schedule":"Schedule Workout"} close={()=>open(null)}>
           <div className="panel">
             {routines.length ? (
               <ScheduleForm
@@ -303,7 +297,7 @@ export function Plan() {
               </Link>
             )}
           </div>
-        </Section>
+        </EditorSheet>
       )}
       <Section title={prettyDate(day)}>
         <div className="stack">

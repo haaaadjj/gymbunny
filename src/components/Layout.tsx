@@ -1,7 +1,7 @@
 import { useStore } from "../app/Store";
 import { Picture } from "../features/profile/Picture";
 import { useOnline } from "../features/profile/useOnline";
-import { NavLink, Link, Outlet } from "react-router-dom";
+import { NavLink, Link, Outlet,useLocation } from "react-router-dom";
 import {
   House,
   CalendarDays,
@@ -19,6 +19,7 @@ const links = [
 export function Layout() {
   const { db, prefs } = useStore(),
     online = useOnline();
+  const screen=useLocation().pathname.split("/")[1]||"home";
   return (
     <>
       <a className="skip" href="#main">
@@ -50,7 +51,7 @@ export function Layout() {
           )}
         </div>
       </header>
-      <main className="shell main" id="main">
+      <main data-screen={screen} className="shell main" id="main">
         <Outlet />
       </main>
     </>

@@ -51,7 +51,7 @@ export function Library() {
             }}
           />
         </label>
-        <div className="row wrap">
+        <div className="row wrap library-segments">
           {["All", "Favorites", "Custom"].map((v) => (
             <button
               key={v}

@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect,useRef,type ReactNode } from "react";
 export function Heading({
   title,
   overline,
@@ -68,4 +68,11 @@ export function DisclosureTitle({ children }: { children: ReactNode }) {
       <ChevronRight size={17} aria-hidden />
     </summary>
   );
+}
+
+export function EditorSheet({modal, title, close, children}:{modal:boolean;title:string;close:()=>void;children:ReactNode}){
+ const ref=useRef<HTMLDialogElement>(null);
+ useEffect(()=>{const el=ref.current;if(!el)return;el.showModal();return ()=>el.close()},[modal]);
+ const content=<Section title={title} action={<button className="link" onClick={close}>Close</button>}>{children}</Section>;
+ return modal?<dialog className="routine-sheet editor-sheet" aria-label={title} ref={ref} onCancel={close}>{content}</dialog>:content;
 }

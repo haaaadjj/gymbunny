@@ -69,3 +69,6 @@ The production build, lint, typecheck and 25 unit/integration tests passed. Ten 
 Legacy is based on production commit 253c1ea. Light and dark iPhone-size Home captures were taken before editing. Modern Home and the Appearance style previews share the existing workout, account preference and partner data paths. Existing accounts without a style preference use Legacy. New registrations initialize Modern. The remaining screen redesigns and production promotion require separate owner approval after the Phase 1 preview.
 
 Verified the production build, lint, 25 unit/integration checks and seven mobile WebKit workflows. Both Legacy screenshots match the baseline exactly. Offline switching and reload retained the active session, set status and timer. A fresh browser restored the account's selected style. The preview uses the existing Git integration.
+
+### Phase 2 · Planning and exercises
+Modern scheduling opens in a mobile dialog. Calendar controls, library filters, exercise instructions, routine editors and lists use the shared Modern presentation. Legacy retains inline scheduling. Typecheck passed.
