@@ -56,3 +56,5 @@ Local API checks verified rename collision rollback, password reauthentication, 
 Production reproduced a missing partner avatar. Hosted Storage checks the object metadata before responding to an authenticated image download. Migration 20261127085830 permits that single additional operation for the current partner's avatar. A live browser verified the photo download. The regression test covers unrelated and disconnected accounts and retains the restriction on signing URLs.
 
 A production test account completed two sessions with the same eight-rep target. Review recommended maintaining the first target, then offered nine reps after the second completion. Accepting the suggestion and saving updated the routine to nine.
+
+The live two-account workflow also passed for private-by-default weight, explicit weight sharing, offline workout notification delivery, reactions, routine acceptance, weekly goal agreement and disconnection. The disconnected dashboard cleared the avatar and workout history.
