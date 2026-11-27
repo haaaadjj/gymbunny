@@ -4,7 +4,14 @@ import { setStatus, type SetStatus } from "./sets";
 import { ArrowUp, ArrowDown, Check, Plus, Trash2, X } from "lucide-react";
 import type { Block, Values } from "../../lib/model";
 import { NumberField, TextField } from "../../components/Fields";
-import { displayKg, toKg, newSet, meaningful, formatValues } from "./sets";
+import {
+  planned,
+  displayKg,
+  toKg,
+  newSet,
+  meaningful,
+  formatValues,
+} from "./sets";
 import { useStore } from "../../app/Store";
 export type ModifyBlock = (fn: (current: Block) => Block) => void;
 export function BlockEditor({
@@ -30,9 +37,15 @@ export function BlockEditor({
   previous?: Block;
   substitute?: import("react").ReactNode;
 }) {
-  const { prefs } = useStore(),
+  const { prefs, exercises } = useStore(),
     actual = mode !== "plan",
     field = actual ? "actual" : "target";
+  const focused = mode === "active" && prefs.interfaceStyle === "modern";
+  const next = b.sets.find((t) => !t.done && !t.skipped) ?? b.sets.at(-1);
+  const target = next && planned(b.type, next);
+  const exercise = focused
+    ? exercises.find((e) => e.id === b.exerciseId)
+    : null;
   function update(id: string, k: keyof Values, v: number | null) {
     change((old) => ({
       ...old,
@@ -47,32 +60,66 @@ export function BlockEditor({
       }),
     }));
   }
+  const controls = (
+    <div className="row tight-controls">
+      <button
+        aria-label={"Move " + b.name + " Up"}
+        className="icon"
+        disabled={!index}
+        onClick={() => move(-1)}
+      >
+        <ArrowUp />
+      </button>
+      <button
+        aria-label={"Move " + b.name + " Down"}
+        className="icon"
+        disabled={index === total - 1}
+        onClick={() => move(1)}
+      >
+        <ArrowDown />
+      </button>
+    </div>
+  );
   return (
     <article className="panel block stack">
       <div className="spread">
         <div>
           <div className="eyebrow">Exercise {index + 1}</div>
           <h2>{b.name}</h2>
+          {exercise && (
+            <small>
+              {[...exercise.primary, exercise.equipment].join(" · ")}
+            </small>
+          )}
         </div>
-        <div className="row tight-controls">
-          <button
-            aria-label={"Move " + b.name + " Up"}
-            className="icon"
-            disabled={!index}
-            onClick={() => move(-1)}
-          >
-            <ArrowUp />
-          </button>
-          <button
-            aria-label={"Move " + b.name + " Down"}
-            className="icon"
-            disabled={index === total - 1}
-            onClick={() => move(1)}
-          >
-            <ArrowDown />
-          </button>
-        </div>
+        {!focused && controls}
       </div>
+      {focused && target && (
+        <div className="focus-target">
+          {target.kg !== null && (
+            <div>
+              <small>
+                {b.type === "assisted"
+                  ? "Assistance"
+                  : b.type === "weighted_bodyweight"
+                    ? "Added Weight"
+                    : "Weight"}
+              </small>
+              <strong>
+                {Number(displayKg(target.kg, prefs.unit).toFixed(2))}{" "}
+                <small>{prefs.unit}</small>
+              </strong>
+            </div>
+          )}
+          <div>
+            <small>{b.type === "timed" ? "Duration" : "Target Reps"}</small>
+            <strong>
+              {target.reps ?? target.seconds}
+              {b.type === "timed" && <small> sec</small>}
+            </strong>
+          </div>
+        </div>
+      )}
       {previous && (
         <small>
           Last completed ·{" "}
@@ -197,6 +244,7 @@ export function BlockEditor({
       {substitute}
       <details>
         <DisclosureTitle>Exercise Options</DisclosureTitle>
+        {focused && controls}
         <div className="stack">
           <NumberField
             integer

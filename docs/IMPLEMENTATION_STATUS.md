@@ -82,3 +82,7 @@ The production build, TypeScript, lint and nine catalog and training unit checks
 Modern workout history opens on actual results, including partial and skipped sets. Edit Workout opens the existing editor. Chart Settings groups the graph controls. Profile and settings use compact surfaces for measurements, weight history, calorie estimates and privacy controls. Gym Partner groups notifications with an unread count and retains individual weekly progress, shared streaks, routine sharing and reactions.
 
 The production build, typecheck, lint and all 25 unit/integration tests passed. Six iPhone-size Chromium and WebKit cases passed against the local backend, including Modern and Legacy history editing, light and dark Profile, private weight restoration offline, two-account routine sharing, reactions, goal agreement, offline notifications and disconnect. This PR checkpoint ends at Phase 3.
+
+### Phase 4 · Workout experience
+
+Modern active training displays one exercise at a time, its planned targets, set outcomes, elapsed time and rest controls. Exercise navigation survives reloads. The shared workout editor still supports notes, weight corrections, substitutions and per-set changes. Post-workout review groups target adjustments under the actual results. Legacy uses the same session records and timers. The build, eight workout/substitution tests and the iPhone-size WebKit training flow passed.

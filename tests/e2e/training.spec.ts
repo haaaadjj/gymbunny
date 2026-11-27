@@ -80,6 +80,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
+  await page.getByText("Workout Details", { exact: true }).click();
   await page.getByLabel("Workout name").fill("Offline strength");
   await page.getByRole("button", { name: "Skip Set 1" }).click();
   await expect(page.getByText("Skipped", { exact: true })).toBeVisible();
@@ -88,6 +89,18 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.reload();
   await expect(page.getByLabel("Workout name")).toHaveValue("Offline strength");
   await expect(page.getByText("Actual · 8 reps")).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: test.info().outputPath("active-" + colorScheme + ".png"),
+    });
+  }
   await page.getByRole("button", { name: "Partial Set 1" }).click();
   await page.getByRole("button", { name: "Decrease reps" }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
@@ -97,6 +110,8 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .getByLabel("Replacement exercise")
     .selectOption({ label: "Battle Ropes" });
   await page.getByRole("button", { name: "Replace Remaining Sets" }).click();
+  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await page.getByRole("button", { name: "Next Exercise" }).click();
   await expect(
     page.getByRole("heading", { name: "Battle Ropes" }),
   ).toBeVisible();
@@ -104,7 +119,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await expect(
     page.getByRole("heading", { name: "Battle Ropes" }),
   ).toBeVisible();
-  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await expect(page.getByText("Exercise 2 of 2")).toBeVisible();
   await page
     .getByRole("heading", { name: "Battle Ropes" })
     .locator("xpath=ancestor::article")

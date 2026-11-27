@@ -33,9 +33,11 @@ test("pending offline draft stays isolated across sign-out and comes back for it
   await page
     .getByRole("button", { name: "Quick Workout", exact: true })
     .click();
+  await page.getByText("Workout Details", { exact: true }).click();
   await page.getByLabel("Workout name").fill("Training draft");
   await context.setOffline(true);
   await page.getByLabel("Workout name").fill("Private offline draft");
+  await page.getByRole("link", { name: "Back to Home" }).click();
   const warning = page.waitForEvent("dialog").then(async (d) => {
     expect(d.message()).toContain("Changes are pending");
     await d.accept();

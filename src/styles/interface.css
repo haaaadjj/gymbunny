@@ -409,3 +409,181 @@
 [data-interface-style="modern"] .profile-value strong {
   font-variant-numeric: tabular-nums;
 }
+
+[data-interface-style="modern"] {
+  body:has(.focus-session) .top {
+    display: none;
+  }
+  .focus-session {
+    max-width: 540px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .focus-bar {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .focus-bar strong {
+    overflow-wrap: anywhere;
+  }
+  .focus-session .section {
+    margin: 0;
+  }
+  .focus-session > progress {
+    height: 5px;
+  }
+  .focus-session .section-title h2,
+  .focus-session .eyebrow {
+    display: none;
+  }
+  .focus-session .section-title {
+    justify-content: flex-end;
+    margin: 0;
+  }
+  .focus-session .section-title .button {
+    background: transparent;
+    color: var(--accent-ink);
+    padding: 0;
+  }
+  .focus-session .block {
+    padding: 0;
+    background: transparent;
+    gap: 0;
+  }
+  .focus-session .block > .spread:first-child {
+    padding-bottom: 12px;
+  }
+  .focus-session .block h2 {
+    font-size: 1.9rem;
+  }
+  .focus-target {
+    display: flex;
+    gap: 32px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+  }
+  .focus-target strong {
+    display: block;
+    font-size: 2.1rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+  .focus-target small,
+  .focus-session time {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .focus-session .set-row {
+    border-radius: 0;
+    background: var(--surface);
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 8px;
+    border-top: 1px solid var(--border);
+  }
+  .focus-session .set-row > .spread {
+    display: grid;
+    gap: 0;
+  }
+  .focus-session .set-row > .spread span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .focus-session .set-row > small,
+  .focus-session .set-row > details,
+  .focus-session .set-row > .row {
+    grid-column: 1/-1;
+  }
+  .focus-session .set-actions {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    gap: 5px;
+  }
+  .focus-session .set-actions button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 12px;
+  }
+  .focus-session .set-actions span {
+    display: none;
+  }
+  .focus-session .block > .button {
+    border-radius: 0 0 16px 16px;
+    background: var(--surface);
+    color: var(--accent-ink);
+  }
+  .focus-session .block > details {
+    padding-inline: 4px;
+  }
+  .rest-clock {
+    font-variant-numeric: tabular-nums;
+  }
+  .focus-next small {
+    display: block;
+    color: var(--muted);
+  }
+  .workout-review .panel > div + div {
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+  }
+  .review-total {
+    color: var(--muted);
+  }
+}
+
+[data-interface-style="modern"] {
+  progress {
+    appearance: none;
+    background: var(--sub);
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--sub);
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 8px;
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 8px;
+  }
+  .rest-clock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px;
+  }
+  .rest-clock h2 {
+    font-size: 1.8rem;
+  }
+  .rest-clock h2 small {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .rest-clock > details {
+    grid-column: 1/-1;
+  }
+  .rest-clock > .row > button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--sub);
+    color: var(--text);
+  }
+  .focus-session .section-title .button {
+    border: none;
+  }
+}

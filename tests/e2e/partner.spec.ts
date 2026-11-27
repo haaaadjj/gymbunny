@@ -46,6 +46,7 @@ test("partners share a synced completion and an offline notification until disco
     await page
       .getByRole("button", { name: "Quick Workout", exact: true })
       .click();
+    await page.getByText("Workout Details", { exact: true }).click();
     await page.getByLabel("Workout name").fill("Partner test workout");
     await page.getByLabel("Workout notes").fill("Personal note");
     await page.getByRole("link", { name: "Add Exercise" }).click();

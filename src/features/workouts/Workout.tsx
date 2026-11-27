@@ -1,11 +1,18 @@
+import { ChevronLeft, Pause, Play, SkipForward } from "lucide-react";
+import { OptionalDetails } from "../../components/UI";
 import { SubstitutePicker } from "./SubstitutePicker";
 import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
 import { reviewKey } from "./reviewTargets";
-import { formatValues, markSet, setStatus } from "./sets";
+import { formatValues, setStatus, markSet } from "./sets";
 import { NotifyPartner } from "../partner/Partner";
 import { useState, useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { useStore } from "../../app/Store";
 import { activeRows, edit, remove } from "../../data/local/db";
 import { Heading, Section } from "../../components/UI";
@@ -26,6 +33,7 @@ function Rest({
   change: (v: Timer | null) => void;
   initial: number;
 }) {
+  const modern = useStore().prefs.interfaceStyle === "modern";
   const [now, clock] = useState(Date.now);
   useEffect(() => {
     if (!value?.end) return;
@@ -46,9 +54,10 @@ function Rest({
     );
   const left = remaining(value, now);
   return (
-    <div className="panel stack">
+    <div className="panel stack rest-clock">
       <h2>
-        Rest · {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+        {modern ? <small>Rest Timer</small> : "Rest · "}
+        {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
       </h2>
       <div className="row wrap">
         <button
@@ -65,30 +74,68 @@ function Rest({
             )
           }
         >
-          {value.end === null ? "Resume" : "Pause"}
+          {modern ? (
+            value.end === null ? (
+              <Play aria-label="Resume" size={18} />
+            ) : (
+              <Pause aria-label="Pause" size={18} />
+            )
+          ) : value.end === null ? (
+            "Resume"
+          ) : (
+            "Pause"
+          )}
         </button>
-        <button className="link" onClick={() => change(timer(value.duration))}>
-          Reset
-        </button>
+        {!modern && (
+          <button
+            className="link"
+            onClick={() => change(timer(value.duration))}
+          >
+            Reset
+          </button>
+        )}
         <button className="link" onClick={() => change(null)}>
-          Skip
+          {modern ? <SkipForward aria-label="Skip" size={18} /> : "Skip"}
         </button>
       </div>
-      <NumberField
-        label="Rest duration (s)"
-        integer
-        max={3600}
-        value={value.duration}
-        onValue={(n) => {
-          if (n !== null)
-            change(
-              value.end === null
-                ? { duration: n, remaining: n, end: null }
-                : timer(n),
-            );
-        }}
-      />
+      <OptionalDetails collapse={modern} title="Timer Settings">
+        {modern && (
+          <button
+            className="link"
+            onClick={() => change(timer(value.duration))}
+          >
+            Reset
+          </button>
+        )}
+        <NumberField
+          label="Rest duration (s)"
+          integer
+          max={3600}
+          value={value.duration}
+          onValue={(n) => {
+            if (n !== null)
+              change(
+                value.end === null
+                  ? { duration: n, remaining: n, end: null }
+                  : timer(n),
+              );
+          }}
+        />
+      </OptionalDetails>
     </div>
+  );
+}
+function Elapsed({ start }: { start: string }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - Date.parse(start)) / 1000));
+  return (
+    <time aria-label="Elapsed workout time">
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+    </time>
   );
 }
 export function Drafts() {
@@ -110,6 +157,7 @@ export function Workout() {
   const s = useStore(),
     { id } = useParams(),
     nav = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [editingId, setEditingId] = useState<string>();
   const editing = editingId === id && s.prefs.interfaceStyle === "modern";
   const sessions = activeRows(s.rows, "session"),
@@ -183,47 +231,93 @@ export function Workout() {
         <NotifyPartner id={row.id} />
       </div>
     );
-  return (
-    <div className="narrow">
-      {!active && editing && (
-        <button className="link" onClick={() => setEditingId(undefined)}>
-          Done Editing
-        </button>
-      )}
-      <Heading
-        title={v.name}
-        overline={active ? "Active Workout" : "Workout History"}
+  const focus = active && s.prefs.interfaceStyle === "modern";
+  const index = Math.max(
+    0,
+    v.blocks.findIndex((b) => b.id === params.get("exercise")),
+  );
+  const select = (n: number) =>
+    setParams({ exercise: v.blocks[n].id }, { replace: true });
+  const finish = () =>
+    void s.act(async () => {
+      await finishSession(db, row.id);
+      nav("/workout/" + row.id + "/review", { replace: true });
+    });
+  const rest = active && (
+    <div className="section">
+      <Rest
+        value={v.timer}
+        initial={s.prefs.rest}
+        change={(timer) => mutate((v) => ({ ...v, timer }))}
       />
-      <div className="panel stack">
-        <TextField
-          required
-          label="Workout name"
-          value={v.name}
-          onValue={(name) => mutate((v) => ({ ...v, name }))}
-        />
-        <TextField
-          label="Workout notes"
-          area
-          value={v.notes}
-          onValue={(notes) => mutate((v) => ({ ...v, notes }))}
-        />
-        {!active && (
-          <p>
-            {v.day} ·{" "}
-            {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 60000)} min{" "}
-            {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 1000) % 60}{" "}
-            s
-          </p>
-        )}
-      </div>
-      {active && (
-        <div className="section">
-          <Rest
-            value={v.timer}
-            initial={s.prefs.rest}
-            change={(timer) => mutate((v) => ({ ...v, timer }))}
+    </div>
+  );
+  const fields = (
+    <div className="panel stack">
+      <TextField
+        required
+        label="Workout name"
+        value={v.name}
+        onValue={(name) => mutate((v) => ({ ...v, name }))}
+      />
+      <TextField
+        label="Workout notes"
+        area
+        value={v.notes}
+        onValue={(notes) => mutate((v) => ({ ...v, notes }))}
+      />
+      {!active && (
+        <p>
+          {v.day} ·{" "}
+          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 60000)} min{" "}
+          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 1000) % 60} s
+        </p>
+      )}
+    </div>
+  );
+  return (
+    <div className={"narrow " + (focus ? "focus-session" : "")}>
+      {focus ? (
+        <>
+          <div className="focus-bar">
+            <Link className="link" aria-label="Back to Home" to="/">
+              <ChevronLeft />
+            </Link>
+            <strong>{v.name}</strong>
+            <button className="link" onClick={finish}>
+              Finish Workout
+            </button>
+          </div>
+          <div className="spread">
+            <small>
+              {v.blocks.length
+                ? "Exercise " + (index + 1) + " of " + v.blocks.length
+                : "Active Workout"}
+            </small>
+            <Elapsed start={v.start} />
+          </div>
+          {!!v.blocks.length && (
+            <progress
+              aria-label="Exercise position"
+              max={v.blocks.length}
+              value={index + 1}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          {!active && editing && (
+            <button className="link" onClick={() => setEditingId(undefined)}>
+              Done Editing
+            </button>
+          )}
+          <Heading
+            title={v.name}
+            overline={active ? "Active Workout" : "Workout History"}
           />
-        </div>
+          {fields}
+          {rest}
+        </>
       )}
       <Section
         title="Exercises"
@@ -238,6 +332,7 @@ export function Workout() {
         <div className="stack">
           {!v.blocks.length && <p>Add an exercise to record your first set.</p>}
           {v.blocks.map((b, i) => {
+            if (focus && i !== index) return null;
             const previous = sessions
               .filter(
                 (r) =>
@@ -320,6 +415,34 @@ export function Workout() {
           })}
         </div>
       </Section>
+      {focus && (
+        <>
+          {rest}
+          {!!v.blocks.length && (
+            <div className="stack focus-next">
+              {v.blocks[index + 1] && (
+                <>
+                  <small>Up Next · {v.blocks[index + 1].name}</small>
+                  <button className="button" onClick={() => select(index + 1)}>
+                    Next Exercise
+                  </button>
+                </>
+              )}
+              {index > 0 && (
+                <button className="link" onClick={() => select(index - 1)}>
+                  Previous Exercise
+                </button>
+              )}
+            </div>
+          )}
+          <OptionalDetails collapse title="Workout Details">
+            {fields}
+            <Link className="link" to="/settings">
+              Settings
+            </Link>
+          </OptionalDetails>
+        </>
+      )}
       <div className="section row wrap">
         {!active && review?.value !== "closed" && (
           <Link className="button tonal" to={"/workout/" + row.id + "/review"}>
@@ -327,16 +450,8 @@ export function Workout() {
           </Link>
         )}
         {!active && <NotifyPartner id={row.id} />}
-        {active && (
-          <button
-            className="button"
-            onClick={() =>
-              void s.act(async () => {
-                await finishSession(db, row.id);
-                nav("/workout/" + row.id + "/review", { replace: true });
-              })
-            }
-          >
+        {active && !focus && (
+          <button className="button" onClick={finish}>
             Finish Workout
           </button>
         )}
