@@ -16,7 +16,9 @@ test("completed routine colors identify one workout day on Home and Plan in both
     page.getByRole("heading", { name: "Today", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Edit Weekly Workout Goal" }).click();
-  await page.getByLabel("Weekly Workout Goal").selectOption("1");
+  await page
+    .getByRole("combobox", { name: "Weekly Workout Goal", exact: true })
+    .selectOption("1");
   await expect(page.locator("#weekly-goal-timing")).toContainText(
     "This week’s goal is 1 day.",
   );

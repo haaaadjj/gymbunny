@@ -98,3 +98,15 @@ Phases 4 and 5 are separate checkpoints on PR #12. Production promotion requires
 ### Legacy and Modern · Production release
 
 All five phases shipped through owner-approved PR #12 after all four existing checks passed. Vercel marked the production deployment of main commit `487fa13` ready and assigned [the production URL](https://gymbunny-rho.vercel.app). A public HTTPS request returned the GymBunny application title.
+
+### Weekly Consistency · PR #13
+
+Branch `feat/weekly-consistency` started from the verified main commit `bb1ae1e`. Personal workout streaks now count Monday–Sunday weeks against dated goals. Historical weeks default to three distinct completed days. First selection applies this week, subsequent changes next Monday. Home opens completed dates in Plan, and Progress reports current and longest weeks separately. Gym Partner continues using its own shared goals, streaks and timezone.
+
+Routine colors are optional on existing records. Sessions snapshot their routine color when started. Older linked sessions use a stable routine-ID color and Quick Workouts use neutral graphite. Home, calendar and history share these rules.
+
+Before a production release, apply `202612020001_weekly_consistency.sql` through the existing deliberate migration workflow. It preserves fields omitted by older clients and rejects snapshot changes or dropped goal weeks. No bulk backfill is needed. Revision conflicts still require explicit resolution. Personal goals from different weeks are combined, accepted server values win overlapping current or historical weeks, and the user's conflict choice governs overlapping future weeks.
+
+The production build, typecheck, lint and 46 unit/integration checks passed. The local PostgreSQL RPC test covers old-client updates, retry receipts, stale revisions, rollback and a fresh-device download. Migration testing used disposable local databases.
+
+All 20 Chromium and WebKit cases passed across the initial run and targeted reruns. At 320 pixels the weekly activity test verified two differently colored routines counted as one day, day inspection and layout in both styles and themes. Goal selection, offline reload, deferred changes, resynchronization, and the PWA update workflow passed.

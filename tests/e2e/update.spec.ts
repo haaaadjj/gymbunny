@@ -108,7 +108,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await page.getByRole("button", { name: "Finish Workout" }).click();
     await page.getByRole("button", { name: "Save as Routine" }).click();
     await expect(
-      page.getByRole("link", { name: /Upgrade draft/ }),
+      page.locator('a[href^="/workout/"]').filter({ hasText: "Upgrade draft" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Home", exact: true }).click();
     await page.getByRole("link", { name: "New Routine" }).click();
@@ -140,7 +140,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     ).toBeVisible();
     await page.getByRole("link", { name: "Progress", exact: true }).click();
     await expect(
-      page.getByRole("link", { name: /Upgrade draft/ }),
+      page.locator('a[href^="/workout/"]').filter({ hasText: "Upgrade draft" }),
     ).toBeVisible();
     const fresh = await browser.newContext();
     try {
@@ -154,7 +154,9 @@ test("a waiting release preserves a draft, pending changes and stored preference
       ).toBeVisible();
       await other.getByRole("link", { name: "Progress", exact: true }).click();
       await expect(
-        other.getByRole("link", { name: /Upgrade draft/ }),
+        other
+          .locator('a[href^="/workout/"]')
+          .filter({ hasText: "Upgrade draft" }),
       ).toBeVisible();
     } finally {
       await fresh.close();

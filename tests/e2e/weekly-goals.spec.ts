@@ -18,7 +18,10 @@ test("personal goals persist offline and distinguish this week from next Monday"
   ).toBeVisible();
   await page.goto("/settings#weekly-goal");
 
-  const goal = page.getByLabel("Weekly Workout Goal", { exact: true });
+  const goal = page.getByRole("combobox", {
+    name: "Weekly Workout Goal",
+    exact: true,
+  });
   const timing = page.locator("#weekly-goal-timing");
   await expect(goal).toBeFocused();
   await expect(timing).toContainText("This week’s goal is 3 days.");

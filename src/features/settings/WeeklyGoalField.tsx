@@ -30,6 +30,7 @@ export function WeeklyGoalField({ db }: { db: AccountDB }) {
         <select
           ref={select}
           id="weekly-goal"
+          aria-label="Weekly Workout Goal"
           disabled={loading}
           aria-describedby="weekly-goal-timing"
           value={pending?.days ?? (history.length ? current : "")}
