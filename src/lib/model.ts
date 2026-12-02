@@ -35,10 +35,21 @@ export const exerciseSchema = z.object({
 });
 export type Exercise = z.infer<typeof exerciseSchema>;
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
-const weeklyGoals = z.array(z.object({
-  effectiveMonday: daySchema.refine(day => new Date(day + "T12:00:00Z").getUTCDay() === 1),
-  days: z.number().int().min(1).max(7),
-})).refine(entries => entries.every((entry,i) => !i || entries[i-1].effectiveMonday < entry.effectiveMonday));
+const weeklyGoals = z
+  .array(
+    z.object({
+      effectiveMonday: daySchema.refine(
+        (day) => new Date(day + "T12:00:00Z").getUTCDay() === 1,
+      ),
+      days: z.number().int().min(1).max(7),
+    }),
+  )
+  .refine((entries) =>
+    entries.every(
+      (entry, i) =>
+        !i || entries[i - 1].effectiveMonday < entry.effectiveMonday,
+    ),
+  );
 export const preferencesSchema = z.object({
   weeklyGoals: weeklyGoals.optional(),
   interfaceStyle: z.enum(["legacy", "modern"]).optional(),
