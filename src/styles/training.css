@@ -133,22 +133,102 @@
   height: 5px;
   accent-color: var(--accent);
 }
-.week-cell i, .date i { font-style: normal; }
-.week-cell .activity-caption, .date .activity-caption {
-  padding-inline: 3px;
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--text);
-}
-.calendar .date.selected {
-  background-color: var(--sub);
-  color: var(--text);
-  box-shadow: inset 0 0 0 2px var(--accent-ink);
-}
-.calendar .date.today i { text-decoration: underline; text-underline-offset: 2px; }
 .history-color {
   width: 12px; height: 12px;
   flex: 0 0 12px;
   border-radius: 50%;
   border: 1px solid var(--muted);
+}
+
+.home .week-cell .activity-date,
+.calendar .date .activity-date {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  inline-size: 30px;
+  block-size: 30px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1;
+  padding: 0;
+}
+.activity-date::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--activity-ring, transparent);
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 2px),
+    black calc(100% - 1.5px)
+  );
+}
+.home .week-cell.today .activity-date,
+.calendar .date.today .activity-date {
+  font-weight: 750;
+  outline: 1px solid var(--muted);
+  outline-offset: 1px;
+}
+.calendar .date.today:not(:focus-visible) {
+  outline: none;
+}
+.calendar .date.selected {
+  background: var(--sub);
+  box-shadow: none;
+}
+.calendar .date.selected .activity-date {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.calendar .scheduled-dot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.main[data-screen] .list .item .routine-icon {
+  background: var(--sub);
+  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.routine-dot {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 0.5em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.avatar-pair {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.avatar-pair > span {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--sub);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--text);
+}
+.avatar-pair > span + span {
+  margin-left: -8px;
+}
+.avatar-pair img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

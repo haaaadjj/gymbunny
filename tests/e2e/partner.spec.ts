@@ -40,6 +40,24 @@ test("partners share a synced completion and an offline notification until disco
       page.getByText("Shared Streak", { exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Home", exact: true }).click();
+    await expect(page.locator(".avatar-pair > span")).toHaveCount(2);
+    await page
+      .locator(".partner-summary")
+      .screenshot({ path: test.info().outputPath("partner-card.png") });
+    for (const style of ["Legacy", "Modern"]) {
+      for (const theme of ["light", "dark"]) {
+        await page.goto("/settings");
+        await page.getByRole("button", { name: style, exact: true }).click();
+        await page.getByLabel("Theme", { exact: true }).selectOption(theme);
+        await page.getByRole("link", { name: "Home", exact: true }).click();
+        const avatars = page.locator(".avatar-pair > span");
+        await expect(avatars).toHaveCount(2);
+        await expect(avatars.first()).toHaveCSS("width", "30px");
+        const left = await avatars.first().boundingBox(),
+          right = await avatars.last().boundingBox();
+        expect(right!.x).toBeLessThan(left!.x + left!.width);
+      }
+    }
     await page
       .getByRole("button", { name: "Start Workout", exact: true })
       .click();

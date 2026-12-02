@@ -1,3 +1,4 @@
+import { acquireAvatar } from "./avatarDownload";
 import { Link } from "react-router-dom";
 import { UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -29,6 +30,7 @@ export function Picture({
     [message, report] = useState("");
   const path = owner + "/avatar.jpg";
   useEffect(() => {
+    let release: (() => void) | undefined;
     let live = true,
       url = "";
     setPhoto("");
@@ -40,15 +42,17 @@ export function Picture({
         );
         const list = await storage.list(owner, { search: "avatar.jpg" });
         if (list.error) throw list.error;
-        if (!list.data.some((o) => o.name === "avatar.jpg")) return;
-        const res = await storage.download(
-          path,
-          { cacheNonce: crypto.randomUUID() },
-          { cache: "no-store" },
+        const file = list.data.find((o) => o.name === "avatar.jpg");
+        if (!file || !live) return;
+        const avatar = acquireAvatar(
+          owner,
+          owner,
+          file.updated_at ?? file.created_at ?? path,
         );
-        if (res.error) throw res.error;
+        release = avatar.release;
+        const blob = await avatar.blob;
         if (live) {
-          url = URL.createObjectURL(res.data);
+          url = URL.createObjectURL(blob);
           setPhoto(url);
         }
       })().catch(() => {
@@ -56,6 +60,7 @@ export function Picture({
       });
     return () => {
       live = false;
+      release?.();
       if (url) URL.revokeObjectURL(url);
     };
   }, [owner, online, path, tick]);

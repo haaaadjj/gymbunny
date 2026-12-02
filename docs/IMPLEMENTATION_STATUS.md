@@ -110,3 +110,7 @@ Before a production release, apply `202612020001_weekly_consistency.sql` through
 The production build, typecheck, lint and 46 unit/integration checks passed. The local PostgreSQL RPC test covers old-client updates, retry receipts, stale revisions, rollback and a fresh-device download. Migration testing used disposable local databases.
 
 All 20 Chromium and WebKit cases passed across the initial run and targeted reruns. At 320 pixels the weekly activity test verified two differently colored routines counted as one day, day inspection and layout in both styles and themes. Goal selection, offline reload, deferred changes, resynchronization, and the PWA update workflow passed.
+
+### Minimal weekly activity UI · Feature preview
+
+Home and Plan share thin routine-colored date rings and segmented rings for multi-routine days. Routine lists use neutral icons and a small color dot beside each name. Linked partners appear as overlapping private avatars with initials fallbacks. The production build, typecheck, lint, 19 focused unit/integration cases and two mobile WebKit workflows passed, including both interface styles and themes.

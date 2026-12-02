@@ -3,7 +3,7 @@ import { DisclosureTitle } from "../../components/UI";
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
 import { useStore } from "../../app/Store";
-import { accountClient } from "../../data/sync/remote";
+import { acquireAvatar } from "../profile/avatarDownload";
 import { activeRows } from "../../data/local/db";
 import { displayKg } from "../workouts/sets";
 import { Section } from "../../components/UI";
@@ -50,39 +50,10 @@ export function Member({
   kg: number | null;
   completed: boolean;
 }) {
-  const { db, prefs } = useStore();
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let live = true,
-      image = "";
-    setUrl("");
-    if (db && photo)
-      void (async () => {
-        const api = await accountClient(db.owner, false);
-        const res = await api.storage
-          .from("profile-pictures")
-          .download(
-            id + "/avatar.jpg",
-            { cacheNonce: crypto.randomUUID() },
-            { cache: "no-store" },
-          );
-        if (live && res.data) {
-          image = URL.createObjectURL(res.data);
-          setUrl(image);
-        }
-      })().catch(() => {});
-    return () => {
-      live = false;
-      if (image) URL.revokeObjectURL(image);
-    };
-  }, [db, id, photo]);
+  const { prefs } = useStore();
   return (
     <div className="row">
-      {url ? (
-        <img className="partner-photo" src={url} alt="" />
-      ) : (
-        <UserRound size={30} aria-hidden />
-      )}
+      <PartnerAvatar name={name} id={id} photo={photo} />
       <div>
         <strong>{name}</strong>
         <div>
@@ -97,6 +68,52 @@ export function Member({
     </div>
   );
 }
+export function PartnerAvatar({
+  name,
+  id,
+  photo,
+  compact = false,
+}: {
+  name: string;
+  id: string;
+  photo: string | null;
+  compact?: boolean;
+}) {
+  const { db } = useStore();
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    setUrl("");
+    if (!db || !photo) return;
+    const avatar = acquireAvatar(db.owner, id, photo);
+    let live = true,
+      image = "";
+    void avatar.blob
+      .then((blob) => {
+        if (live) {
+          image = URL.createObjectURL(blob);
+          setUrl(image);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      avatar.release();
+      if (image) URL.revokeObjectURL(image);
+    };
+  }, [db, id, photo]);
+  if (compact)
+    return (
+      <span aria-hidden>
+        {url ? <img src={url} alt="" /> : Array.from(name)[0]?.toUpperCase()}
+      </span>
+    );
+  return url ? (
+    <img className="partner-photo" src={url} alt="" />
+  ) : (
+    <UserRound size={30} aria-hidden />
+  );
+}
+
 const zones =
   (
     Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] }

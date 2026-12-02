@@ -62,10 +62,21 @@ test("completed routine colors identify one workout day on Home and Plan in both
       ).toBeVisible();
       const trained = page.getByRole("link", { name: /completed:.*Day/ });
       await expect(trained).toHaveAttribute("aria-current", "date");
-      await expect(trained.locator("b")).toHaveCSS(
-        "background-image",
-        /linear-gradient.*rgb\(77, 128, 203\).*rgb\(199, 71, 80\)/,
+      const marker = trained.locator(".activity-date");
+      await expect(marker).toHaveText(
+        String(Number((await trained.getAttribute("href"))!.slice(-2))),
       );
+      expect(
+        await marker.evaluate(
+          (el) => getComputedStyle(el, "::before").backgroundImage,
+        ),
+      ).toContain("conic-gradient");
+      const bounds = await marker.boundingBox();
+      expect(bounds?.width).toBe(bounds?.height);
+      await page.screenshot({
+        path: test.info().outputPath(style + "-" + theme + "-home.png"),
+        fullPage: true,
+      });
       await trained.click();
       await expect(page).toHaveURL(/\/plan\?day=/);
       await expect(
@@ -79,6 +90,10 @@ test("completed routine colors identify one workout day on Home and Plan in both
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       ).toBe(true);
+      await page.screenshot({
+        path: test.info().outputPath(style + "-" + theme + "-plan.png"),
+        fullPage: true,
+      });
       await page.goto("/settings");
     }
   }

@@ -1,3 +1,4 @@
+import { ActivityDate } from "../../components/ActivityDate";
 import { useState, useRef } from "react";
 import { countLabel } from "../../lib/count";
 import { PartnerLink, PartnerSummary } from "../partner/Partner";
@@ -19,7 +20,7 @@ import { occurrences } from "../calendar/days";
 import { startWorkout } from "../workouts/actions";
 import { RoutineList } from "../routines/Routines";
 import { mondayOf, weeklySummary } from "../progress/weekly";
-import { activityByDay, dayFill } from "../progress/dayActivity";
+import { activityByDay } from "../progress/dayActivity";
 export function Home() {
   const s = useStore(),
     nav = useNavigate(),
@@ -189,7 +190,7 @@ export function Home() {
               {Array.from({ length: 7 }, (_, i) => moveDay(monday, i)).map(
                 (d) => {
                   const logged = byDay.get(d) ?? [];
-                  const fill = dayFill(logged);
+
                   const cell = "week-cell " + (d === today ? "today" : "");
                   const label =
                     prettyDate(d) +
@@ -203,21 +204,7 @@ export function Home() {
                           weekday: modern ? "narrow" : "short",
                         })}
                       </span>
-                      <b style={fill}>
-                        {logged.length ? (
-                          <i
-                            className={
-                              fill?.backgroundImage
-                                ? "activity-caption"
-                                : undefined
-                            }
-                          >
-                            ✓
-                          </i>
-                        ) : (
-                          d.slice(-2)
-                        )}
-                      </b>
+                      <ActivityDate day={d} workouts={logged} />
                     </>
                   );
                   return logged.length ? (
