@@ -34,7 +34,13 @@ export const exerciseSchema = z.object({
     .nullish(),
 });
 export type Exercise = z.infer<typeof exerciseSchema>;
+const color = z.string().regex(/^#[0-9a-f]{6}$/i);
+const weeklyGoals = z.array(z.object({
+  effectiveMonday: daySchema.refine(day => new Date(day + "T12:00:00Z").getUTCDay() === 1),
+  days: z.number().int().min(1).max(7),
+})).refine(entries => entries.every((entry,i) => !i || entries[i-1].effectiveMonday < entry.effectiveMonday));
 export const preferencesSchema = z.object({
+  weeklyGoals: weeklyGoals.optional(),
   interfaceStyle: z.enum(["legacy", "modern"]).optional(),
   accent: z.string().regex(/^#[0-9a-f]{6}$/i),
   theme: z.enum(["system", "dark", "light"]),
@@ -75,6 +81,7 @@ const block = z.object({
 });
 export type Block = z.infer<typeof block>;
 export const routineSchema = z.object({
+  color: color.optional(),
   name: title,
   notes,
   blocks: z.array(block).max(200),
@@ -98,6 +105,7 @@ export const sessionSchema = z
     end: z.iso.datetime().nullable(),
     day: daySchema.nullable(),
     routineId: id.nullable(),
+    routineColor: color.optional(),
     scheduleId: id.nullable(),
     occurrence: daySchema.nullable(),
     timer: timer.nullable(),

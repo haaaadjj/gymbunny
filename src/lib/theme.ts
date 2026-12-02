@@ -15,7 +15,9 @@ export const defaults = {
   rest: 90,
   autoRest: true,
 };
+export type WeeklyGoal = { effectiveMonday: string; days: number };
 export type Preferences = typeof defaults & {
+  weeklyGoals?: WeeklyGoal[];
   interfaceStyle?: "legacy" | "modern";
 };
 export const validColor = (input: string) => /^#[0-9a-f]{6}$/i.test(input);
