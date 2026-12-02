@@ -7,6 +7,7 @@ import {
   type Routine,
   type Session,
 } from "../../lib/model";
+import { routineColor } from "../routines/colors";
 import { localDate } from "../../lib/dates";
 import { meaningful } from "./sets";
 import type { Occurrence } from "../calendar/days";
@@ -22,9 +23,15 @@ export function copyBlocks(blocks: Block[]) {
     })),
   }));
 }
-export function duplicateRoutine(db: AccountDB, data: Routine) {
-  return edit(db, "routine", uuid(), () => ({
+export function duplicateRoutine(
+  db: AccountDB,
+  data: Routine,
+  sourceId?: string,
+) {
+  const id = uuid();
+  return edit(db, "routine", id, () => ({
     ...structuredClone(data),
+    color: routineColor(sourceId ?? id, data.color),
     name: data.name.slice(0, 173) + " (copy)",
     blocks: copyBlocks(data.blocks),
   }));
@@ -76,6 +83,7 @@ export async function startWorkout(
       end: null,
       day: null,
       routineId: routineId ?? null,
+      ...(routineId && { routineColor: routineColor(routineId, r?.color) }),
       scheduleId: occ?.scheduleId ?? null,
       occurrence: occ?.original ?? null,
       timer: null,

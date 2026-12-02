@@ -1,3 +1,4 @@
+import { routineColor } from "../routines/colors";
 import { applySubstitution } from "./substitute";
 import { edit, type AccountDB } from "../../data/local/db";
 import {
@@ -64,6 +65,7 @@ export async function closeReview(
         await edit(db, "routine", id, () => {
           return {
             name: s.name,
+            color: routineColor(id),
             notes: "",
             muscles: [],
             equipment: [],
