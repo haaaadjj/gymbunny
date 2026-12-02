@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { identifier } from "../../src/features/auth/username";
 import { readFileSync } from "node:fs";
 import { occurrences, monthGrid } from "../../src/features/calendar/days";
-import { streaks, volume, series } from "../../src/features/progress/stats";
+import { volume, series } from "../../src/features/progress/stats";
 import {
   newBlock,
   toKg,
@@ -51,12 +51,6 @@ it("expands bounded local recurrences with moved and cancelled dates", () => {
     occurrences([row], "2026-11-01", "2026-11-08").map((o) => o.day),
   ).toEqual(["2026-11-02", "2026-11-08"]);
   expect(monthGrid("2026-11-01")).toHaveLength(42);
-});
-it("counts consecutive unique dates through yesterday", () => {
-  expect(
-    streaks(["2026-10-31", "2026-11-01", "2026-11-01"], "2026-11-02"),
-  ).toEqual({ current: 2, longest: 2 });
-  expect(streaks(["2026-11-01"], "2026-11-03").current).toBe(0);
 });
 it("ranks only relevant available exercises with stable explanations", () => {
   const r = {

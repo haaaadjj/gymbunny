@@ -118,3 +118,37 @@
   border-radius: 50%;
   object-fit: cover;
 }
+
+.weekly-progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.weekly-progress progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+}
+.week-cell i, .date i { font-style: normal; }
+.week-cell .activity-caption, .date .activity-caption {
+  padding-inline: 3px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+}
+.calendar .date.selected {
+  background-color: var(--sub);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent-ink);
+}
+.calendar .date.today i { text-decoration: underline; text-underline-offset: 2px; }
+.history-color {
+  width: 12px; height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+}

@@ -1,3 +1,6 @@
+import { routineColor, routineColorName } from "./colors";
+import { RoutineColorPicker } from "./RoutineColorPicker";
+import { foreground } from "../../lib/theme";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
@@ -21,24 +24,32 @@ import { unique } from "../exercises/filterLibrary";
 export function RoutineList({ rows }: { rows: RecordRow<"routine">[] }) {
   return rows.length ? (
     <div className="list">
-      {rows.map((r) => (
-        <Link className="item" key={r.id} to={"/routine/" + r.id}>
-          <span className="tile-icon">
-            <Layers3 size={20} />
-          </span>
-          <div>
-            <strong>{r.data.name}</strong>
-            <small>
-              {countLabel(r.data.blocks.length, "exercise")} ·{" "}
-              {countLabel(
-                r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
-                "set",
-              )}
-            </small>
-          </div>
-          <ChevronRight size={18} />
-        </Link>
-      ))}
+      {rows.map((r) => {
+        const color = routineColor(r.id, r.data.color);
+        return (
+          <Link className="item" key={r.id} to={"/routine/" + r.id}>
+            <span
+              className="tile-icon"
+              role="img"
+              aria-label={"Routine color: " + routineColorName(color)}
+              style={{ background: color, color: foreground(color) }}
+            >
+              <Layers3 size={20} />
+            </span>
+            <div>
+              <strong>{r.data.name}</strong>
+              <small>
+                {countLabel(r.data.blocks.length, "exercise")} ·{" "}
+                {countLabel(
+                  r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
+                  "set",
+                )}
+              </small>
+            </div>
+            <ChevronRight size={18} />
+          </Link>
+        );
+      })}
     </div>
   ) : (
     <Empty
@@ -59,6 +70,8 @@ export function NewRoutine() {
   const s = useStore(),
     nav = useNavigate();
   const [name, set] = useState("");
+  const [routineId] = useState(uuid);
+  const [color, setColor] = useState(() => routineColor(routineId));
   return (
     <div className="narrow">
       <Heading title="Create Routine" />
@@ -69,8 +82,9 @@ export function NewRoutine() {
           void s.act(async () => {
             const db = s.requireAccount();
             if (!db) return;
-            const id = await edit(db, "routine", uuid(), () => ({
+            const id = await edit(db, "routine", routineId, () => ({
               name,
+              color,
               notes: "",
               blocks: [],
               muscles: [],
@@ -95,6 +109,7 @@ export function NewRoutine() {
             onChange={(e) => set(e.target.value)}
           />
         </label>
+        <RoutineColorPicker value={color} change={setColor} />
         <button className="button">Create Routine</button>
       </form>
     </div>
@@ -154,7 +169,7 @@ export function RoutinePage() {
           className="button secondary"
           onClick={() =>
             void s.act(async () =>
-              nav("/routine/" + (await duplicateRoutine(db, r.data))),
+              nav("/routine/" + (await duplicateRoutine(db, r.data, r.id))),
             )
           }
         >
@@ -249,6 +264,10 @@ export function RoutinePage() {
                 label="Routine name"
                 value={r.data.name}
                 onValue={(name) => mutate((v) => ({ ...v, name }))}
+              />
+              <RoutineColorPicker
+                value={routineColor(r.id, r.data.color)}
+                change={(color) => mutate((v) => ({ ...v, color }))}
               />
               <TextField
                 area

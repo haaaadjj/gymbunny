@@ -1,16 +1,22 @@
 import { EditorSheet } from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useStore } from "../../app/Store";
 import { Heading, Section } from "../../components/UI";
 import { activeRows, edit, remove } from "../../data/local/db";
 import { localDate, moveDay, prettyDate } from "../../lib/dates";
-import { uuid, type Schedule, type RecordRow } from "../../lib/model";
+import {
+  daySchema,
+  uuid,
+  type Schedule,
+  type RecordRow,
+} from "../../lib/model";
 import { monthGrid, occurrences, shiftMonth, type Occurrence } from "./days";
 import { RoutineList } from "../routines/Routines";
 import { startWorkout } from "../workouts/actions";
+import { activityByDay, dayFill } from "../progress/dayActivity";
 const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function ScheduleForm({
   initial,
@@ -97,15 +103,24 @@ function ScheduleForm({
 export function Plan() {
   const s = useStore(),
     nav = useNavigate(),
-    [day, select] = useState(localDate),
+    [query, setQuery] = useSearchParams(),
     [form, open] = useState<string | null>(null),
     [moves, reschedule] = useState<Record<string, string>>({});
+  const today = localDate();
+  const requested = query.get("day");
+  const day =
+    requested && daySchema.safeParse(requested).success ? requested : today;
+  const select = (value: string) => setQuery({ day: value }, { replace: true });
   const days = monthGrid(day),
     all = activeRows(s.rows, "schedule"),
     routines = activeRows(s.rows, "routine"),
     sessions = activeRows(s.rows, "session").filter(
       (r) => r.data.state === "finished",
     );
+  const byDay = activityByDay(
+    sessions.map((r) => r.data),
+    today,
+  );
   const visible = occurrences(all, days[0], days[41]),
     upcoming = occurrences(
       all,
@@ -250,29 +265,52 @@ export function Plan() {
           {[...week.slice(1), week[0]].map((w) => (
             <small key={w}>{w}</small>
           ))}
-          {days.map((d) => (
-            <button
-              className={
-                "date " +
-                (d === day ? "selected " : "") +
-                (d === localDate() ? "today " : "") +
-                (d.slice(0, 7) !== day.slice(0, 7) ? "outside" : "")
-              }
-              aria-label={d}
-              aria-pressed={d === day}
-              key={d}
-              onClick={() => select(d)}
-            >
-              {Number(d.slice(-2))}
-              <span>
-                {sessions.some((r) => r.data.day === d)
-                  ? "✓"
-                  : visible.some((o) => o.day === d)
-                    ? "•"
-                    : ""}
-              </span>
-            </button>
-          ))}
+          {days.map((d) => {
+            const logged = byDay.get(d) ?? [];
+            const fill = dayFill(logged);
+            const scheduled = visible.some((o) => o.day === d);
+            return (
+              <button
+                className={
+                  "date " +
+                  (d === day ? "selected " : "") +
+                  (d === today ? "today " : "") +
+                  (d.slice(0, 7) !== day.slice(0, 7) ? "outside" : "")
+                }
+                aria-label={
+                  d +
+                  (logged.length
+                    ? ", completed: " + logged.map((w) => w.name).join(", ")
+                    : "") +
+                  (scheduled ? ", scheduled" : "")
+                }
+                aria-pressed={d === day}
+                aria-current={d === today ? "date" : undefined}
+                style={fill}
+                key={d}
+                onClick={() => select(d)}
+              >
+                <i
+                  className={
+                    fill?.backgroundImage ? "activity-caption" : undefined
+                  }
+                >
+                  {Number(d.slice(-2))}
+                  {logged.length > 0 && " ✓"}
+                </i>
+                {scheduled && (
+                  <span
+                    className={
+                      fill?.backgroundImage ? "activity-caption" : undefined
+                    }
+                    aria-hidden
+                  >
+                    •
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
       {form && (
@@ -323,11 +361,21 @@ export function Plan() {
                     o.original === r.data.occurrence,
                 ),
             )
-            .map((r) => (
-              <Link className="item" key={r.id} to={"/workout/" + r.id}>
-                Completed · {r.data.name}
-              </Link>
-            ))}
+            .map((r) => {
+              const routineName = routines.find(
+                (routine) => routine.id === r.data.routineId,
+              )?.data.name;
+              return (
+                <Link className="item" key={r.id} to={"/workout/" + r.id}>
+                  <div>
+                    Completed · {r.data.name}
+                    {routineName && routineName !== r.data.name && (
+                      <small>{routineName}</small>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
           {!visible.some((o) => o.day === day) &&
             !sessions.some((r) => r.data.day === day) && (
               <p>No workouts scheduled.</p>

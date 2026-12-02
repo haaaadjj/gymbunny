@@ -1,21 +1,5 @@
-import { moveDay } from "../../lib/dates";
 import type { Session, Block } from "../../lib/model";
 import { displayKg } from "../workouts/sets";
-export function streaks(dates: string[], today: string) {
-  const days = [...new Set(dates.filter((d) => d <= today))].sort();
-  let previous = "",
-    run = 0,
-    longest = 0;
-  for (const day of days) {
-    run = previous && moveDay(previous, 1) === day ? run + 1 : 1;
-    longest = Math.max(longest, run);
-    previous = day;
-  }
-  return {
-    longest,
-    current: previous === today || previous === moveDay(today, -1) ? run : 0,
-  };
-}
 export const volume = (b: Block) =>
   b.type === "weighted" || b.type === "weighted_bodyweight"
     ? b.sets.reduce(

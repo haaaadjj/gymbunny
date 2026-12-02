@@ -17,7 +17,9 @@ import { useStore } from "../../app/Store";
 import { activeRows } from "../../data/local/db";
 import { OptionalDetails, Heading, Empty, Section } from "../../components/UI";
 import { localDate, moveDay } from "../../lib/dates";
-import { series, streaks } from "./stats";
+import { series } from "./stats";
+import { weeklySummary } from "./weekly";
+import { sessionColor, routineColorName } from "../routines/colors";
 export default function Progress() {
   const finished = useLocation().state?.finished;
   const s = useStore(),
@@ -27,9 +29,10 @@ export default function Progress() {
   const rows = activeRows(s.rows, "session")
     .filter((r) => r.data.state === "finished")
     .sort((a, b) => b.data.end!.localeCompare(a.data.end!));
-  const st = streaks(
-    rows.map((r) => r.data.day!),
+  const st = weeklySummary(
+    rows.map((r) => r.data),
     localDate(),
+    s.prefs.weeklyGoals ?? [],
   );
   const blocks = [
     ...new Map(
@@ -72,8 +75,8 @@ export default function Progress() {
       <div className="metrics">
         {[
           [rows.length, "Workouts"],
-          [st.current, "Current streak · days"],
-          [st.longest, "Longest streak · days"],
+          [st.current, "Current Weekly Streak · Weeks"],
+          [st.longest, "Longest Weekly Streak · Weeks"],
         ].map(([v, k]) => (
           <div className="card" key={k}>
             <h2>{v}</h2>
@@ -179,6 +182,17 @@ export default function Progress() {
           <div className="list">
             {rows.map((r) => (
               <Link className="item" key={r.id} to={"/workout/" + r.id}>
+                <span
+                  className="history-color"
+                  role="img"
+                  aria-label={
+                    r.data.routineId
+                      ? "Routine color: " +
+                        routineColorName(sessionColor(r.data))
+                      : "Quick workout"
+                  }
+                  style={{ backgroundColor: sessionColor(r.data) }}
+                />
                 <div>
                   <strong>{r.data.name}</strong>
                   <small>

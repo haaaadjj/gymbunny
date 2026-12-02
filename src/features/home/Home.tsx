@@ -14,11 +14,12 @@ import {
 import { useStore } from "../../app/Store";
 import { Heading, Section } from "../../components/UI";
 import { activeRows } from "../../data/local/db";
-import { asDate, localDate, moveDay, prettyDate } from "../../lib/dates";
+import { localDate, moveDay, prettyDate } from "../../lib/dates";
 import { occurrences } from "../calendar/days";
 import { startWorkout } from "../workouts/actions";
 import { RoutineList } from "../routines/Routines";
-import { streaks } from "../progress/stats";
+import { mondayOf, weeklySummary } from "../progress/weekly";
+import { activityByDay, dayFill } from "../progress/dayActivity";
 export function Home() {
   const s = useStore(),
     nav = useNavigate(),
@@ -28,8 +29,9 @@ export function Home() {
     sessions = activeRows(s.rows, "session"),
     active = sessions.filter((r) => r.data.state === "active"),
     finished = sessions.filter((r) => r.data.state === "finished"),
-    days = finished.map((r) => r.data.day!),
-    st = streaks(days, today);
+    logged = finished.map((r) => r.data),
+    byDay = activityByDay(logged, today),
+    st = weeklySummary(logged, today, s.prefs.weeklyGoals ?? []);
   const o = occurrences(activeRows(s.rows, "schedule"), today, today).find(
       (o) =>
         routines.some((r) => r.id === o.routineId) &&
@@ -72,7 +74,7 @@ export function Home() {
         ),
       );
     });
-  const monday = moveDay(today, -((asDate(today).getDay() + 6) % 7));
+  const monday = mondayOf(today);
   return (
     <div className="home">
       <Heading
@@ -171,32 +173,91 @@ export function Home() {
             <div className="spread">
               <div className="row">
                 <Flame size={21} />
-                <h3>{st.current}-Day Streak</h3>
+                <h3>{st.current}-Week Streak</h3>
               </div>
-              <small>This Week</small>
+              {s.db && (
+                <Link
+                  className="link"
+                  to="/settings#weekly-goal"
+                  aria-label="Edit Weekly Workout Goal"
+                >
+                  Edit Goal
+                </Link>
+              )}
             </div>
             <div className="week" aria-label="Training days this week">
               {Array.from({ length: 7 }, (_, i) => moveDay(monday, i)).map(
-                (d) => (
-                  <div
-                    className={
-                      "week-cell " +
-                      (d === today ? "today " : "") +
-                      (days.includes(d) ? "done" : "")
-                    }
-                    aria-current={d === today ? "date" : undefined}
-                    aria-label={
-                      prettyDate(d) + (days.includes(d) ? ", trained" : "")
-                    }
-                    key={d}
-                  >
-                    <span>
-                      {prettyDate(d, { weekday: modern ? "narrow" : "short" })}
-                    </span>
-                    <b>{modern && days.includes(d) ? "✓" : d.slice(-2)}</b>
-                  </div>
-                ),
+                (d) => {
+                  const logged = byDay.get(d) ?? [];
+                  const fill = dayFill(logged);
+                  const cell = "week-cell " + (d === today ? "today" : "");
+                  const label =
+                    prettyDate(d) +
+                    (logged.length
+                      ? ", completed: " + logged.map((w) => w.name).join(", ")
+                      : ", no completed workouts");
+                  const content = (
+                    <>
+                      <span>
+                        {prettyDate(d, {
+                          weekday: modern ? "narrow" : "short",
+                        })}
+                      </span>
+                      <b style={fill}>
+                        {logged.length ? (
+                          <i
+                            className={
+                              fill?.backgroundImage
+                                ? "activity-caption"
+                                : undefined
+                            }
+                          >
+                            ✓
+                          </i>
+                        ) : (
+                          d.slice(-2)
+                        )}
+                      </b>
+                    </>
+                  );
+                  return logged.length ? (
+                    <Link
+                      key={d}
+                      to={"/plan?day=" + d}
+                      className={cell}
+                      aria-current={d === today ? "date" : undefined}
+                      aria-label={label}
+                      title={label}
+                    >
+                      {content}
+                    </Link>
+                  ) : (
+                    <div
+                      key={d}
+                      className={cell}
+                      aria-current={d === today ? "date" : undefined}
+                      aria-label={label}
+                    >
+                      {content}
+                    </div>
+                  );
+                },
               )}
+            </div>
+            <div className="weekly-progress">
+              <strong>
+                {st.days}/{countLabel(st.goal, "day")}
+              </strong>
+              <small>
+                {st.remaining
+                  ? countLabel(st.remaining, "more day") + " to go"
+                  : "Goal achieved"}
+              </small>
+              <progress
+                aria-label="Weekly workout goal progress"
+                value={Math.min(st.days, st.goal)}
+                max={st.goal}
+              />
             </div>
           </div>
         </Section>
