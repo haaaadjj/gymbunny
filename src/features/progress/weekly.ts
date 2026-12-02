@@ -29,8 +29,6 @@ export function setWeeklyGoal(
   const previous = history.filter(
     (entry) => entry.effectiveMonday < effectiveMonday,
   );
-  if (previous.length && goalForWeek(previous, monday) === days)
-    return previous;
   return [...previous, { effectiveMonday, days }];
 }
 

@@ -40,7 +40,10 @@ describe("weekly goal timeline", () => {
     const initial = setWeeklyGoal([], "2026-11-29", 3);
     const pending = setWeeklyGoal(initial, "2026-11-29", 7);
     const revised = setWeeklyGoal(pending, "2026-11-29", 1);
-    expect(setWeeklyGoal(revised, "2026-11-29", 3)).toEqual(initial);
+    expect(setWeeklyGoal(revised, "2026-11-29", 3)).toEqual([
+      ...initial,
+      { effectiveMonday: "2026-11-30", days: 3 },
+    ]);
     const next = setWeeklyGoal(revised, "2026-11-30", 2);
     expect(next).toEqual([
       ...initial,

@@ -59,7 +59,7 @@ export function WeeklyGoalField({ db }: { db: AccountDB }) {
       </label>
       <small id="weekly-goal-timing" aria-live="polite">
         This week’s goal is {countLabel(current, "day")}.{" "}
-        {pending
+        {pending && pending.days !== current
           ? "Your goal changes to " +
             countLabel(pending.days, "day") +
             " on " +
