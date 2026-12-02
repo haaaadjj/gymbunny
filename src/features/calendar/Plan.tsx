@@ -1,3 +1,4 @@
+import { ActivityDate } from "../../components/ActivityDate";
 import { EditorSheet } from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
@@ -16,7 +17,7 @@ import {
 import { monthGrid, occurrences, shiftMonth, type Occurrence } from "./days";
 import { RoutineList } from "../routines/Routines";
 import { startWorkout } from "../workouts/actions";
-import { activityByDay, dayFill } from "../progress/dayActivity";
+import { activityByDay } from "../progress/dayActivity";
 const week = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function ScheduleForm({
   initial,
@@ -267,7 +268,7 @@ export function Plan() {
           ))}
           {days.map((d) => {
             const logged = byDay.get(d) ?? [];
-            const fill = dayFill(logged);
+
             const scheduled = visible.some((o) => o.day === d);
             return (
               <button
@@ -286,25 +287,13 @@ export function Plan() {
                 }
                 aria-pressed={d === day}
                 aria-current={d === today ? "date" : undefined}
-                style={fill}
+
                 key={d}
                 onClick={() => select(d)}
               >
-                <i
-                  className={
-                    fill?.backgroundImage ? "activity-caption" : undefined
-                  }
-                >
-                  {Number(d.slice(-2))}
-                  {logged.length > 0 && " ✓"}
-                </i>
+                <ActivityDate day={d} workouts={logged} />
                 {scheduled && (
-                  <span
-                    className={
-                      fill?.backgroundImage ? "activity-caption" : undefined
-                    }
-                    aria-hidden
-                  >
+                  <span className="scheduled-dot" aria-hidden>
                     •
                   </span>
                 )}

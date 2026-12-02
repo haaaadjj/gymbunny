@@ -1,6 +1,5 @@
 import { routineColor, routineColorName } from "./colors";
 import { RoutineColorPicker } from "./RoutineColorPicker";
-import { foreground } from "../../lib/theme";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
@@ -28,16 +27,19 @@ export function RoutineList({ rows }: { rows: RecordRow<"routine">[] }) {
         const color = routineColor(r.id, r.data.color);
         return (
           <Link className="item" key={r.id} to={"/routine/" + r.id}>
-            <span
-              className="tile-icon"
-              role="img"
-              aria-label={"Routine color: " + routineColorName(color)}
-              style={{ background: color, color: foreground(color) }}
-            >
+            <span className="tile-icon routine-icon" aria-hidden>
               <Layers3 size={20} />
             </span>
             <div>
-              <strong>{r.data.name}</strong>
+              <strong>
+                {r.data.name}
+                <span
+                  className="routine-dot"
+                  role="img"
+                  aria-label={"Routine color: " + routineColorName(color)}
+                  style={{ backgroundColor: color }}
+                />
+              </strong>
               <small>
                 {countLabel(r.data.blocks.length, "exercise")} ·{" "}
                 {countLabel(

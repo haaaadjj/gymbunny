@@ -3,6 +3,7 @@ import { DisclosureTitle } from "../../components/UI";
 import {
   Member,
   SharedTraining,
+  PartnerAvatar,
   reactions,
   type SharedDetails,
   type Reaction,
@@ -17,7 +18,6 @@ import { partnerRpc, queueNotification, rememberPair } from "./api";
 import type { AccountDB } from "../../data/local/db";
 import type { Values } from "../../lib/model";
 
-type Status = { pair: string; unread: number };
 type Workout = {
   id: string;
   name: string;
@@ -105,6 +105,30 @@ function usePartnerView<T extends { pair: string }>(
   }, [db, rpc, page, tick]);
   return { data, error };
 }
+function PairIcon({ data }: { data: Dashboard | null | undefined }) {
+  return data ? (
+    <span
+      className="avatar-pair"
+      role="img"
+      aria-label={data.me + " and " + data.partner}
+    >
+      <PartnerAvatar
+        compact
+        id={data.meId}
+        name={data.me}
+        photo={data.myPhoto}
+      />
+      <PartnerAvatar
+        compact
+        id={data.peerId}
+        name={data.partner}
+        photo={data.peerPhoto}
+      />
+    </span>
+  ) : (
+    <Users size={20} />
+  );
+}
 export function PartnerSummary() {
   const { db } = useStore(),
     { data, error } = usePartnerView<Dashboard>(db, "partner_dashboard", 0, 0);
@@ -115,7 +139,7 @@ export function PartnerSummary() {
     <Link className="partner-summary panel stack" to="/partner">
       <div className="spread">
         <div className="row">
-          <Users />
+          <PairIcon data={data} />
           <div>
             <strong>
               Gym Partner{unread > 0 && " · " + unread + " unread"}
@@ -163,13 +187,16 @@ export function PartnerSummary() {
 }
 export function PartnerLink() {
   const { db } = useStore();
-  const { data } = usePartnerView<Status>(db, "partner_status", 0, 0);
+  const { data } = usePartnerView<Dashboard>(db, "partner_dashboard", 0, 0);
+  const unread = data
+    ? [...data.alerts, ...data.inbox].filter((n) => !n.seen).length
+    : 0;
   return (
     <Link className="item" to="/partner">
-      <Users size={19} />
+      <PairIcon data={data} />
       <div>
         Gym Partner
-        {data?.unread ? <strong> · {data.unread} unread</strong> : null}
+        {unread ? <strong> · {unread} unread</strong> : null}
       </div>
       <ChevronRight size={16} />
     </Link>
