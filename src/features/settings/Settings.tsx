@@ -1,3 +1,4 @@
+import { WeeklyGoalField } from "./WeeklyGoalField";
 import { Privacy } from "../profile/Account";
 import { useOnline } from "../profile/useOnline";
 import { Link, useNavigate } from "react-router-dom";
@@ -60,6 +61,7 @@ export function Settings() {
             <Appearance prefs={s.prefs} change={change} />
             <section className="panel stack">
               <h2>Training Preferences</h2>
+              <WeeklyGoalField db={db} />
               <label className="field">
                 Weight unit
                 <select
