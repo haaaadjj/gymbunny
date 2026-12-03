@@ -1,6 +1,3 @@
-import { Ellipsis } from "lucide-react";
-import { useState } from "react";
-import { EditorSheet } from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { PerformSet } from "./PerformSet";
 import { setStatus, type SetStatus } from "./sets";
@@ -40,7 +37,6 @@ export function BlockEditor({
   previous?: Block;
   substitute?: import("react").ReactNode;
 }) {
-  const [menu, showMenu] = useState(false);
   const { prefs, exercises } = useStore(),
     actual = mode !== "plan",
     field = actual ? "actual" : "target";
@@ -125,26 +121,7 @@ export function BlockEditor({
             </small>
           )}
         </div>
-        {focused ? (
-          <button
-            className="icon"
-            aria-label="Exercise Menu"
-            onClick={() => showMenu(true)}
-          >
-            <Ellipsis />
-          </button>
-        ) : (
-          controls
-        )}
-        {focused && menu && (
-          <EditorSheet
-            modal
-            title="Exercise Menu"
-            close={() => showMenu(false)}
-          >
-            {options}
-          </EditorSheet>
-        )}
+        {!focused && controls}
       </div>
       {focused && target && (
         <div className="focus-target">

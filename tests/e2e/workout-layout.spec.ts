@@ -32,6 +32,24 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await bench.getByLabel("Weight (kg)", { exact: true }).fill("40");
   await bench.getByLabel("Repetitions").fill("12");
   await button("Start Workout").click();
+  await expect(page.getByRole("progressbar")).toHaveJSProperty("value", 0);
+  await expect(button("Previous Exercise")).toHaveCount(0);
+  await button("Workout Menu").click();
+  await page.screenshot({ path: test.info().outputPath("menu.png") });
+  for (const title of [
+    "Rest Duration",
+    "Exercise Notes",
+    "Workout Details",
+    "Reorder Exercise",
+    "Substitute Exercise",
+  ]) {
+    await button(title).click();
+    await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath(title + ".png") });
+    await button("Close").click();
+    await button("Workout Menu").click();
+  }
+  await button("Close").click();
   await button("Complete Set 1").click();
   await button("Edit Set 1 Values").click();
   await page.getByLabel("Weight (kg)", { exact: true }).fill("37.5");
