@@ -33,10 +33,12 @@ test("pending offline draft stays isolated across sign-out and comes back for it
   await page
     .getByRole("button", { name: "Quick Workout", exact: true })
     .click();
+  await page.getByRole("button", { name: "Workout Menu" }).click();
   await page.getByText("Workout Details", { exact: true }).click();
   await page.getByLabel("Workout name").fill("Training draft");
   await context.setOffline(true);
   await page.getByLabel("Workout name").fill("Private offline draft");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("link", { name: "Back to Home" }).click();
   await page.goto("/settings");
   await page.getByRole("button", { name: "Sign Out", exact: true }).click();
@@ -60,7 +62,7 @@ test("pending offline draft stays isolated across sign-out and comes back for it
     page.getByRole("heading", { name: "Private offline draft" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Resume Workout" }).click();
-  await expect(page.getByLabel("Workout name")).toHaveValue(
+  await expect(page.locator(".focus-bar strong")).toHaveText(
     "Private offline draft",
   );
 });

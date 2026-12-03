@@ -114,3 +114,9 @@ All 20 Chromium and WebKit cases passed across the initial run and targeted reru
 ### Minimal weekly activity UI · Feature preview
 
 Home and Plan share thin routine-colored date rings and segmented rings for multi-routine days. Routine lists use neutral icons and a small color dot beside each name. Linked partners appear as overlapping private avatars with initials fallbacks. The production build, typecheck, lint, 19 focused unit/integration cases and two mobile WebKit workflows passed, including both interface styles and themes.
+
+### Modern active workout · Feature preview
+
+The focused workout screen groups workout and exercise options into separate menus, shows measurement-specific targets and previous performance together, and lets users edit actual values directly from compact set rows. The rest timer and Previous, Next and Review actions use the existing workout state.
+
+Build, typecheck, lint and eight focused unit/integration tests passed. The 320px layout and offline training workflows passed in Chromium and WebKit, covering both themes, corrections, substitution, timer restoration and post-workout review. WebKit also passed the pending draft, app update and partner workflows.

@@ -1,5 +1,12 @@
-import { ChevronLeft, Pause, Play, SkipForward } from "lucide-react";
-import { OptionalDetails } from "../../components/UI";
+import {
+  Ellipsis,
+  Timer as TimerIcon,
+  ChevronLeft,
+  Pause,
+  Play,
+  SkipForward,
+} from "lucide-react";
+import { EditorSheet, OptionalDetails } from "../../components/UI";
 import { SubstitutePicker } from "./SubstitutePicker";
 import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -46,6 +53,25 @@ function Rest({
       document.removeEventListener("visibilitychange", tick);
     };
   }, [value?.end]);
+  if (!value && modern)
+    return (
+      <div className="panel rest-idle">
+        <TimerIcon size={20} />
+        <div>
+          <small>Rest Timer</small>
+          <strong>
+            {Math.floor(initial / 60)}:{String(initial % 60).padStart(2, "0")}
+          </strong>
+        </div>
+        <button
+          className="icon"
+          aria-label="Start Rest Timer"
+          onClick={() => change(timer(initial))}
+        >
+          <Play size={18} />
+        </button>
+      </div>
+    );
   if (!value)
     return (
       <button className="button tonal" onClick={() => change(timer(initial))}>
@@ -157,6 +183,7 @@ export function Workout() {
   const s = useStore(),
     { id } = useParams(),
     nav = useNavigate();
+  const [menu, showMenu] = useState(false);
   const [params, setParams] = useSearchParams();
   const [editingId, setEditingId] = useState<string>();
   const editing = editingId === id && s.prefs.interfaceStyle === "modern";
@@ -247,7 +274,7 @@ export function Workout() {
     <div className="section">
       <Rest
         value={v.timer}
-        initial={s.prefs.rest}
+        initial={focus ? (v.blocks[index]?.rest ?? s.prefs.rest) : s.prefs.rest}
         change={(timer) => mutate((v) => ({ ...v, timer }))}
       />
     </div>
@@ -275,6 +302,29 @@ export function Workout() {
       )}
     </div>
   );
+  const discard = (
+    <button
+      className="link danger"
+      onClick={() =>
+        void s.act(async () => {
+          if (focus) showMenu(false);
+          if (
+            await s.confirmAction(
+              active ? "Discard Workout" : "Delete Workout",
+              active
+                ? "Discard this workout?"
+                : "Delete this completed workout?",
+            )
+          ) {
+            await remove(db, "session", row.id);
+            nav(active ? "/" : "/progress");
+          }
+        })
+      }
+    >
+      {active ? "Discard Workout" : "Delete Workout"}
+    </button>
+  );
   return (
     <div className={"narrow " + (focus ? "focus-session" : "")}>
       {focus ? (
@@ -287,6 +337,33 @@ export function Workout() {
             <button className="link" onClick={finish}>
               Finish Workout
             </button>
+            <button
+              className="icon"
+              aria-label="Workout Menu"
+              onClick={() => showMenu(true)}
+            >
+              <Ellipsis />
+            </button>
+            {menu && (
+              <EditorSheet
+                modal
+                title="Workout Menu"
+                close={() => showMenu(false)}
+              >
+                <div className="stack">
+                  <Link className="link" to={"/exercises?to=" + row.key}>
+                    Add Exercise
+                  </Link>{" "}
+                  <OptionalDetails collapse title="Workout Details">
+                    {fields}
+                    <Link className="link" to="/settings">
+                      Settings
+                    </Link>
+                  </OptionalDetails>
+                  {discard}
+                </div>
+              </EditorSheet>
+            )}
           </div>
           <div className="spread">
             <small>
@@ -322,7 +399,8 @@ export function Workout() {
       <Section
         title="Exercises"
         action={
-          active && (
+          active &&
+          !focus && (
             <Link className="button secondary" to={"/exercises?to=" + row.key}>
               Add Exercise
             </Link>
@@ -419,28 +497,26 @@ export function Workout() {
         <>
           {rest}
           {!!v.blocks.length && (
-            <div className="stack focus-next">
-              {v.blocks[index + 1] && (
-                <>
-                  <small>Up Next · {v.blocks[index + 1].name}</small>
-                  <button className="button" onClick={() => select(index + 1)}>
-                    Next Exercise
-                  </button>
-                </>
-              )}
-              {index > 0 && (
-                <button className="link" onClick={() => select(index - 1)}>
-                  Previous Exercise
+            <div className="focus-next">
+              <button
+                className="button secondary"
+                aria-label="Previous Exercise"
+                disabled={index === 0}
+                onClick={() => select(index - 1)}
+              >
+                Previous
+              </button>
+              {v.blocks[index + 1] ? (
+                <button className="button" onClick={() => select(index + 1)}>
+                  Next Exercise
+                </button>
+              ) : (
+                <button className="button" onClick={finish}>
+                  Review Workout
                 </button>
               )}
             </div>
           )}
-          <OptionalDetails collapse title="Workout Details">
-            {fields}
-            <Link className="link" to="/settings">
-              Settings
-            </Link>
-          </OptionalDetails>
         </>
       )}
       <div className="section row wrap">
@@ -455,26 +531,7 @@ export function Workout() {
             Finish Workout
           </button>
         )}
-        <button
-          className="link danger"
-          onClick={() =>
-            void s.act(async () => {
-              if (
-                await s.confirmAction(
-                  active ? "Discard Workout" : "Delete Workout",
-                  active
-                    ? "Discard this workout?"
-                    : "Delete this completed workout?",
-                )
-              ) {
-                await remove(db, "session", row.id);
-                nav(active ? "/" : "/progress");
-              }
-            })
-          }
-        >
-          {active ? "Discard Workout" : "Delete Workout"}
-        </button>
+        {!focus && discard}
       </div>
     </div>
   );

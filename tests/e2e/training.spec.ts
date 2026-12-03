@@ -47,7 +47,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .getByLabel("Saved Routine")
     .selectOption({ label: "Strength A (copy) · 1 exercise · 1 set" });
   await page.getByRole("button", { name: "Start Selected Routine" }).click();
-  await expect(page.getByLabel("Workout name")).toHaveValue(
+  await expect(page.locator(".focus-bar strong")).toHaveText(
     "Strength A (copy)",
   );
   await page.goto("/");
@@ -60,9 +60,10 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/");
   await page.getByRole("button", { name: "Resume Workout" }).click();
-  await expect(page.getByLabel("Workout name")).toHaveValue(
+  await expect(page.locator(".focus-bar strong")).toHaveText(
     "Strength A (copy)",
   );
+  await page.getByRole("button", { name: "Workout Menu" }).click();
   await page.getByRole("button", { name: "Discard Workout" }).click();
   await page
     .getByRole("dialog")
@@ -79,22 +80,33 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .selectOption({ label: "Strength A" });
   await page.getByRole("button", { name: "Save Schedule" }).click();
   await page.getByRole("button", { name: "Start Workout" }).click();
-  await expect(page.getByText("Target · 8 reps")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Edit Set 1 Values" }),
+  ).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
+  await page.getByRole("button", { name: "Workout Menu" }).click();
   await page.getByText("Workout Details", { exact: true }).click();
   await page.getByLabel("Workout name").fill("Offline strength");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.getByRole("button", { name: "Skip Set 1" }).click();
-  await expect(page.getByText("Skipped", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Skip Set 1", pressed: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Complete Set 1" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Workout name")).toHaveValue("Offline strength");
-  await expect(page.getByText("Actual · 8 reps")).toBeVisible();
+  await expect(page.locator(".focus-bar strong")).toHaveText(
+    "Offline strength",
+  );
+  await expect(
+    page.getByRole("button", { name: "Complete Set 1", pressed: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 700 });
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
@@ -111,11 +123,13 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("button", { name: "Decrease reps" }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
   await page.getByRole("button", { name: "Add Set" }).click();
+  await page.getByRole("button", { name: "Exercise Menu" }).click();
   await page.getByText("Substitute Exercise", { exact: true }).click();
   await page
     .getByLabel("Replacement exercise")
     .selectOption({ label: "Battle Ropes" });
   await page.getByRole("button", { name: "Replace Remaining Sets" }).click();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
   await page.getByRole("button", { name: "Next Exercise" }).click();
   await expect(
@@ -131,8 +145,16 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .locator("xpath=ancestor::article")
     .getByRole("button", { name: "Complete Set 1" })
     .click();
-  await expect(page.getByText("Actual · 30 s")).toBeVisible();
-  await page.getByRole("button", { name: "Finish Workout" }).click();
+  await expect(
+    page.getByRole("button", { name: "Complete Set 1", pressed: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: test.info().outputPath("timed-rest.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Review Workout", exact: true })
+    .click();
   await page.getByLabel("Use This Replacement in My Routine").check();
   await page
     .getByText(/Next Session ·/)

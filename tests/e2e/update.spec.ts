@@ -40,6 +40,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await page
       .getByRole("button", { name: "Quick Workout", exact: true })
       .click();
+    await page.getByRole("button", { name: "Workout Menu" }).click();
     await page.getByText("Workout Details", { exact: true }).click();
     await page.getByLabel("Workout name").fill("Upgrade draft");
     await page.getByRole("link", { name: "Add Exercise" }).click();
@@ -54,6 +55,7 @@ test("a waiting release preserves a draft, pending changes and stored preference
     await expect(completed).toHaveAttribute("aria-pressed", "true");
     const activeURL = page.url();
     await context.setOffline(true);
+    await page.getByRole("button", { name: "Workout Menu" }).click();
     await page.getByText("Workout Details", { exact: true }).click();
     await page.getByRole("link", { name: "Settings", exact: true }).click();
     await page.getByRole("button", { name: "Legacy", exact: true }).click();
