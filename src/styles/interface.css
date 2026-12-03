@@ -673,3 +673,110 @@
   padding: 12px 16px;
   color: var(--muted);
 }
+
+.focus-session .focus-bar {
+  grid-template-columns: 40px minmax(0, 1fr) auto 44px;
+}
+.focus-session .focus-bar .icon,
+.focus-session .block .icon {
+  min-width: 44px;
+  min-height: 44px;
+}
+.focus-session > progress {
+  height: 3px;
+}
+.focus-session .focus-target {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  border-radius: 14px;
+}
+.focus-session .focus-target strong {
+  font-size: 1.7rem;
+}
+.focus-target .metric-note {
+  grid-column: 1/-1;
+}
+.focus-session .sets-caption,
+.rest-idle,
+.focus-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sets-caption {
+  justify-content: space-between;
+  padding: 14px 2px 6px;
+}
+.focus-session .sets-caption + .set-row {
+  border-radius: 14px 14px 0 0;
+  border-top: 0;
+}
+.focus-session .value-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  min-height: 44px;
+  text-align: left;
+  font-size: 0.85rem;
+}
+.focus-session .set-row {
+  padding: 6px 10px;
+}
+.focus-session .set-correction {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 8px;
+}
+.focus-session .set-actions button[aria-pressed="false"] {
+  background: var(--sub);
+  color: var(--text);
+}
+.focus-session .rest-idle {
+  padding: 10px 14px;
+}
+.rest-idle strong,
+.rest-idle small {
+  display: block;
+}
+.rest-idle strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.rest-idle button {
+  margin-left: auto;
+}
+.focus-session .focus-next {
+  padding-bottom: env(safe-area-inset-bottom);
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+}
+.focus-session .focus-next .button {
+  min-height: 44px;
+}
+.focus-session .focus-next .button:disabled {
+  opacity: 0.5;
+}
+.focus-session > .section:empty {
+  display: none;
+}
+.focus-session .section-title:has(h2:only-child) {
+  display: none;
+}
+.focus-session dialog .section-title h2 {
+  display: block;
+}
+.focus-session dialog .section-title {
+  justify-content: space-between;
+}
+
+.focus-session article.block > .spread:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.focus-session .set-actions button[aria-pressed="true"] {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}

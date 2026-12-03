@@ -1,3 +1,6 @@
+import { Ellipsis } from "lucide-react";
+import { useState } from "react";
+import { EditorSheet } from "../../components/UI";
 import { DisclosureTitle } from "../../components/UI";
 import { PerformSet } from "./PerformSet";
 import { setStatus, type SetStatus } from "./sets";
@@ -37,6 +40,7 @@ export function BlockEditor({
   previous?: Block;
   substitute?: import("react").ReactNode;
 }) {
+  const [menu, showMenu] = useState(false);
   const { prefs, exercises } = useStore(),
     actual = mode !== "plan",
     field = actual ? "actual" : "target";
@@ -80,6 +84,35 @@ export function BlockEditor({
       </button>
     </div>
   );
+  const options = (
+    <>
+      {" "}
+      {substitute}
+      <details>
+        <DisclosureTitle>Exercise Options</DisclosureTitle>
+        {focused && controls}
+        <div className="stack">
+          <NumberField
+            integer
+            max={3600}
+            label={"Rest (seconds, default " + prefs.rest + ")"}
+            value={b.rest}
+            onValue={(rest) => change((v) => ({ ...v, rest }))}
+          />
+          <TextField
+            area
+            label="Exercise notes"
+            value={b.notes}
+            onValue={(notes) => change((v) => ({ ...v, notes }))}
+          />
+          <button className="link danger" onClick={remove}>
+            <Trash2 size={16} />
+            Remove Exercise
+          </button>
+        </div>
+      </details>{" "}
+    </>
+  );
   return (
     <article className="panel block stack">
       <div className="spread">
@@ -92,10 +125,38 @@ export function BlockEditor({
             </small>
           )}
         </div>
-        {!focused && controls}
+        {focused ? (
+          <button
+            className="icon"
+            aria-label="Exercise Menu"
+            onClick={() => showMenu(true)}
+          >
+            <Ellipsis />
+          </button>
+        ) : (
+          controls
+        )}
+        {focused && menu && (
+          <EditorSheet
+            modal
+            title="Exercise Menu"
+            close={() => showMenu(false)}
+          >
+            {options}
+          </EditorSheet>
+        )}
       </div>
       {focused && target && (
         <div className="focus-target">
+          {b.sets.some(
+            (t) =>
+              formatValues(b.type, planned(b.type, t), prefs.unit) !==
+              formatValues(b.type, target, prefs.unit),
+          ) && (
+            <small className="metric-note">
+              Set {b.sets.indexOf(next!) + 1} Target
+            </small>
+          )}
           {target.kg !== null && (
             <div>
               <small>
@@ -118,9 +179,18 @@ export function BlockEditor({
               {b.type === "timed" && <small> sec</small>}
             </strong>
           </div>
+          {previous?.sets.some((s) => s.done) && (
+            <small className="metric-note">
+              Previous ·{" "}
+              {previous.sets
+                .filter((s) => s.done)
+                .map((s) => formatValues(b.type, s.actual, prefs.unit))
+                .join(" / ")}
+            </small>
+          )}
         </div>
       )}
-      {previous && (
+      {!focused && previous && (
         <small>
           Last completed ·{" "}
           {previous.sets
@@ -129,10 +199,19 @@ export function BlockEditor({
             .join(" / ")}
         </small>
       )}
+      {focused && (
+        <div className="sets-caption">
+          <strong>Sets</strong>
+          <small>
+            {b.sets.filter((s) => s.done).length}/{b.sets.length} completed
+          </small>
+        </div>
+      )}
       {b.sets.map((s, i) =>
         mode === "active" ? (
           <PerformSet
             key={s.id}
+            compact={focused}
             block={b}
             set={s}
             index={i}
@@ -241,30 +320,7 @@ export function BlockEditor({
         <Plus size={17} />
         Add Set
       </button>
-      {substitute}
-      <details>
-        <DisclosureTitle>Exercise Options</DisclosureTitle>
-        {focused && controls}
-        <div className="stack">
-          <NumberField
-            integer
-            max={3600}
-            label={"Rest (seconds, default " + prefs.rest + ")"}
-            value={b.rest}
-            onValue={(rest) => change((v) => ({ ...v, rest }))}
-          />
-          <TextField
-            area
-            label="Exercise notes"
-            value={b.notes}
-            onValue={(notes) => change((v) => ({ ...v, notes }))}
-          />
-          <button className="link danger" onClick={remove}>
-            <Trash2 size={16} />
-            Remove Exercise
-          </button>
-        </div>
-      </details>
+      {!focused && options}
     </article>
   );
 }
