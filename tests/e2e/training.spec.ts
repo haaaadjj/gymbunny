@@ -123,7 +123,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("button", { name: "Decrease reps" }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
   await page.getByRole("button", { name: "Add Set" }).click();
-  await page.getByRole("button", { name: "Exercise Menu" }).click();
+  await page.getByRole("button", { name: "Workout Menu" }).click();
   await page.getByText("Substitute Exercise", { exact: true }).click();
   await page
     .getByLabel("Replacement exercise")

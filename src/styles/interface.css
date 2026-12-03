@@ -780,3 +780,104 @@
   outline: 2px solid var(--accent-ink);
   outline-offset: -2px;
 }
+.focus-session article.block > .spread:first-child {
+  display: block;
+  overflow-wrap: anywhere;
+  padding-bottom: 8px;
+}
+.focus-session .focus-target {
+  padding: 10px 12px;
+}
+.focus-session .value-edit {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.focus-session .set-row strong:first-child {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.focus-session .rest-idle,
+.focus-session .rest-idle > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.focus-session .rest-idle {
+  padding: 2px 10px;
+}
+.focus-session .rest-idle strong {
+  font-size: 1rem;
+}
+.focus-session .rest-idle button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.focus-session .focus-next {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+  z-index: 1;
+}
+.focus-session:has(input:focus, textarea:focus, select:focus) .focus-next {
+  position: static;
+}
+.focus-session .focus-next button:only-child {
+  grid-column: 1/-1;
+}
+.focus-session .editor-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  width: min(100%, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border-radius: 18px 18px 0 0;
+  padding: 16px 18px max(16px, env(safe-area-inset-bottom));
+  text-align: left;
+}
+.focus-session .editor-sheet .section {
+  margin: 0;
+}
+.workout-actions h3 {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 12px 0 2px;
+}
+.focus-session .menu-action,
+.menu-destructive .link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  background: transparent;
+  padding: 4px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.menu-destructive {
+  margin-top: 12px;
+}
+.menu-destructive .link {
+  color: var(--danger);
+}
+.focus-session .editor-sheet .section-title h2 {
+  display: block;
+  font-size: 1.15rem;
+}
+.focus-session .editor-sheet .section-title {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+[data-interface-style="modern"] .focus-session {
+  min-height: calc(100dvh - 3rem);
+  gap: 8px;
+}
+.focus-session .focus-next {
+  margin-top: auto;
+}

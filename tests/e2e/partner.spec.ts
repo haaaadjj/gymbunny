@@ -68,6 +68,8 @@ test("partners share a synced completion and an offline notification until disco
     await page.getByText("Workout Details", { exact: true }).click();
     await page.getByLabel("Workout name").fill("Partner test workout");
     await page.getByLabel("Workout notes").fill("Personal note");
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByRole("button", { name: "Workout Menu" }).click();
     await page.getByRole("link", { name: "Add Exercise" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
     await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
