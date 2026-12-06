@@ -88,10 +88,30 @@ test("partners share a synced completion and an offline notification until disco
     await context.setOffline(false);
     await expect(async () => {
       await peer.reload();
+      await peer.getByRole("button", { name: /Notifications.*unread/ }).click();
       await expect(
         peer.getByRole("button", { name: "Mark All as Read" }),
       ).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 40000 });
+    await peer.setViewportSize({ width: 320, height: 700 });
+    await expect(peer.getByText("8 reps")).toBeHidden();
+    for (const colorScheme of ["light", "dark"] as const) {
+      await peer.emulateMedia({ colorScheme });
+      const feed = peer
+        .locator("section")
+        .filter({
+          has: peer.getByRole("heading", { name: "Partner Activity" }),
+        })
+        .last();
+      await feed.screenshot({
+        path: test.info().outputPath("feed-" + colorScheme + ".png"),
+      });
+      expect(
+        await peer.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
     await peer
       .locator("summary")
       .filter({ hasText: "Partner test workout" })
@@ -102,6 +122,7 @@ test("partners share a synced completion and an offline notification until disco
     await peer.getByRole("button", { name: "Mark All as Read" }).click();
     await expect(peer.getByText("Unread ·")).toHaveCount(0);
     await page.goto("/partner");
+    await page.getByRole("button", { name: /Notifications.*unread/ }).click();
     await expect(
       page.getByText(/❤️ reaction · Partner test workout/),
     ).toBeVisible();
@@ -131,6 +152,7 @@ test("partners share a synced completion and an offline notification until disco
     await expect(peer.getByText("3 workout days each")).toBeVisible();
     await expect(peer.getByRole("progressbar")).toHaveCount(2);
     await expect(peer.getByText("1 / 3 days")).toBeVisible();
+    await peer.getByRole("button", { name: /Notifications.*unread/ }).click();
     await peer.getByRole("button", { name: "Accept Routine" }).click();
     await expect(peer.getByText("Accepted", { exact: true })).toBeVisible();
     await expect(

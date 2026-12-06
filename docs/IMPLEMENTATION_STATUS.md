@@ -120,3 +120,9 @@ Home and Plan share thin routine-colored date rings and segmented rings for mult
 The focused workout screen groups workout and exercise options into separate menus, shows measurement-specific targets and previous performance together, and lets users edit actual values directly from compact set rows. The rest timer and Previous, Next and Review actions use the existing workout state.
 
 Build, typecheck, lint and eight focused unit/integration tests passed. The 320px layout and offline training workflows passed in Chromium and WebKit, covering both themes, corrections, substitution, timer restoration and post-workout review. WebKit also passed the pending draft, app update and partner workflows.
+
+### Modern workout and partner activity simplification · Preview
+
+Modern workout rows highlight the next pending set, collapse resolved controls and open actual-value corrections in a sheet. The countdown and exercise navigation share a bottom dock. Partner Activity shows collapsed workout details, reactions and a notification entry with unread counts. The partner dashboard RPC supplies elapsed seconds from session start to completion. It omits routine color snapshots, so partner history currently renders neutral dots.
+
+Typecheck, lint, build and six targeted Chromium/WebKit workflows passed, including 320px light/dark, offline restoration and partner reactions. The final layout checks also exercised out-of-order completion, timer settings and set removal.

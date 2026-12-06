@@ -1,13 +1,14 @@
 import {
   ChevronRight,
   Ellipsis,
+  Settings2,
   Timer as TimerIcon,
   ChevronLeft,
   Pause,
   Play,
   SkipForward,
 } from "lucide-react";
-import { EditorSheet, OptionalDetails } from "../../components/UI";
+import { EditorSheet } from "../../components/UI";
 import { SubstitutePicker } from "./SubstitutePicker";
 import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -42,6 +43,7 @@ function Rest({
   initial: number;
 }) {
   const modern = useStore().prefs.interfaceStyle === "modern";
+  const [timerSettings, showTimerSettings] = useState(false);
   const [now, clock] = useState(Date.now);
   useEffect(() => {
     if (!value?.end) return;
@@ -79,6 +81,29 @@ function Rest({
         Start Rest Timer
       </button>
     );
+  const timerFields = (
+    <>
+      {modern && (
+        <button className="link" onClick={() => change(timer(value.duration))}>
+          Reset
+        </button>
+      )}
+      <NumberField
+        label="Rest duration (s)"
+        integer
+        max={3600}
+        value={value.duration}
+        onValue={(n) => {
+          if (n !== null)
+            change(
+              value.end === null
+                ? { duration: n, remaining: n, end: null }
+                : timer(n),
+            );
+        }}
+      />
+    </>
+  );
   const left = remaining(value, now);
   return (
     <div className="panel stack rest-clock">
@@ -125,30 +150,26 @@ function Rest({
           {modern ? <SkipForward aria-label="Skip" size={18} /> : "Skip"}
         </button>
       </div>
-      <OptionalDetails collapse={modern} title="Timer Settings">
-        {modern && (
-          <button
-            className="link"
-            onClick={() => change(timer(value.duration))}
-          >
-            Reset
-          </button>
-        )}
-        <NumberField
-          label="Rest duration (s)"
-          integer
-          max={3600}
-          value={value.duration}
-          onValue={(n) => {
-            if (n !== null)
-              change(
-                value.end === null
-                  ? { duration: n, remaining: n, end: null }
-                  : timer(n),
-              );
-          }}
-        />
-      </OptionalDetails>
+      {modern && (
+        <button
+          className="timer-options"
+          aria-label="Timer Settings"
+          onClick={() => showTimerSettings(true)}
+        >
+          <Settings2 size={16} />
+        </button>
+      )}
+      {modern
+        ? timerSettings && (
+            <EditorSheet
+              modal
+              title="Timer Settings"
+              close={() => showTimerSettings(false)}
+            >
+              {timerFields}
+            </EditorSheet>
+          )
+        : timerFields}
     </div>
   );
 }
@@ -371,7 +392,6 @@ export function Workout() {
               >
                 {menu === "Workout Menu" && (
                   <div className="workout-actions">
-                    <h3>Workout</h3>
                     <Link
                       className="menu-action"
                       to={"/exercises?to=" + row.key}
@@ -380,21 +400,22 @@ export function Workout() {
                       <ChevronRight size={16} />
                     </Link>
                     {v.blocks.length > 0 && action("Exercise List")}
+                    {current?.sets.some((t) => !t.done && !t.skipped) &&
+                      action("Substitute Exercise")}
                     {action("Workout Details")}
                     <Link className="menu-action" to="/settings">
                       Settings
                       <ChevronRight size={16} />
                     </Link>
-                    {current && (
-                      <>
-                        <h3>Current Exercise</h3>
-                        {current.sets.some((t) => !t.done && !t.skipped) &&
-                          action("Substitute Exercise")}
-                        {action("Rest Duration")}
-                        {action("Exercise Notes")}
-                        {v.blocks.length > 1 && action("Reorder Exercise")}
-                      </>
-                    )}
+                    {current && action("Current Exercise Options")}
+                    <div className="menu-destructive">{discard}</div>
+                  </div>
+                )}
+                {menu === "Current Exercise Options" && current && (
+                  <div className="workout-actions">
+                    {action("Rest Duration")}
+                    {action("Exercise Notes")}
+                    {v.blocks.length > 1 && action("Reorder Exercise")}
                     <div className="menu-destructive">
                       {current && (
                         <button
@@ -420,7 +441,6 @@ export function Workout() {
                           Remove Exercise
                         </button>
                       )}
-                      {discard}
                     </div>
                   </div>
                 )}
@@ -626,7 +646,7 @@ export function Workout() {
         </div>
       </Section>
       {focus && (
-        <>
+        <footer className="workout-dock">
           {rest}
           {!!v.blocks.length && (
             <div className="focus-next">
@@ -650,7 +670,7 @@ export function Workout() {
               )}
             </div>
           )}
-        </>
+        </footer>
       )}
       <div className="section row wrap">
         {!active && review?.value !== "closed" && (
