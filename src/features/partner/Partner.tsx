@@ -1,3 +1,4 @@
+import { validColor } from "../../lib/theme";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import {
@@ -10,7 +11,7 @@ import {
 } from "./SharedTraining";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, ChevronRight } from "lucide-react";
+import { Bell, Users, ChevronRight } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useStore } from "../../app/Store";
 import { Heading, Section } from "../../components/UI";
@@ -23,6 +24,7 @@ type Workout = {
   name: string;
   end: string;
   duration: number;
+  routineColor?: string;
   reaction: Reaction | null;
   blocks: { name: string; sets: Values[] }[];
 };
@@ -223,8 +225,35 @@ export function NotifyPartner({ id }: { id: string }) {
     </button>
   );
 }
+function shortStamp(value: string) {
+  const date = new Date(value);
+  const today = new Date();
+  const day =
+    date.toDateString() === today.toDateString()
+      ? "Today"
+      : date.toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+          year:
+            today.getFullYear() !== date.getFullYear() ? "numeric" : undefined,
+        });
+  return (
+    day +
+    " · " +
+    date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+  );
+}
+function elapsedLabel(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  if (!minutes) return Math.floor(seconds) + " s";
+  return minutes < 60
+    ? minutes + " min"
+    : Math.floor(minutes / 60) + " hr " + (minutes % 60) + " min";
+}
 export function Partner() {
   const { db, act, sync, prefs, confirmAction } = useStore();
+  const modern = prefs.interfaceStyle === "modern";
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [page, setPage] = useState(0),
     [tick, reload] = useState(0),
     [code, setCode] = useState(""),
@@ -390,100 +419,112 @@ export function Partner() {
             busy={busy}
           />
           {feedback && <p role="status">{feedback}</p>}
-          <Section title="Notifications">
-            {prefs.interfaceStyle === "modern" &&
-              data.inbox.length + data.alerts.length > 0 && (
-                <small>
-                  {data.inbox.filter((n) => !n.seen).length +
-                    data.alerts.filter((n) => !n.seen).length}{" "}
-                  unread
-                </small>
-              )}
-            <div className="notification-list">
-              {data.inbox.map((n) => (
-                <div className="panel stack" key={n.id}>
-                  <p>
-                    {!n.seen && <strong>Unread · </strong>}
-                    {n.kind === "routine"
-                      ? "Shared routine"
-                      : reactions[n.state as Reaction] + " reaction"}{" "}
-                    · {n.name}
+          {modern && (
+            <button
+              className="partner-inbox"
+              aria-expanded={inboxOpen}
+              onClick={() => setInboxOpen(!inboxOpen)}
+            >
+              <Bell size={17} /> Notifications{" "}
+              <small>
+                {data.inbox.filter((n) => !n.seen).length +
+                  data.alerts.filter((n) => !n.seen).length}{" "}
+                unread
+              </small>
+            </button>
+          )}
+          {(!modern || inboxOpen) && (
+            <Section title={modern ? "Notification History" : "Notifications"}>
+              <div className="notification-list">
+                {data.inbox.map((n) => (
+                  <div className="panel stack" key={n.id}>
+                    <p>
+                      {!n.seen && <strong>Unread · </strong>}
+                      {n.kind === "routine"
+                        ? "Shared routine"
+                        : reactions[n.state as Reaction] + " reaction"}{" "}
+                      · {n.name}
+                    </p>
+                    <small>
+                      {modern
+                        ? shortStamp(n.sent)
+                        : new Date(n.sent).toLocaleString()}
+                    </small>
+                    {n.kind === "routine" &&
+                      (n.state === "pending" ? (
+                        <div className="row">
+                          <button
+                            className="button tonal"
+                            disabled={busy}
+                            onClick={() => void sharedAction("accept", n.id)}
+                          >
+                            Accept Routine
+                          </button>
+                          <button
+                            className="link"
+                            disabled={busy}
+                            onClick={() => void sharedAction("decline", n.id)}
+                          >
+                            Decline Routine
+                          </button>
+                        </div>
+                      ) : (
+                        <small>
+                          {n.state === "accepted" ? "Accepted" : "Declined"}
+                        </small>
+                      ))}
+                    {!n.seen && (
+                      <button
+                        className="link"
+                        disabled={busy}
+                        onClick={() => void sharedAction("read", n.id)}
+                      >
+                        Mark as Read
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {data.alerts.some((a) => !a.seen) && (
+                  <button
+                    className="link"
+                    onClick={() =>
+                      void act(async () => {
+                        await partnerRpc(db!, "partner_read", {
+                          expected_pair: data.pair,
+                          workout_ids: data.alerts
+                            .filter((a) => !a.seen)
+                            .map((a) => a.id),
+                        });
+                        refresh();
+                      })
+                    }
+                  >
+                    Mark All as Read
+                  </button>
+                )}
+                {data.alerts.map((a) => (
+                  <p key={a.id}>
+                    {!a.seen && <strong>Unread · </strong>}
+                    {a.name} ·{" "}
+                    {modern
+                      ? shortStamp(a.end)
+                      : new Date(a.end).toLocaleString()}
                   </p>
-                  <small>{new Date(n.sent).toLocaleString()}</small>
-                  {n.kind === "routine" &&
-                    (n.state === "pending" ? (
-                      <div className="row">
-                        <button
-                          className="button tonal"
-                          disabled={busy}
-                          onClick={() => void sharedAction("accept", n.id)}
-                        >
-                          Accept Routine
-                        </button>
-                        <button
-                          className="link"
-                          disabled={busy}
-                          onClick={() => void sharedAction("decline", n.id)}
-                        >
-                          Decline Routine
-                        </button>
-                      </div>
-                    ) : (
-                      <small>
-                        {n.state === "accepted" ? "Accepted" : "Declined"}
-                      </small>
-                    ))}
-                  {!n.seen && (
-                    <button
-                      className="link"
-                      disabled={busy}
-                      onClick={() => void sharedAction("read", n.id)}
-                    >
-                      Mark as Read
-                    </button>
-                  )}
-                </div>
-              ))}
-              {data.alerts.some((a) => !a.seen) && (
-                <button
-                  className="link"
-                  onClick={() =>
-                    void act(async () => {
-                      await partnerRpc(db!, "partner_read", {
-                        expected_pair: data.pair,
-                        workout_ids: data.alerts
-                          .filter((a) => !a.seen)
-                          .map((a) => a.id),
-                      });
-                      refresh();
-                    })
-                  }
-                >
-                  Mark All as Read
-                </button>
-              )}
-              {data.alerts.map((a) => (
-                <p key={a.id}>
-                  {!a.seen && <strong>Unread · </strong>}
-                  {a.name} · {new Date(a.end).toLocaleString()}
-                </p>
-              ))}
-              {!data.inbox.length && !data.alerts.length && (
-                <p>No notifications yet.</p>
-              )}
-            </div>
-          </Section>
-          <Section title={data.partner + "’s Workout History"}>
+                ))}
+                {!data.inbox.length && !data.alerts.length && (
+                  <p>No notifications yet.</p>
+                )}
+              </div>
+            </Section>
+          )}
+          <Section
+            title={
+              modern ? "Partner Activity" : data.partner + "’s Workout History"
+            }
+          >
             <div className="stack">
-              {data.history.map((w) => (
-                <details className="panel" key={w.id}>
-                  <DisclosureTitle>
-                    {w.name} · {new Date(w.end).toLocaleString()}
-                  </DisclosureTitle>
-                  <p>
-                    {Math.floor(w.duration / 60)} min{" "}
-                    {Math.floor(w.duration % 60)} s
-                  </p>
+              {data.history.map((w) => {
+                const reactionRow = (
                   <div className="row" aria-label="Workout reactions">
                     {(Object.keys(reactions) as Reaction[]).map((r) => (
                       <button
@@ -506,26 +547,66 @@ export function Partner() {
                       </button>
                     ))}
                   </div>
-                  {w.blocks.map((b, i) => (
-                    <div key={i}>
-                      <h3>{b.name}</h3>
-                      <ol>
-                        {b.sets.map((s, j) => (
-                          <li key={j}>
-                            {[
-                              s.kg !== null && s.kg + " kg",
-                              s.reps !== null && s.reps + " reps",
-                              s.seconds !== null && s.seconds + " s",
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
-                  ))}
-                </details>
-              ))}
+                );
+                const exercises = w.blocks.map((b, i) => (
+                  <div key={i}>
+                    <h3>{b.name}</h3>
+                    <ol>
+                      {b.sets.map((s, j) => (
+                        <li key={j}>
+                          {[
+                            s.kg !== null && s.kg + " kg",
+                            s.reps !== null && s.reps + " reps",
+                            s.seconds !== null && s.seconds + " s",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ));
+                if (modern)
+                  return (
+                    <article className="activity-item" key={w.id}>
+                      <details>
+                        <DisclosureTitle>
+                          <span className="activity-summary">
+                            <i
+                              aria-hidden="true"
+                              style={{
+                                background:
+                                  w.routineColor && validColor(w.routineColor)
+                                    ? w.routineColor
+                                    : undefined,
+                              }}
+                            />
+                            <span>
+                              <strong>{w.name}</strong>
+                              <small>{shortStamp(w.end)}</small>
+                            </span>
+                            <small>{elapsedLabel(w.duration)}</small>
+                          </span>
+                        </DisclosureTitle>
+                        {exercises}
+                      </details>
+                      {reactionRow}
+                    </article>
+                  );
+                return (
+                  <details className="panel" key={w.id}>
+                    <DisclosureTitle>
+                      {w.name} · {new Date(w.end).toLocaleString()}
+                    </DisclosureTitle>
+                    <p>
+                      {Math.floor(w.duration / 60)} min{" "}
+                      {Math.floor(w.duration % 60)} s
+                    </p>
+                    {reactionRow}
+                    {exercises}
+                  </details>
+                );
+              })}
               {!data.history.length && (
                 <p>No completed workouts on this page.</p>
               )}

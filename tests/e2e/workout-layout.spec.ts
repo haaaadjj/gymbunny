@@ -43,6 +43,8 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
     "Reorder Exercise",
     "Substitute Exercise",
   ]) {
+    if (["Rest Duration", "Exercise Notes", "Reorder Exercise"].includes(title))
+      await button("Current Exercise Options").click();
     await button(title).click();
     await expect(page.getByRole("dialog", { name: title })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath(title + ".png") });
@@ -50,9 +52,14 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
     await button("Workout Menu").click();
   }
   await button("Close").click();
+  await button("Add Set").click();
+  await button("Add Set").click();
+  await button("Skip Set 2").click();
+  await expect(button("Skip Set 1")).toBeVisible();
   await button("Complete Set 1").click();
   await button("Edit Set 1 Values").click();
   await page.getByLabel("Weight (kg)", { exact: true }).fill("37.5");
+  await page.screenshot({ path: test.info().outputPath("edit.png") });
   await button("Done").click();
   await expect(page.getByText(/Actual · 37.5 kg/)).toBeVisible();
   for (const colorScheme of ["light", "dark"] as const) {
@@ -67,7 +74,12 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
       fullPage: true,
     });
   }
-  await button("Add Set").click();
+  await button("Timer Settings").click();
+  await expect(page.getByLabel("Rest duration (s)")).toBeVisible();
+  await button("Close").click();
+  await button("Edit Set 2 Values").click();
+  await button("Remove Set").click();
+  await expect(button("Edit Set 3 Values")).toHaveCount(0);
   await button("Next Exercise").click();
   await expect(page.locator(".focus-target")).toContainText("Assistance");
   await button("Next Exercise").click();

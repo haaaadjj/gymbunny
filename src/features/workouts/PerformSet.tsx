@@ -1,4 +1,4 @@
-import { DisclosureTitle } from "../../components/UI";
+import { EditorSheet, DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { Pencil, Check, Minus, X } from "lucide-react";
 import { NumberField } from "../../components/Fields";
@@ -71,6 +71,7 @@ export function PerformSet({
   adjust: (fn: (s: WorkoutSet) => WorkoutSet) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const [changing, setChanging] = useState(false);
   const status = setStatus(block.type, set),
     target = planned(block.type, set),
     key = block.type === "timed" ? "seconds" : "reps",
@@ -78,6 +79,26 @@ export function PerformSet({
   const weight = set.actual.kg ?? target.kg;
   const actualText = formatValues(block.type, set.actual, unit);
   const targetText = formatValues(block.type, target, unit);
+  const partialStepper = status === "Partial" && (
+    <Stepper
+      label={key}
+      value={set.actual[key]!}
+      min={1}
+      max={amount - 1}
+      onStep={(delta) =>
+        adjust((s) => ({
+          ...s,
+          actual: {
+            ...s.actual,
+            [key]: Math.max(
+              1,
+              Math.min(amount - 1, (s.actual[key] ?? 1) + delta),
+            ),
+          },
+        }))
+      }
+    />
+  );
   const editor = (
     <>
       {" "}
@@ -113,7 +134,14 @@ export function PerformSet({
     </>
   );
   return (
-    <div className="set-row stack">
+    <div
+      className="set-row stack"
+      data-next={
+        (compact &&
+          block.sets.find((t) => !t.done && !t.skipped)?.id === set.id) ||
+        undefined
+      }
+    >
       <div className="spread">
         <strong>Set {index + 1}</strong>
         {compact ? (
@@ -135,47 +163,52 @@ export function PerformSet({
           {formatValues(block.type, target, unit)}
         </small>
       )}
-      <div className="set-actions">
+      <div
+        className="set-actions"
+        data-resolved={
+          (compact && status !== "Pending" && !changing) || undefined
+        }
+      >
         {(
           [
             ["Completed", Check, "Complete"],
             ["Partial", Minus, "Partial"],
             ["Skipped", X, "Skip"],
           ] as const
-        ).map(([state, Icon, label]) => (
-          <button
-            key={state}
-            className={"button " + (status === state ? "" : "tonal")}
-            aria-pressed={status === state}
-            aria-label={label + " Set " + (index + 1)}
-            disabled={state === "Partial" && amount <= 1}
-            onClick={() => mark(status === state ? "Pending" : state)}
-          >
-            <Icon size={19} />
-            <span>{label}</span>
-          </button>
-        ))}
+        )
+          .filter(
+            ([state]) =>
+              !compact || changing || status === "Pending" || state === status,
+          )
+          .map(([state, Icon, label]) => (
+            <button
+              key={state}
+              className={"button " + (status === state ? "" : "tonal")}
+              title={
+                compact && status === state && !changing
+                  ? "Change set status"
+                  : undefined
+              }
+              aria-pressed={status === state}
+              aria-label={label + " Set " + (index + 1)}
+              disabled={state === "Partial" && amount <= 1}
+              onClick={() => {
+                if (compact && status === state && !changing) {
+                  setChanging(true);
+                  return;
+                }
+                setChanging(false);
+                if (compact && state === "Partial" && status !== state)
+                  setEditing(true);
+                mark(status === state ? "Pending" : state);
+              }}
+            >
+              <Icon size={19} />
+              <span>{label}</span>
+            </button>
+          ))}
       </div>
-      {status === "Partial" && (
-        <Stepper
-          label={key}
-          value={set.actual[key]!}
-          min={1}
-          max={amount - 1}
-          onStep={(delta) =>
-            adjust((s) => ({
-              ...s,
-              actual: {
-                ...s.actual,
-                [key]: Math.max(
-                  1,
-                  Math.min(amount - 1, (s.actual[key] ?? 1) + delta),
-                ),
-              },
-            }))
-          }
-        />
-      )}
+      {!compact && partialStepper}
       {set.done && (!compact || actualText !== targetText) && (
         <small>Actual · {actualText}</small>
       )}
@@ -186,12 +219,18 @@ export function PerformSet({
       )}
       {compact ? (
         editing && (
-          <div className="set-correction">
+          <EditorSheet
+            modal
+            title={"Edit Set " + (index + 1)}
+            close={() => setEditing(false)}
+          >
+            <p>Target · {targetText}</p>
+            {partialStepper}
             {editor}
             <button className="link" onClick={() => setEditing(false)}>
               Done
             </button>
-          </div>
+          </EditorSheet>
         )
       ) : (
         <details>

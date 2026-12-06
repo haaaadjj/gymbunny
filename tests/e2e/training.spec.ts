@@ -97,6 +97,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await expect(
     page.getByRole("button", { name: "Skip Set 1", pressed: true }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Skip Set 1", pressed: true }).click();
   await page.getByRole("button", { name: "Complete Set 1" }).click();
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await page.reload();
@@ -119,8 +120,12 @@ test("username account plans, trains offline, reloads, syncs and edits history",
       path: test.info().outputPath("active-" + colorScheme + ".png"),
     });
   }
+  await page
+    .getByRole("button", { name: "Complete Set 1", pressed: true })
+    .click();
   await page.getByRole("button", { name: "Partial Set 1" }).click();
   await page.getByRole("button", { name: "Decrease reps" }).click();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByText("Actual · 6 reps")).toBeVisible();
   await page.getByRole("button", { name: "Add Set" }).click();
   await page.getByRole("button", { name: "Workout Menu" }).click();
