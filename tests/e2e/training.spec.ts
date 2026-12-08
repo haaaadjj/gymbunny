@@ -125,8 +125,13 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .click();
   await page.getByRole("button", { name: "Partial Set 1" }).click();
   await page.getByRole("button", { name: "Decrease reps" }).click();
-  await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await page.getByRole("button", { name: "Save Changes", exact: true }).click();
+  await expect(
+    page
+      .getByRole("button", { name: "Edit Set 1 Values" })
+      .filter({ hasText: "6" })
+      .first(),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Add Set" }).click();
   await page.getByRole("button", { name: "Workout Menu" }).click();
   await page.getByText("Substitute Exercise", { exact: true }).click();
@@ -135,7 +140,12 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .selectOption({ label: "Battle Ropes" });
   await page.getByRole("button", { name: "Replace Remaining Sets" }).click();
   await page.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(page.getByText("Actual · 6 reps")).toBeVisible();
+  await expect(
+    page
+      .getByRole("button", { name: "Edit Set 1 Values" })
+      .filter({ hasText: "6" })
+      .first(),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Next Exercise" }).click();
   await expect(
     page.getByRole("heading", { name: "Battle Ropes" }),

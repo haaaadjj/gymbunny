@@ -60,8 +60,10 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await button("Edit Set 1 Values").click();
   await page.getByLabel("Weight (kg)", { exact: true }).fill("37.5");
   await page.screenshot({ path: test.info().outputPath("edit.png") });
-  await button("Done").click();
-  await expect(page.getByText(/Actual · 37.5 kg/)).toBeVisible();
+  await button("Save Changes").click();
+  await expect(
+    button("Edit Set 1 Values").filter({ hasText: "37.5" }),
+  ).toBeVisible();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     expect(

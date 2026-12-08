@@ -119,7 +119,10 @@ export function BlockEditor({
     </>
   );
   return (
-    <article className="panel block stack">
+    <article
+      className="panel block stack"
+      data-load={b.type !== "timed" && b.type !== "bodyweight"}
+    >
       <div className="spread">
         <div>
           <div className="eyebrow">Exercise {index + 1}</div>
@@ -134,15 +137,10 @@ export function BlockEditor({
       </div>
       {focused && target && (
         <div className="focus-target">
-          {b.sets.some(
-            (t) =>
-              formatValues(b.type, planned(b.type, t), prefs.unit) !==
-              formatValues(b.type, target, prefs.unit),
-          ) && (
-            <small className="metric-note">
-              Set {b.sets.indexOf(next!) + 1} Target
-            </small>
-          )}
+          <small className="metric-note">
+            {next?.done || next?.skipped ? "Last" : "Next"} · Set{" "}
+            {b.sets.indexOf(next!) + 1} Target
+          </small>
           {target.kg !== null && (
             <div>
               <small>
@@ -192,6 +190,22 @@ export function BlockEditor({
           <small>
             {b.sets.filter((s) => s.done).length}/{b.sets.length} completed
           </small>
+        </div>
+      )}
+      {focused && (
+        <div className="tracker-head">
+          <span>Set</span>
+          {target?.kg != null && (
+            <span>
+              {b.type === "assisted"
+                ? "Assist"
+                : b.type === "weighted_bodyweight"
+                  ? "Added"
+                  : "Weight"}
+            </span>
+          )}
+          <span>{b.type === "timed" ? "Time" : "Reps"}</span>
+          <span>Status</span>
         </div>
       )}
       {b.sets.map((s, i) =>

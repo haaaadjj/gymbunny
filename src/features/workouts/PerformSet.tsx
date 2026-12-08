@@ -1,6 +1,6 @@
 import { EditorSheet, DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
-import { Pencil, Check, Minus, X } from "lucide-react";
+import { Check, Minus, X } from "lucide-react";
 import { NumberField } from "../../components/Fields";
 import type { Block } from "../../lib/model";
 import {
@@ -116,11 +116,11 @@ export function PerformSet({
             }}
           />
         )}
-        {set.done && (
+        {(set.done || compact) && (
           <NumberField
             integer
             label={key === "reps" ? "Repetitions" : "Duration (s)"}
-            value={set.actual[key]}
+            value={set.actual[key] ?? amount}
             onValue={(v) => {
               if (v && v > 0)
                 adjust((s) => ({ ...s, actual: { ...s.actual, [key]: v } }));
@@ -128,9 +128,6 @@ export function PerformSet({
           />
         )}
       </div>
-      <button className="link danger" onClick={remove}>
-        Remove Set
-      </button>
     </>
   );
   return (
@@ -142,21 +139,32 @@ export function PerformSet({
         undefined
       }
     >
-      <div className="spread">
-        <strong>Set {index + 1}</strong>
-        {compact ? (
+      {compact ? (
+        <>
+          <span className="set-index">{index + 1}</span>
           <button
-            className="value-edit"
+            className="tracker-values"
             aria-label={"Edit Set " + (index + 1) + " Values"}
-            aria-expanded={editing}
-            onClick={() => setEditing(!editing)}
+            onClick={() => setEditing(true)}
           >
-            {formatValues(block.type, target, unit)} <Pencil size={12} />
+            {weight !== null && (
+              <span>
+                {Number(displayKg(weight, unit).toFixed(2))}{" "}
+                <small>{unit}</small>
+              </span>
+            )}
+            <span>
+              {set.actual[key] ?? amount}
+              {key === "seconds" ? " s" : ""}
+            </span>
           </button>
-        ) : (
+        </>
+      ) : (
+        <div className="spread">
+          <strong>Set {index + 1}</strong>
           <span>{status}</span>
-        )}
-      </div>
+        </div>
+      )}
       {!compact && (
         <small>
           {set.target[key] ? "Target" : "Suggested target"} ·{" "}
@@ -209,14 +217,7 @@ export function PerformSet({
           ))}
       </div>
       {!compact && partialStepper}
-      {set.done && (!compact || actualText !== targetText) && (
-        <small>Actual · {actualText}</small>
-      )}
-      {compact && !set.done && weight !== target.kg && weight !== null && (
-        <small>
-          Adjusted weight · {displayKg(weight, unit)} {unit}
-        </small>
-      )}
+      {set.done && !compact && <small>Actual · {actualText}</small>}
       {compact ? (
         editing && (
           <EditorSheet
@@ -224,18 +225,26 @@ export function PerformSet({
             title={"Edit Set " + (index + 1)}
             close={() => setEditing(false)}
           >
-            <p>Target · {targetText}</p>
-            {partialStepper}
-            {editor}
-            <button className="link" onClick={() => setEditing(false)}>
-              Done
-            </button>
+            <div className="tracker-editor">
+              <p>Target · {targetText}</p>
+              {partialStepper}
+              {editor}
+              <button className="button" onClick={() => setEditing(false)}>
+                Save Changes
+              </button>
+              <button className="link danger" onClick={remove}>
+                Remove Set
+              </button>
+            </div>
           </EditorSheet>
         )
       ) : (
         <details>
           <DisclosureTitle>Adjust Actual Values</DisclosureTitle>
           {editor}
+          <button className="link danger" onClick={remove}>
+            Remove Set
+          </button>
         </details>
       )}
     </div>
