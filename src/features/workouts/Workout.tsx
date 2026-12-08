@@ -105,6 +105,19 @@ function Rest({
     </>
   );
   const left = remaining(value, now);
+  if (modern && left === 0)
+    return (
+      <div className="panel rest-idle" role="status">
+        <TimerIcon size={18} />
+        Rest Complete
+        <button className="link" onClick={() => change(timer(value.duration))}>
+          Restart
+        </button>
+        <button className="link" onClick={() => change(null)}>
+          Dismiss
+        </button>
+      </div>
+    );
   return (
     <div className="panel stack rest-clock">
       <h2>
@@ -179,10 +192,18 @@ function Elapsed({ start }: { start: string }) {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
+  const modern = useStore().prefs.interfaceStyle === "modern";
   const seconds = Math.max(0, Math.floor((now - Date.parse(start)) / 1000));
   return (
     <time aria-label="Elapsed workout time">
-      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+      {modern && seconds >= 3600
+        ? Math.floor(seconds / 3600) +
+          " hr " +
+          Math.floor((seconds % 3600) / 60) +
+          " min"
+        : Math.floor(seconds / 60) +
+          ":" +
+          String(seconds % 60).padStart(2, "0")}
     </time>
   );
 }
@@ -631,6 +652,17 @@ export function Workout() {
                             sets: x.sets.map((t) => {
                               if (t.id !== id) return t;
                               const next = markSet(x.type, t, status);
+                              if (
+                                focus &&
+                                !t.done &&
+                                !t.skipped &&
+                                status === "Completed"
+                              ) {
+                                const key =
+                                  x.type === "timed" ? "seconds" : "reps";
+                                next.actual[key] =
+                                  t.actual[key] ?? next.actual[key];
+                              }
                               if (next.done && s.prefs.autoRest)
                                 rest = timer(x.rest ?? s.prefs.rest);
                               return next;
