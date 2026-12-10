@@ -1,6 +1,12 @@
 import {
   ChevronRight,
   Ellipsis,
+  List,
+  Repeat2,
+  Pencil,
+  SlidersHorizontal,
+  Plus,
+  Trash2,
   Settings2,
   Timer as TimerIcon,
   ChevronLeft,
@@ -121,7 +127,11 @@ function Rest({
   return (
     <div className="panel stack rest-clock">
       <h2>
-        {modern ? <small>Rest Timer</small> : "Rest · "}
+        {modern ? (
+          <small>{value.end === null ? "Rest Paused" : "Resting"}</small>
+        ) : (
+          "Rest · "
+        )}
         {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
       </h2>
       <div className="row wrap">
@@ -319,8 +329,10 @@ export function Workout() {
         b.id === current.id ? { ...b, ...patch } : b,
       ),
     }));
-  const action = (label: string) => (
+  const logged = sets.filter((t) => t.done || t.skipped).length;
+  const action = (label: string, Icon = ChevronRight) => (
     <button className="menu-action" onClick={() => showMenu(label)}>
+      <Icon size={17} />
       {label}
       <ChevronRight size={16} />
     </button>
@@ -382,6 +394,7 @@ export function Workout() {
         })
       }
     >
+      {focus && <Trash2 size={17} />}{" "}
       {active ? "Discard Workout" : "Delete Workout"}
     </button>
   );
@@ -413,26 +426,20 @@ export function Workout() {
               >
                 {menu === "Workout Menu" && (
                   <div className="workout-actions">
-                    <Link
-                      className="menu-action"
-                      to={"/exercises?to=" + row.key}
-                    >
-                      Add Exercise
-                      <ChevronRight size={16} />
-                    </Link>
-                    {v.blocks.length > 0 && action("Exercise List")}
+                    {action("Exercises", List)}
                     {current?.sets.some((t) => !t.done && !t.skipped) &&
-                      action("Substitute Exercise")}
-                    {action("Workout Details")}
+                      action("Substitute Exercise", Repeat2)}
+                    {current && action("Exercise Options", SlidersHorizontal)}
+                    {action("Workout Details", Pencil)}
                     <Link className="menu-action" to="/settings">
+                      <Settings2 size={17} />
                       Settings
                       <ChevronRight size={16} />
                     </Link>
-                    {current && action("Current Exercise Options")}
                     <div className="menu-destructive">{discard}</div>
                   </div>
                 )}
-                {menu === "Current Exercise Options" && current && (
+                {menu === "Exercise Options" && current && (
                   <div className="workout-actions">
                     {action("Rest Duration")}
                     {action("Exercise Notes")}
@@ -466,7 +473,14 @@ export function Workout() {
                   </div>
                 )}
                 {menu === "Workout Details" && fields}
-                {menu === "Exercise List" &&
+                {menu === "Exercises" && (
+                  <Link className="menu-action" to={"/exercises?to=" + row.key}>
+                    <Plus size={17} />
+                    Add Exercise
+                    <ChevronRight size={16} />
+                  </Link>
+                )}
+                {menu === "Exercises" &&
                   v.blocks.map((b, i) => (
                     <button
                       key={b.id}
@@ -546,11 +560,14 @@ export function Workout() {
             </small>
             <Elapsed start={v.start} />
           </div>
+          <small>
+            {logged} of {sets.length} sets logged
+          </small>
           {!!v.blocks.length && (
             <progress
               aria-label="Resolved workout sets"
               max={sets.length || 1}
-              value={sets.filter((t) => t.done || t.skipped).length}
+              value={logged}
             />
           )}
         </>
@@ -663,7 +680,11 @@ export function Workout() {
                                 next.actual[key] =
                                   t.actual[key] ?? next.actual[key];
                               }
-                              if (next.done && s.prefs.autoRest)
+                              if (
+                                next.done &&
+                                s.prefs.autoRest &&
+                                (!focus || (!t.done && !t.skipped))
+                              )
                                 rest = timer(x.rest ?? s.prefs.rest);
                               return next;
                             }),

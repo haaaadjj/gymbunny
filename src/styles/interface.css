@@ -1029,22 +1029,6 @@
 .focus-session .workout-dock:has(dialog[open]) {
   position: static;
 }
-.focus-session .set-actions[data-resolved] button[aria-pressed="true"] {
-  background: transparent;
-  color: var(--accent-ink);
-  border: 0;
-  outline: 0;
-}
-.focus-session .set-actions[data-resolved] button:focus-visible {
-  outline: 2px solid var(--accent-ink);
-}
-.focus-session .set-actions[data-resolved] svg {
-  width: 22px;
-  height: 22px;
-  padding: 3px;
-  border-radius: 50%;
-  background: var(--sub);
-}
 [data-interface-style="modern"] .focus-session {
   .block .focus-target {
     background: var(--surface);
@@ -1158,10 +1142,123 @@
   }
 }
 
-.focus-session .block .set-actions[data-resolved] button[aria-pressed="true"] {
-  color: var(--text);
-}
 .focus-session .tracker-editor input:focus-visible {
   outline: 2px solid var(--accent-ink);
   outline-offset: 1px;
+}
+[data-interface-style="modern"] {
+  .focus-session .set-actions button {
+    color: var(--muted);
+    background: transparent;
+    padding: 5px;
+  }
+  .focus-session .set-actions button svg {
+    background: var(--sub);
+    border-radius: 9px;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+  }
+  .focus-session .set-actions button[aria-pressed="true"] {
+    outline: 0;
+    color: var(--status-ink);
+  }
+  .focus-session .set-actions button[aria-pressed="true"] svg {
+    background: color-mix(in srgb, var(--status-ink) 15%, var(--surface));
+    box-shadow: inset 0 0 0 2px currentColor;
+    stroke-width: 3;
+  }
+  .set-actions [data-status="Completed"] {
+    --status-ink: #197046;
+  }
+  .set-actions [data-status="Partial"] {
+    --status-ink: #805400;
+  }
+  .set-actions [data-status="Skipped"] {
+    --status-ink: var(--danger);
+  }
+  .focus-session .set-actions button:focus-visible {
+    outline: 2px solid var(--accent-ink);
+  }
+  .focus-session .tracker-values {
+    text-decoration: underline dotted;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 4px;
+  }
+  .focus-session .editor-sheet .section-title .link {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--sub);
+    font-size: 0;
+  }
+  .focus-session .editor-sheet .section-title .link::after {
+    content: "×";
+    font-size: 1.25rem;
+  }
+  .focus-session .editor-sheet .section-title .link:focus-visible {
+    outline: 1px solid var(--accent-ink);
+    outline-offset: 1px;
+  }
+  .focus-session .menu-action,
+  .focus-session .menu-destructive .link {
+    justify-content: flex-start;
+    gap: 10px;
+    border-bottom: 0;
+  }
+  .focus-session .menu-action svg:last-child {
+    margin-left: auto;
+  }
+  .focus-session .menu-destructive {
+    border-top: 1px solid var(--border);
+  }
+  .home .week-cell.today .activity-date {
+    outline: none;
+  }
+  .home .week-cell.today .activity-date::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .home .weekly-progress strong {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .goal-member {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .goal-member progress {
+    width: 100%;
+  }
+  .home .list:has(.routine-icon) {
+    gap: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .home .list .item:has(.routine-icon) {
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+  }
+  .home .list .item:has(.routine-icon) + .item {
+    border-top: 1px solid var(--border);
+  }
+}
+[data-interface-style="modern"][data-appearance="dark"]
+  .set-actions
+  [data-status="Completed"] {
+  --status-ink: #81dbaa;
+}
+[data-interface-style="modern"][data-appearance="dark"]
+  .set-actions
+  [data-status="Partial"] {
+  --status-ink: #f4c573;
 }

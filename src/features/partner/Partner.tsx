@@ -174,12 +174,14 @@ export function PartnerSummary() {
               [data.me, data.myDays],
               [data.partner, data.peerDays],
             ].map(([name, days]) => (
-              <progress
-                key={name}
-                aria-label={name + " weekly attendance"}
-                value={Number(days)}
-                max={data.goal!}
-              />
+              <label key={name} className="goal-member">
+                <small>{name}</small>
+                <progress
+                  aria-label={name + " weekly attendance"}
+                  value={Number(days)}
+                  max={data.goal!}
+                />
+              </label>
             ))}
           </div>
         </div>

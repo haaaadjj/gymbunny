@@ -138,8 +138,8 @@ export function BlockEditor({
       {focused && target && (
         <div className="focus-target">
           <small className="metric-note">
-            {next?.done || next?.skipped ? "Last" : "Next"} · Set{" "}
-            {b.sets.indexOf(next!) + 1} Target
+            {next?.done || next?.skipped ? "Last target" : "Next target"} · Set{" "}
+            {b.sets.indexOf(next!) + 1}
           </small>
           {target.kg !== null && (
             <div>
@@ -157,7 +157,7 @@ export function BlockEditor({
             </div>
           )}
           <div>
-            <small>{b.type === "timed" ? "Duration" : "Target Reps"}</small>
+            <small>{b.type === "timed" ? "Duration" : "Reps"}</small>
             <strong>
               {target.reps ?? target.seconds}
               {b.type === "timed" && <small> sec</small>}
@@ -188,7 +188,8 @@ export function BlockEditor({
         <div className="sets-caption">
           <strong>Sets</strong>
           <small>
-            {b.sets.filter((s) => s.done).length}/{b.sets.length} completed
+            {b.sets.filter((s) => s.done || s.skipped).length}/{b.sets.length}{" "}
+            logged
           </small>
         </div>
       )}

@@ -71,7 +71,6 @@ export function PerformSet({
   adjust: (fn: (s: WorkoutSet) => WorkoutSet) => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [changing, setChanging] = useState(false);
   const status = setStatus(block.type, set),
     target = planned(block.type, set),
     key = block.type === "timed" ? "seconds" : "reps",
@@ -171,50 +170,37 @@ export function PerformSet({
           {formatValues(block.type, target, unit)}
         </small>
       )}
-      <div
-        className="set-actions"
-        data-resolved={
-          (compact && status !== "Pending" && !changing) || undefined
-        }
-      >
+      <div className="set-actions">
         {(
           [
             ["Completed", Check, "Complete"],
             ["Partial", Minus, "Partial"],
             ["Skipped", X, "Skip"],
           ] as const
-        )
-          .filter(
-            ([state]) =>
-              !compact || changing || status === "Pending" || state === status,
-          )
-          .map(([state, Icon, label]) => (
-            <button
-              key={state}
-              className={"button " + (status === state ? "" : "tonal")}
-              title={
-                compact && status === state && !changing
-                  ? "Change set status"
-                  : undefined
-              }
-              aria-pressed={status === state}
-              aria-label={label + " Set " + (index + 1)}
-              disabled={state === "Partial" && amount <= 1}
-              onClick={() => {
-                if (compact && status === state && !changing) {
-                  setChanging(true);
-                  return;
-                }
-                setChanging(false);
-                if (compact && state === "Partial" && status !== state)
-                  setEditing(true);
-                mark(status === state ? "Pending" : state);
-              }}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-            </button>
-          ))}
+        ).map(([state, Icon, label]) => (
+          <button
+            key={state}
+            className={"button " + (status === state ? "" : "tonal")}
+            data-status={state}
+            title={status === state ? "Tap again to return to pending" : label}
+            aria-description={
+              compact && status === state
+                ? "Selected. Tap again to return to pending."
+                : undefined
+            }
+            aria-pressed={status === state}
+            aria-label={label + " Set " + (index + 1)}
+            disabled={state === "Partial" && amount <= 1}
+            onClick={() => {
+              if (compact && state === "Partial" && status !== state)
+                setEditing(true);
+              mark(status === state ? "Pending" : state);
+            }}
+          >
+            <Icon size={19} />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
       {!compact && partialStepper}
       {set.done && !compact && <small>Actual · {actualText}</small>}

@@ -120,9 +120,6 @@ test("username account plans, trains offline, reloads, syncs and edits history",
       path: test.info().outputPath("active-" + colorScheme + ".png"),
     });
   }
-  await page
-    .getByRole("button", { name: "Complete Set 1", pressed: true })
-    .click();
   await page.getByRole("button", { name: "Partial Set 1" }).click();
   await page.getByRole("button", { name: "Decrease reps" }).click();
   await page.getByRole("button", { name: "Save Changes", exact: true }).click();
