@@ -174,7 +174,11 @@ export function Home() {
             <div className="spread">
               <div className="row">
                 <Flame size={21} />
-                <h3>{st.current}-Week Streak</h3>
+                <h3>
+                  {modern
+                    ? st.days + " of " + st.goal + " Days"
+                    : st.current + "-Week Streak"}
+                </h3>
               </div>
               {s.db && (
                 <Link
@@ -233,7 +237,9 @@ export function Home() {
             </div>
             <div className="weekly-progress">
               <strong>
-                {st.days}/{countLabel(st.goal, "day")}
+                {modern
+                  ? st.current + "-Week Streak"
+                  : st.days + "/" + countLabel(st.goal, "day")}
               </strong>
               <small>
                 {st.remaining

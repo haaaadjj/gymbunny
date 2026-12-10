@@ -92,7 +92,7 @@ export function EditorSheet({
     <Section
       title={title}
       action={
-        <button className="link" onClick={close}>
+        <button className="link" aria-label="Close" onClick={close}>
           Close
         </button>
       }

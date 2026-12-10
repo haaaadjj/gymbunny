@@ -44,7 +44,7 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
     "Substitute Exercise",
   ]) {
     if (["Rest Duration", "Exercise Notes", "Reorder Exercise"].includes(title))
-      await button("Current Exercise Options").click();
+      await button("Exercise Options").click();
     await button(title).click();
     await expect(page.getByRole("dialog", { name: title })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath(title + ".png") });
@@ -56,6 +56,15 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await button("Add Set").click();
   await button("Skip Set 2").click();
   await expect(button("Skip Set 1")).toBeVisible();
+  await button("Complete Set 1").click();
+  await button("Pause").click();
+  await button("Partial Set 1").click();
+  await button("Save Changes").click();
+  await expect(button("Resume")).toBeVisible();
+  await button("Skip Set 1").click();
+  await expect(page.getByText("2 of 5 sets logged")).toBeVisible();
+  await button("Skip Set 1").click();
+  await expect(page.getByText("1 of 5 sets logged")).toBeVisible();
   await button("Complete Set 1").click();
   await button("Edit Set 1 Values").click();
   await page.getByLabel("Weight (kg)", { exact: true }).fill("37.5");
