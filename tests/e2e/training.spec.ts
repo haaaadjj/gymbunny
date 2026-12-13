@@ -57,7 +57,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     .getByRole("dialog")
     .getByRole("button", { name: "Delete Routine" })
     .click();
-  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page).toHaveURL(/\/routines$/);
   await page.goto("/");
   await page.getByRole("button", { name: "Resume Workout" }).click();
   await expect(page.locator(".focus-bar strong")).toHaveText(

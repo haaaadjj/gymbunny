@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import { routineIcon } from "../../src/lib/routineIcons";
 import { expect, it } from "vitest";
 import { AccountDB, activeRows, edit, remove } from "../../src/data/local/db";
 import { uuid, routineSchema, exerciseSchema } from "../../src/lib/model";
@@ -26,6 +27,20 @@ const plan = {
   equipment: [],
   blocks: [newBlock(exercise)],
 };
+
+it("falls back safely for old or unknown icons and duplicates a chosen icon", async () => {
+  for (const icon of [undefined, null, "constructor", "missing", {}]) {
+    expect(routineIcon(routineSchema.parse({ ...plan, icon }).icon)).toBe(
+      "layers",
+    );
+  }
+  const db = new AccountDB(uuid());
+  const id = await duplicateRoutine(db, { ...plan, icon: "rabbit" });
+  expect((await db.rows.get("routine:" + id))?.data).toMatchObject({
+    icon: "rabbit",
+  });
+  await db.delete();
+});
 
 it("uses a stable ID fallback and accepts only complete hex colors", () => {
   const id = uuid();

@@ -28,7 +28,8 @@ test("appearance, text-only catalog and mobile shell survive offline reopening",
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("link", { name: "Exercises", exact: true }).click();
+  await page.getByRole("link", { name: "Routines", exact: true }).click();
+  await page.getByRole("link", { name: "Exercise Library" }).click();
   await page.getByLabel("Search exercises").fill("Romanian Deadlift");
   await page
     .getByRole("link", { name: /Romanian Deadlift/ })

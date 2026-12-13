@@ -15,6 +15,7 @@ import {
   type RecordRow,
 } from "../../lib/model";
 import { monthGrid, occurrences, shiftMonth, type Occurrence } from "./days";
+import { RoutineChoice, RoutineBadge } from "../routines/Appearance";
 import { RoutineList } from "../routines/Routines";
 import { startWorkout } from "../workouts/actions";
 import { activityByDay } from "../progress/dayActivity";
@@ -40,19 +41,22 @@ function ScheduleForm({
     >
       <label className="field">
         Routine
-        <select
-          aria-label="Routine"
-          required
-          value={v.routineId}
-          onChange={(e) => set({ ...v, routineId: e.target.value })}
-        >
-          <option value="">Select routine</option>
-          {routines.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.data.name}
-            </option>
-          ))}
-        </select>
+        <RoutineChoice row={routines.find((r) => r.id === v.routineId)}>
+          <select
+            className="control"
+            aria-label="Routine"
+            required
+            value={v.routineId}
+            onChange={(e) => set({ ...v, routineId: e.target.value })}
+          >
+            <option value="">Select routine</option>
+            {routines.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.data.name}
+              </option>
+            ))}
+          </select>
+        </RoutineChoice>
       </label>
       <label className="field">
         Start date
@@ -141,7 +145,12 @@ export function Plan() {
     return (
       <article className="panel stack" key={o.scheduleId + o.original}>
         <div className="spread">
-          <h3>{name(o)}</h3>
+          <h3
+            className={s.prefs.interfaceStyle === "modern" ? "row" : undefined}
+          >
+            <RoutineBadge row={routines.find((r) => r.id === o.routineId)} />
+            {name(o)}
+          </h3>
           {history ? (
             <Link className="link" to={"/workout/" + history.id}>
               View Completed Workout
@@ -329,8 +338,17 @@ export function Plan() {
                 }}
               />
             ) : (
-              <Link className="link" to="/routine/new">
-                Create Your First Routine to Schedule It
+              <Link
+                className="link"
+                to={
+                  s.prefs.interfaceStyle === "modern"
+                    ? "/routines"
+                    : "/routine/new"
+                }
+              >
+                {s.prefs.interfaceStyle === "modern"
+                  ? "Go to Routines"
+                  : "Create Your First Routine to Schedule It"}
               </Link>
             )}
           </div>
@@ -371,16 +389,18 @@ export function Plan() {
             )}
         </div>
       </Section>
-      <Section
-        title="Saved Routines"
-        action={
-          <Link className="link" to="/routine/new">
-            Create Routine
-          </Link>
-        }
-      >
-        <RoutineList rows={routines} />
-      </Section>
+      {s.prefs.interfaceStyle !== "modern" && (
+        <Section
+          title="Saved Routines"
+          action={
+            <Link className="link" to="/routine/new">
+              Create Routine
+            </Link>
+          }
+        >
+          <RoutineList rows={routines} />
+        </Section>
+      )}
       {!!upcoming.length && (
         <Section title="Coming Up">
           <div className="list">
@@ -390,6 +410,9 @@ export function Plan() {
                 key={o.scheduleId + o.original}
                 onClick={() => select(o.day)}
               >
+                <RoutineBadge
+                  row={routines.find((r) => r.id === o.routineId)}
+                />
                 {prettyDate(o.day)} · {name(o)}
               </button>
             ))}

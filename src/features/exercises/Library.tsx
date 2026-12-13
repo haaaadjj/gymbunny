@@ -28,6 +28,11 @@ export function Library() {
   const suffix = params.size ? "?" + params.toString() : "";
   return (
     <>
+      {s.prefs.interfaceStyle === "modern" && !params.size && (
+        <Link className="link" to="/routines">
+          Routines
+        </Link>
+      )}
       <Heading
         title="Exercise Library"
         overline="Exercises"

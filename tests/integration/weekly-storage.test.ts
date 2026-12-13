@@ -79,6 +79,7 @@ it("keeps weekly fields across old-client writes, retries, conflicts and a fresh
     await edit(local, "routine", routine, () => ({
       ...plan,
       color: "#112233",
+      icon: "rabbit",
     }));
     const session = (await startWorkout(local, routine)).split("/").pop()!;
     await synchronize(local, remote);
@@ -89,6 +90,7 @@ it("keeps weekly fields across old-client writes, retries, conflicts and a fresh
       const body = { ...(row.payload as Record<string, unknown>) };
       delete body.weeklyGoals;
       delete body.color;
+      delete body.icon;
       delete body.routineColor;
       if (row.kind === "profile") body.unit = "lb";
       else body.name = "Old client edit";
@@ -132,6 +134,7 @@ it("keeps weekly fields across old-client writes, retries, conflicts and a fresh
     });
     expect((await local.rows.get("routine:" + routine))?.data).toMatchObject({
       color: "#ABCDEF",
+      icon: "rabbit",
     });
     expect(await local.rows.get("session:" + session)).toMatchObject({
       revision: 2,

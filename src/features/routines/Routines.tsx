@@ -1,15 +1,24 @@
 import { routineColor, routineColorName } from "./colors";
-import { RoutineColorPicker } from "./RoutineColorPicker";
+import { Appearance, RoutineBadge } from "./Appearance";
+import type { RoutineIcon } from "../../lib/routineIcons";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import {
   Link,
+  Navigate,
   useNavigate,
   useSearchParams,
   useParams,
 } from "react-router-dom";
-import { Plus, Copy, Play, Layers3, ChevronRight } from "lucide-react";
+import {
+  BookOpen,
+  Plus,
+  Copy,
+  Play,
+  Layers3,
+  ChevronRight,
+} from "lucide-react";
 import { useStore } from "../../app/Store";
 import { Heading, Section, Empty } from "../../components/UI";
 import { TextField } from "../../components/Fields";
@@ -20,25 +29,60 @@ import { BlockEditor, moveBlock } from "../workouts/BlockEditor";
 import { suggest } from "../recommendations/rank";
 import { formatValues, newBlock } from "../workouts/sets";
 import { unique } from "../exercises/filterLibrary";
+export function Routines() {
+  const s = useStore();
+  if (!s.auth.ready || s.loading) return <p>Loading routines…</p>;
+  if (s.prefs.interfaceStyle !== "modern")
+    return <Navigate to="/plan" replace />;
+  const rows = activeRows(s.rows, "routine");
+  return (
+    <>
+      <Heading
+        title="Routines"
+        action={
+          rows.length > 0 && (
+            <Link className="link" to="/routine/new">
+              <Plus size={17} />
+              Create Routine
+            </Link>
+          )
+        }
+      />
+      <RoutineList rows={rows} />
+      <Link className="item panel library-entry" to="/exercises">
+        <BookOpen size={20} />
+        <strong>Exercise Library</strong>
+        <ChevronRight size={18} />
+      </Link>
+    </>
+  );
+}
 export function RoutineList({ rows }: { rows: RecordRow<"routine">[] }) {
+  const modern = useStore().prefs.interfaceStyle === "modern";
   return rows.length ? (
     <div className="list">
       {rows.map((r) => {
         const color = routineColor(r.id, r.data.color);
         return (
           <Link className="item" key={r.id} to={"/routine/" + r.id}>
-            <span className="tile-icon routine-icon" aria-hidden>
-              <Layers3 size={20} />
-            </span>
+            {modern ? (
+              <RoutineBadge row={r} />
+            ) : (
+              <span className="tile-icon routine-icon" aria-hidden>
+                <Layers3 size={20} />
+              </span>
+            )}
             <div>
               <strong>
                 {r.data.name}
-                <span
-                  className="routine-dot"
-                  role="img"
-                  aria-label={"Routine color: " + routineColorName(color)}
-                  style={{ backgroundColor: color }}
-                />
+                {!modern && (
+                  <span
+                    className="routine-dot"
+                    role="img"
+                    aria-label={"Routine color: " + routineColorName(color)}
+                    style={{ backgroundColor: color }}
+                  />
+                )}
               </strong>
               <small>
                 {countLabel(r.data.blocks.length, "exercise")} ·{" "}
@@ -73,6 +117,7 @@ export function NewRoutine() {
     nav = useNavigate();
   const [name, set] = useState("");
   const [routineId] = useState(uuid);
+  const [icon, setIcon] = useState<RoutineIcon>("layers");
   const [color, setColor] = useState(() => routineColor(routineId));
   return (
     <div className="narrow">
@@ -87,6 +132,7 @@ export function NewRoutine() {
             const id = await edit(db, "routine", routineId, () => ({
               name,
               color,
+              ...(s.prefs.interfaceStyle === "modern" ? { icon } : {}),
               notes: "",
               blocks: [],
               muscles: [],
@@ -111,7 +157,13 @@ export function NewRoutine() {
             onChange={(e) => set(e.target.value)}
           />
         </label>
-        <RoutineColorPicker value={color} change={setColor} />
+        <Appearance
+          expanded
+          icon={icon}
+          onIcon={setIcon}
+          color={color}
+          onColor={setColor}
+        />
         <button className="button">Create Routine</button>
       </form>
     </div>
@@ -138,25 +190,28 @@ export function RoutinePage() {
   );
   return (
     <div className="narrow">
-      <Link className="link" to="/plan">
-        Workout Plan
+      <Link className="link" to={modern ? "/routines" : "/plan"}>
+        {modern ? "Routines" : "Workout Plan"}
       </Link>
-      <Heading
-        title={r.data.name}
-        overline="Saved Routine"
-        action={
-          modern && (
-            <button
-              className="link"
-              onClick={() =>
-                setParams(reading ? { edit: "1" } : {}, { replace: true })
-              }
-            >
-              {reading ? "Edit Routine" : "Done Editing"}
-            </button>
-          )
-        }
-      />
+      <div className={modern ? "routine-heading" : undefined}>
+        <RoutineBadge row={r} />
+        <Heading
+          title={r.data.name}
+          overline="Saved Routine"
+          action={
+            modern && (
+              <button
+                className="link"
+                onClick={() =>
+                  setParams(reading ? { edit: "1" } : {}, { replace: true })
+                }
+              >
+                {reading ? "Edit Routine" : "Done Editing"}
+              </button>
+            )
+          }
+        />
+      </div>
       <div className="row wrap">
         <button
           className="button"
@@ -229,7 +284,7 @@ export function RoutinePage() {
                 for (const x of linked) await remove(db, "schedule", x.id);
                 await remove(db, "routine", r.id);
               });
-              nav("/plan");
+              nav(modern ? "/routines" : "/plan", { replace: true });
             })
           }
         >
@@ -267,9 +322,11 @@ export function RoutinePage() {
                 value={r.data.name}
                 onValue={(name) => mutate((v) => ({ ...v, name }))}
               />
-              <RoutineColorPicker
-                value={routineColor(r.id, r.data.color)}
-                change={(color) => mutate((v) => ({ ...v, color }))}
+              <Appearance
+                icon={r.data.icon}
+                onIcon={(icon) => mutate((v) => ({ ...v, icon }))}
+                color={routineColor(r.id, r.data.color)}
+                onColor={(color) => mutate((v) => ({ ...v, color }))}
               />
               <TextField
                 area
