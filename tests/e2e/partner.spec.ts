@@ -94,6 +94,9 @@ test("partners share a synced completion and an offline notification until disco
         peer.getByRole("button", { name: "Mark All as Read" }),
       ).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 40000 });
+    const done = async (p: typeof page) =>
+      p.getByRole("button", { name: "Done", exact: true }).click();
+    await done(peer);
     await peer.setViewportSize({ width: 320, height: 700 });
     await expect(peer.getByText("8 reps")).toBeHidden();
     for (const colorScheme of ["light", "dark"] as const) {
@@ -101,7 +104,7 @@ test("partners share a synced completion and an offline notification until disco
       const feed = peer
         .locator("section")
         .filter({
-          has: peer.getByRole("heading", { name: "Partner Activity" }),
+          has: peer.getByRole("heading", { name: "Recent Activity" }),
         })
         .last();
       await feed.screenshot({
@@ -119,7 +122,15 @@ test("partners share a synced completion and an offline notification until disco
       .click();
     await expect(peer.getByText("8 reps")).toBeVisible();
     await expect(peer.getByText("Personal note")).toHaveCount(0);
-    await peer.getByRole("button", { name: "heart", exact: true }).click();
+    const react = peer.getByRole("button", {
+      name: /React to Partner test workout/,
+    });
+    for (const choice of ["heart", "fire", "fire", "heart"]) {
+      await react.click();
+      await peer.getByRole("button", { name: choice, exact: true }).click();
+      await expect(react).toHaveAttribute("aria-expanded", "false");
+    }
+    await peer.getByRole("button", { name: /Notifications.*unread/ }).click();
     await peer.getByRole("button", { name: "Mark All as Read" }).click();
     await expect(peer.getByText("Unread ·")).toHaveCount(0);
     await page.goto("/partner");
@@ -127,6 +138,8 @@ test("partners share a synced completion and an offline notification until disco
     await expect(
       page.getByText(/❤️ reaction · Partner test workout/),
     ).toBeVisible();
+    await done(page);
+    await page.getByRole("button", { name: "Share a Routine" }).click();
     await page
       .getByLabel("Saved routine")
       .selectOption({ label: "Partner test workout" });
@@ -143,24 +156,30 @@ test("partners share a synced completion and an offline notification until disco
     ).toBe(true);
     await page.getByRole("button", { name: "Send Routine" }).click();
     await expect(page.getByText("Routine sent.")).toBeVisible();
-    await page.getByText("Goal and Timezone Settings").click();
+    await page.getByRole("button", { name: "Edit Goal" }).click();
     await page.getByRole("button", { name: "Propose Goal" }).click();
     await expect(
       page.getByText(/Waiting for your partner to agree/),
     ).toBeVisible();
     await peer.reload();
     await peer.getByRole("button", { name: "Agree to Goal" }).click();
-    await expect(peer.getByText("3 workout days each")).toBeVisible();
+    await expect(
+      peer.getByText(/Goal achieved together|needs .*more day/),
+    ).toBeVisible();
     await expect(peer.getByRole("progressbar")).toHaveCount(2);
     await expect(peer.getByText("1 / 3 days")).toBeVisible();
     await peer.getByRole("button", { name: /Notifications.*unread/ }).click();
     await peer.getByRole("button", { name: "Accept Routine" }).click();
     await expect(peer.getByText("Accepted", { exact: true })).toBeVisible();
+    await done(peer);
+    await peer.getByRole("button", { name: "Share a Routine" }).click();
     await expect(
       peer
         .getByLabel("Saved routine")
         .locator("option", { hasText: "Partner test workout" }),
     ).toBeAttached();
+    await done(peer);
+    await page.getByRole("button", { name: "Partner Settings" }).click();
     await page.getByRole("button", { name: "Disconnect Partner" }).click();
     await page
       .getByRole("dialog")
