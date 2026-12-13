@@ -43,15 +43,6 @@ export function BlockEditor({
   const focused = mode === "active" && prefs.interfaceStyle === "modern";
   const next = b.sets.find((t) => !t.done && !t.skipped) ?? b.sets.at(-1);
   const target = next && planned(b.type, next);
-  const previousGroups: { value: string; count: number }[] = [];
-  if (focused)
-    for (const set of previous?.sets ?? []) {
-      if (!set.done) continue;
-      const value = formatValues(b.type, set.actual, prefs.unit);
-      const last = previousGroups.at(-1);
-      if (last?.value === value) last.count++;
-      else previousGroups.push({ value, count: 1 });
-    }
   const exercise = focused
     ? exercises.find((e) => e.id === b.exerciseId)
     : null;
@@ -163,16 +154,6 @@ export function BlockEditor({
               {b.type === "timed" && <small> sec</small>}
             </strong>
           </div>
-          {previous?.sets.some((s) => s.done) && (
-            <small className="metric-note">
-              Previous ·{" "}
-              {previousGroups
-                .map((g) =>
-                  g.count === 1 ? g.value : g.count + " sets × " + g.value,
-                )
-                .join(" / ")}
-            </small>
-          )}
         </div>
       )}
       {!focused && previous && (
