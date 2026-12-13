@@ -29,7 +29,13 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     page.getByRole("button", { name: "Remove Favorite" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Add Exercise", exact: true }).click();
+  const planButton = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await planButton("Edit Ab Wheel Rollout").click();
   await page.getByLabel("Repetitions").fill("8");
+  await planButton("Done").click();
+  await planButton("Save").click();
+  await planButton("Routine Options").click();
   await page.getByRole("button", { name: "Duplicate" }).click();
   await expect(
     page.getByRole("heading", { name: "Strength A (copy)", exact: true }),
@@ -52,6 +58,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   );
   await page.goto("/");
   await page.getByRole("link", { name: /Strength A \(copy\)/ }).click();
+  await planButton("Routine Options").click();
   await page.getByRole("button", { name: "Delete Routine" }).click();
   await page
     .getByRole("dialog")

@@ -19,9 +19,11 @@ import {
   Waves,
   Medal,
   Sun,
-  ChevronDown,
+  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
+import { Sheet } from "./Sheet";
 import { useStore } from "../../app/Store";
 import type { RecordRow } from "../../lib/model";
 import {
@@ -88,48 +90,57 @@ export function Appearance({
   color,
   onIcon,
   onColor,
-  expanded = false,
 }: {
   icon?: RoutineIcon;
   color: string;
   onIcon: (icon: RoutineIcon) => void;
   onColor: (color: string) => void;
-  expanded?: boolean;
 }) {
   const { prefs } = useStore();
+  const [open, setOpen] = useState(false);
   if (prefs.interfaceStyle !== "modern")
     return <RoutineColorPicker value={color} change={onColor} />;
   return (
-    <details className="appearance" open={expanded}>
-      <summary>
+    <>
+      <button
+        type="button"
+        className="appearance-button"
+        aria-label="Routine Appearance"
+        onClick={() => setOpen(true)}
+      >
         <Glyph icon={icon} color={color} />
         Routine Appearance
-        <ChevronDown size={17} />
-      </summary>
-      <div className="stack">
-        <fieldset>
-          <legend>Routine Icon</legend>
-          <div className="icon-grid">
-            {routineIcons.map((key) => {
-              const [Icon, label] = icons[key];
-              return (
-                <button
-                  type="button"
-                  key={key}
-                  title={label}
-                  aria-label={label}
-                  aria-pressed={routineIcon(icon) === key}
-                  onClick={() => onIcon(key)}
-                >
-                  <Icon size={21} />
-                </button>
-              );
-            })}
+        <ChevronRight size={17} />
+      </button>
+      {open && (
+        <Sheet title="Routine Appearance" close={() => setOpen(false)}>
+          <div className="appearance stack">
+            <Glyph icon={icon} color={color} />
+            <fieldset>
+              <legend>Routine Icon</legend>
+              <div className="icon-grid">
+                {routineIcons.map((key) => {
+                  const [Icon, label] = icons[key];
+                  return (
+                    <button
+                      type="button"
+                      key={key}
+                      title={label}
+                      aria-label={label}
+                      aria-pressed={routineIcon(icon) === key}
+                      onClick={() => onIcon(key)}
+                    >
+                      <Icon size={21} />
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <RoutineColorPicker value={color} change={onColor} />
           </div>
-        </fieldset>
-        <RoutineColorPicker value={color} change={onColor} />
-      </div>
-    </details>
+        </Sheet>
+      )}
+    </>
   );
 }
 
