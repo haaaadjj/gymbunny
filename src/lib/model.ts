@@ -1,3 +1,4 @@
+import { routineIcons } from "./routineIcons";
 import { bodySchema } from "../features/profile/calories";
 import { z } from "zod";
 const id = z.uuid();
@@ -93,6 +94,7 @@ const block = z.object({
 export type Block = z.infer<typeof block>;
 export const routineSchema = z.object({
   color: color.optional(),
+  icon: z.enum(routineIcons).optional().catch(undefined),
   name: title,
   notes,
   blocks: z.array(block).max(200),

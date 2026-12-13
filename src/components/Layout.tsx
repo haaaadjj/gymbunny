@@ -1,9 +1,10 @@
 import { useStore } from "../app/Store";
 import { Picture } from "../features/profile/Picture";
 import { useOnline } from "../features/profile/useOnline";
-import { NavLink, Link, Outlet,useLocation } from "react-router-dom";
+import { NavLink, Link, Outlet, useLocation } from "react-router-dom";
 import {
   House,
+  Layers3,
   CalendarDays,
   BookOpen,
   ChartNoAxesColumnIncreasing,
@@ -16,10 +17,15 @@ const links = [
   { to: "/exercises", text: "Exercises", icon: BookOpen },
   { to: "/progress", text: "Progress", icon: ChartNoAxesColumnIncreasing },
 ];
+const modernLinks = links.map((link) =>
+  link.to === "/exercises"
+    ? { to: "/routines", text: "Routines", icon: Layers3 }
+    : link,
+);
 export function Layout() {
   const { db, prefs } = useStore(),
     online = useOnline();
-  const screen=useLocation().pathname.split("/")[1]||"home";
+  const screen = useLocation().pathname.split("/")[1] || "home";
   return (
     <>
       <a className="skip" href="#main">
@@ -31,12 +37,25 @@ export function Layout() {
             <Brand />
           </Link>
           <nav className="tabs" aria-label="Main">
-            {links.map(({ to, text, icon: Icon }) => (
-              <NavLink key={to} to={to} end={to === "/"}>
-                <Icon size={19} />
-                <span>{text}</span>
-              </NavLink>
-            ))}
+            {(prefs.interfaceStyle === "modern" ? modernLinks : links).map(
+              ({ to, text, icon: Icon }) => (
+                <NavLink
+                  className={({ isActive }) =>
+                    isActive ||
+                    (to === "/routines" &&
+                      ["routine", "exercises"].includes(screen))
+                      ? "active"
+                      : ""
+                  }
+                  key={to}
+                  to={to}
+                  end={to === "/"}
+                >
+                  <Icon size={19} />
+                  <span>{text}</span>
+                </NavLink>
+              ),
+            )}
           </nav>
           {db && prefs.interfaceStyle === "modern" ? (
             <Picture key={db.owner} owner={db.owner} online={online} header />

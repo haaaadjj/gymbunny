@@ -88,6 +88,8 @@ export async function synchronize(db: AccountDB, remote: Transport) {
               ("routineColor" in row.data &&
                 (!("routineColor" in local.data) ||
                   row.data.routineColor !== local.data.routineColor)) ||
+              ("icon" in row.data &&
+                (!("icon" in local.data) || row.data.icon !== local.data.icon)) ||
               ("color" in row.data &&
                 (!("color" in local.data) ||
                   row.data.color !== local.data.color))))

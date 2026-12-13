@@ -1,3 +1,4 @@
+import { RoutineChoice } from "../routines/Appearance";
 import { useState } from "react";
 import {
   useNavigate,
@@ -95,15 +96,21 @@ export function Detail() {
             <>
               <label className="field">
                 Routine or active workout
-                <select value={dest} onChange={(e) => setDest(e.target.value)}>
-                  <option value="">Choose a destination</option>
-                  {targets.map((r) => (
-                    <option key={r.key} value={r.key}>
-                      {r.data.name} ·{" "}
-                      {r.kind === "routine" ? "Routine" : "Active Workout"}
-                    </option>
-                  ))}
-                </select>
+                <RoutineChoice row={routine.find((r) => r.key === dest)}>
+                  <select
+                    className="control"
+                    value={dest}
+                    onChange={(e) => setDest(e.target.value)}
+                  >
+                    <option value="">Choose a destination</option>
+                    {targets.map((r) => (
+                      <option key={r.key} value={r.key}>
+                        {r.data.name} ·{" "}
+                        {r.kind === "routine" ? "Routine" : "Active Workout"}
+                      </option>
+                    ))}
+                  </select>
+                </RoutineChoice>
               </label>
               <button
                 disabled={!targets.some((r) => r.key === dest)}

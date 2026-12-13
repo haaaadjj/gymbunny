@@ -1,5 +1,6 @@
 import { ActivityDate } from "../../components/ActivityDate";
 import { useState, useRef } from "react";
+import { RoutineChoice, RoutineBadge } from "../routines/Appearance";
 import { countLabel } from "../../lib/count";
 import { PartnerLink, PartnerSummary } from "../partner/Partner";
 import { Link, useNavigate } from "react-router-dom";
@@ -85,7 +86,13 @@ export function Home() {
       <section className="today-workout">
         <div className="today-details">
           <div className="eyebrow">
-            {modern ? <Dumbbell size={16} /> : <CalendarDays size={16} />}{" "}
+            {modern && routine && !active.length ? (
+              <RoutineBadge row={routine} />
+            ) : modern ? (
+              <Dumbbell size={16} />
+            ) : (
+              <CalendarDays size={16} />
+            )}{" "}
             Today’s Workout
           </div>
           <h2>
@@ -129,19 +136,25 @@ export function Home() {
             <>
               <label className="field">
                 Saved Routine
-                <select value={choice} onChange={(e) => choose(e.target.value)}>
-                  <option value="">Choose a routine</option>
-                  {routines.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.data.name} ·{" "}
-                      {countLabel(r.data.blocks.length, "exercise")} ·{" "}
-                      {countLabel(
-                        r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
-                        "set",
-                      )}
-                    </option>
-                  ))}
-                </select>
+                <RoutineChoice row={routines.find((r) => r.id === choice)}>
+                  <select
+                    className="control"
+                    value={choice}
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value="">Choose a routine</option>
+                    {routines.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.data.name} ·{" "}
+                        {countLabel(r.data.blocks.length, "exercise")} ·{" "}
+                        {countLabel(
+                          r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
+                          "set",
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </RoutineChoice>
               </label>
               <button
                 className="button"
@@ -291,7 +304,7 @@ export function Home() {
         title={modern ? "Recent Routines" : "Saved Routines"}
         action={
           modern && routines.length ? (
-            <Link className="link" to="/plan">
+            <Link className="link" to="/routines">
               View All
             </Link>
           ) : (

@@ -107,6 +107,8 @@ it("authorizes partner downloads, copies plans once, and recomputes shared calen
     };
     const plan = {
       name: "Press day",
+      icon: "flame",
+      color: "#AABBCC",
       notes: "secret",
       blocks: [block],
       muscles: [],
@@ -129,6 +131,7 @@ it("authorizes partner downloads, copies plans once, and recomputes shared calen
     ).rows;
     expect(rows.map((x) => x.kind)).toEqual(["custom", "routine"]);
     const copy = routineSchema.parse(rows[1].payload);
+    expect(copy).toMatchObject({ icon: "flame", color: "#AABBCC" });
     expect(copy.blocks[0]).toMatchObject({
       name: block.name,
       rest: 45,

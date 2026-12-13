@@ -17,7 +17,7 @@ import { StoreProvider, useStore } from "./Store";
 import { AuthPage } from "../features/auth/AuthPage";
 import { Home } from "../features/home/Home";
 import { Plan } from "../features/calendar/Plan";
-import { NewRoutine, RoutinePage } from "../features/routines/Routines";
+import { NewRoutine, RoutinePage, Routines } from "../features/routines/Routines";
 import { Library } from "../features/exercises/Library";
 import { Detail } from "../features/exercises/Detail";
 import { Custom } from "../features/exercises/Custom";
@@ -69,6 +69,7 @@ function Pages() {
           <Route element={<Shell />}>
             <Route index element={<Home />} />
             <Route path="auth" element={<AuthPage />} />
+            <Route path="routines" element={<Routines />} />
             <Route path="plan" element={<Plan />} />
             <Route path="exercises" element={<Library />} />
             <Route path="exercises/:id" element={<Detail />} />

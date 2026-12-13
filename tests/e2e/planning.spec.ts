@@ -5,6 +5,20 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
 }) => {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
+  const capture = async (name: string) => {
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await test
+      .info()
+      .attach(name, {
+        body: await page.screenshot({ fullPage: true }),
+        contentType: "image/png",
+      });
+  };
+  await page.emulateMedia({ colorScheme: "light" });
   const password = crypto.randomUUID();
   await page.goto("/auth");
   await button("Create an Account").click();
@@ -12,8 +26,23 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await button("Create Account").click();
-  await page.getByRole("link", { name: "New Routine" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Today", exact: true }),
+  ).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link")).toHaveText([
+    "Home",
+    "Plan",
+    "Routines",
+    "Progress",
+  ]);
+  await nav.getByText("Routines").click();
+  await page.getByRole("link", { name: "Create Routine" }).click();
+  await button("Bunny").click();
+  await button("Red").click();
+  await expect(button("Bunny")).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Routine name").fill("Planning Test");
+  await capture("creation-light");
   await button("Create Routine").click();
   await page.getByRole("link", { name: "Add Exercise" }).click();
   await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
@@ -25,10 +54,32 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   await expect(page.getByText(/1 set · 8 reps/i)).toBeVisible();
   await button("Edit Routine").click();
   await expect(page.getByLabel("Repetitions")).toHaveValue("8");
+  await capture("editor-light");
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByText("Routine Details", { exact: true }).click();
+  await page.getByText("Routine Appearance", { exact: true }).click();
+  await capture("appearance-dark-320");
+  await page.context().setOffline(true);
+  await button("Flame").click();
+  await expect(page.locator(".routine-heading .routine-icon")).toHaveAttribute(
+    "aria-label",
+    "Flame, Red",
+  );
+  await page.context().setOffline(false);
+  await page.reload();
+  await expect(page.locator(".routine-heading .routine-icon")).toHaveAttribute(
+    "aria-label",
+    "Flame, Red",
+  );
   await button("Duplicate").click();
   await expect(
     page.getByRole("heading", { name: "Planning Test (copy)" }),
   ).toBeVisible();
+  await expect(page.locator(".routine-heading .routine-icon")).toHaveAttribute(
+    "aria-label",
+    "Flame, Red",
+  );
   await button("Delete Routine").click();
   const confirmation = page.getByRole("dialog", { name: "Delete Routine" });
   await confirmation.getByRole("button", { name: "Cancel" }).click();
@@ -37,7 +88,14 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   ).toBeVisible();
   await button("Delete Routine").click();
   await confirmation.getByRole("button", { name: "Delete Routine" }).click();
-  await expect(page).toHaveURL(/\/plan$/);
+  await expect(page).toHaveURL(/\/routines$/);
+  await expect(page.getByRole("link", { name: /Planning Test/ })).toBeVisible();
+  await capture("routines-dark-320");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await capture("routines-light");
+  await nav.getByText("Plan").click();
+  await expect(page.getByText("Saved Routines")).toHaveCount(0);
   await button("Schedule Workout").click();
   const sheet = page.getByRole("dialog", { name: "Schedule Workout" });
   await sheet
@@ -47,9 +105,16 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   await expect(sheet).toHaveCount(0);
   await expect(button("Start Workout")).toBeVisible();
 
+  await capture("plan-light");
   await page.goto("/settings");
   await button("Legacy").click();
   await expect(button("Legacy")).toHaveAttribute("aria-pressed", "true");
+  await expect(nav.getByRole("link")).toHaveText([
+    "Home",
+    "Plan",
+    "Exercises",
+    "Progress",
+  ]);
   await page.goto("/plan");
   await button("Schedule Workout").click();
   await expect(page.getByLabel("Routine", { exact: true })).toBeVisible();

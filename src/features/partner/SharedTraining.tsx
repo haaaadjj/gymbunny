@@ -1,3 +1,4 @@
+import { RoutineChoice } from "../routines/Appearance";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import { useEffect, useState } from "react";
@@ -258,17 +259,20 @@ export function SharedTraining({
             <>
               <label className="field">
                 Saved routine
-                <select
-                  value={routine}
-                  onChange={(e) => choose(e.target.value)}
-                >
-                  <option value="">Choose a routine</option>
-                  {routines.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.data.name}
-                    </option>
-                  ))}
-                </select>
+                <RoutineChoice row={routines.find((r) => r.id === routine)}>
+                  <select
+                    className="control"
+                    value={routine}
+                    onChange={(e) => choose(e.target.value)}
+                  >
+                    <option value="">Choose a routine</option>
+                    {routines.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.data.name}
+                      </option>
+                    ))}
+                  </select>
+                </RoutineChoice>
               </label>
               <small>
                 Your partner gets a separate copy. Only the name and measurement
