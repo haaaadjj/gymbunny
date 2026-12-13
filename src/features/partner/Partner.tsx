@@ -1,4 +1,11 @@
+import { Glyph } from "../routines/Appearance";
 import { validColor } from "../../lib/theme";
+import { routineIcon } from "../../lib/routineIcons";
+import { Sheet } from "../routines/Sheet";
+import { Ellipsis, Dumbbell, SmilePlus, ChevronDown } from "lucide-react";
+import type { Panel } from "./SharedTraining";
+import "./partner.css";
+
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import {
@@ -25,6 +32,7 @@ type Workout = {
   end: string;
   duration: number;
   routineColor?: string;
+  routineIcon?: string;
   reaction: Reaction | null;
   blocks: { name: string; sets: Values[] }[];
 };
@@ -245,7 +253,7 @@ function shortStamp(value: string) {
     date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
   );
 }
-function elapsedLabel(seconds: number) {
+export function elapsedLabel(seconds: number) {
   const minutes = Math.floor(seconds / 60);
   if (!minutes) return Math.floor(seconds) + " s";
   return minutes < 60
@@ -255,7 +263,10 @@ function elapsedLabel(seconds: number) {
 export function Partner() {
   const { db, act, sync, prefs, confirmAction } = useStore();
   const modern = prefs.interfaceStyle === "modern";
-  const [inboxOpen, setInboxOpen] = useState(false);
+
+  const [panel, open] = useState<Panel>(null);
+  const [all, expand] = useState(false);
+  const [picker, pick] = useState<string | null>(null);
   const [page, setPage] = useState(0),
     [tick, reload] = useState(0),
     [code, setCode] = useState(""),
@@ -286,6 +297,7 @@ export function Partner() {
           item,
           setting,
         });
+        if (["send", "propose", "timezone"].includes(action)) open(null);
         if (action === "accept") sync.retry();
         setFeedback(action === "send" ? "Routine sent." : "");
       } finally {
@@ -321,14 +333,140 @@ export function Partner() {
       setInvite(action === "invite" ? (result ?? "") : "");
       setCode("");
       setPage(0);
+      open(null);
+      expand(false);
+      pick(null);
       if (action !== "invite") await rememberPair(db, result);
       refresh();
     });
     setBusy(false);
   }
+
+  const unread = data
+    ? [...data.alerts, ...data.inbox].filter((n) => !n.seen).length
+    : 0;
+  const notifications = data && (
+    <div className="notification-list">
+      {data.inbox.map((n) => (
+        <div className="panel stack" key={n.id}>
+          <p>
+            {!n.seen && <strong>Unread · </strong>}
+            {n.kind === "routine"
+              ? "Shared routine"
+              : reactions[n.state as Reaction] + " reaction"}{" "}
+            · {n.name}
+          </p>
+          <small>
+            {modern ? shortStamp(n.sent) : new Date(n.sent).toLocaleString()}
+          </small>
+          {n.kind === "routine" &&
+            (n.state === "pending" ? (
+              <div className="row">
+                <button
+                  className="button tonal"
+                  disabled={busy}
+                  onClick={() => void sharedAction("accept", n.id)}
+                >
+                  Accept Routine
+                </button>
+                <button
+                  className="link"
+                  disabled={busy}
+                  onClick={() => void sharedAction("decline", n.id)}
+                >
+                  Decline Routine
+                </button>
+              </div>
+            ) : (
+              <small>{n.state === "accepted" ? "Accepted" : "Declined"}</small>
+            ))}
+          {!n.seen && (
+            <button
+              className="link"
+              disabled={busy}
+              onClick={() => void sharedAction("read", n.id)}
+            >
+              Mark as Read
+            </button>
+          )}
+        </div>
+      ))}
+      {data.alerts.some((a) => !a.seen) && (
+        <button
+          className="link"
+          onClick={() =>
+            void act(async () => {
+              await partnerRpc(db!, "partner_read", {
+                expected_pair: data.pair,
+                workout_ids: data.alerts
+                  .filter((a) => !a.seen)
+                  .map((a) => a.id),
+              });
+              refresh();
+            })
+          }
+        >
+          Mark All as Read
+        </button>
+      )}
+      {data.alerts.map((a) => (
+        <p key={a.id}>
+          {!a.seen && <strong>Unread · </strong>}
+          {a.name} ·{" "}
+          {modern ? shortStamp(a.end) : new Date(a.end).toLocaleString()}
+        </p>
+      ))}
+      {!data.inbox.length && !data.alerts.length && (
+        <p>No notifications yet.</p>
+      )}
+    </div>
+  );
+  const disconnect = (
+    <button
+      className="link danger"
+      disabled={busy}
+      onClick={async () => {
+        open(null);
+        if (
+          await confirmAction(
+            "Disconnect Partner",
+            "Disconnect and end workout sharing for both accounts?",
+          )
+        )
+          void change("disconnect");
+      }}
+    >
+      Disconnect Partner
+    </button>
+  );
   return (
-    <div className="narrow">
-      <Heading title="Gym Partner" />
+    <div className={modern ? "narrow buddy" : "narrow"}>
+      <Heading
+        title="Gym Partner"
+        action={
+          modern &&
+          data &&
+          !error && (
+            <div className="buddy-actions">
+              <button
+                className="icon"
+                aria-label={"Notifications, " + unread + " unread"}
+                onClick={() => open("notifications")}
+              >
+                <Bell size={19} />
+                {unread > 0 && <i />}
+              </button>
+              <button
+                className="icon"
+                aria-label="Partner Settings"
+                onClick={() => open("settings")}
+              >
+                <Ellipsis size={20} />
+              </button>
+            </div>
+          )
+        }
+      />
       {error ? (
         <div className="panel">
           <p>{error}</p>
@@ -392,8 +530,8 @@ export function Partner() {
         </div>
       ) : (
         <>
-          <div className="panel stack">
-            <h2>Today</h2>
+          <div className={modern ? "buddy-pair" : "panel stack"}>
+            {modern ? <div className="buddy-today">Today</div> : <h2>Today</h2>}
             <Member
               name={data.me}
               id={data.meId}
@@ -408,239 +546,224 @@ export function Partner() {
               kg={data.partnerKg}
               completed={data.partnerToday}
             />
-            <h3>Shared Streak</h3>
-            <p>
-              {countLabel(data.current, "day")} current ·{" "}
-              {countLabel(data.longest, "day")} longest
-            </p>
+
+            {modern ? (
+              <div className="buddy-streak">
+                <strong>Shared Streak</strong>
+                <span>{countLabel(data.current, "day")}</span>
+                <small>Best · {countLabel(data.longest, "day")}</small>
+              </div>
+            ) : (
+              <>
+                <h3>Shared Streak</h3>
+                <p>
+                  {countLabel(data.current, "day")} current ·{" "}
+                  {countLabel(data.longest, "day")} longest
+                </p>
+              </>
+            )}
           </div>
           <SharedTraining
+            panel={panel}
+            open={modern ? open : undefined}
+            disconnect={disconnect}
             key={data.pair}
             data={data}
             action={sharedAction}
             busy={busy}
           />
           {feedback && <p role="status">{feedback}</p>}
-          {modern && (
-            <button
-              className="partner-inbox"
-              aria-expanded={inboxOpen}
-              onClick={() => setInboxOpen(!inboxOpen)}
-            >
-              <Bell size={17} /> Notifications{" "}
-              <small>
-                {data.inbox.filter((n) => !n.seen).length +
-                  data.alerts.filter((n) => !n.seen).length}{" "}
-                unread
-              </small>
-            </button>
-          )}
-          {(!modern || inboxOpen) && (
-            <Section title={modern ? "Notification History" : "Notifications"}>
-              <div className="notification-list">
-                {data.inbox.map((n) => (
-                  <div className="panel stack" key={n.id}>
-                    <p>
-                      {!n.seen && <strong>Unread · </strong>}
-                      {n.kind === "routine"
-                        ? "Shared routine"
-                        : reactions[n.state as Reaction] + " reaction"}{" "}
-                      · {n.name}
-                    </p>
-                    <small>
-                      {modern
-                        ? shortStamp(n.sent)
-                        : new Date(n.sent).toLocaleString()}
-                    </small>
-                    {n.kind === "routine" &&
-                      (n.state === "pending" ? (
-                        <div className="row">
-                          <button
-                            className="button tonal"
-                            disabled={busy}
-                            onClick={() => void sharedAction("accept", n.id)}
-                          >
-                            Accept Routine
-                          </button>
-                          <button
-                            className="link"
-                            disabled={busy}
-                            onClick={() => void sharedAction("decline", n.id)}
-                          >
-                            Decline Routine
-                          </button>
-                        </div>
-                      ) : (
-                        <small>
-                          {n.state === "accepted" ? "Accepted" : "Declined"}
-                        </small>
-                      ))}
-                    {!n.seen && (
-                      <button
-                        className="link"
-                        disabled={busy}
-                        onClick={() => void sharedAction("read", n.id)}
-                      >
-                        Mark as Read
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {data.alerts.some((a) => !a.seen) && (
-                  <button
-                    className="link"
-                    onClick={() =>
-                      void act(async () => {
-                        await partnerRpc(db!, "partner_read", {
-                          expected_pair: data.pair,
-                          workout_ids: data.alerts
-                            .filter((a) => !a.seen)
-                            .map((a) => a.id),
-                        });
-                        refresh();
-                      })
-                    }
-                  >
-                    Mark All as Read
-                  </button>
-                )}
-                {data.alerts.map((a) => (
-                  <p key={a.id}>
-                    {!a.seen && <strong>Unread · </strong>}
-                    {a.name} ·{" "}
-                    {modern
-                      ? shortStamp(a.end)
-                      : new Date(a.end).toLocaleString()}
-                  </p>
-                ))}
-                {!data.inbox.length && !data.alerts.length && (
-                  <p>No notifications yet.</p>
-                )}
-              </div>
-            </Section>
+          {modern ? (
+            panel === "notifications" && (
+              <Sheet title="Notification History" close={() => open(null)}>
+                {notifications}
+              </Sheet>
+            )
+          ) : (
+            <Section title="Notifications">{notifications}</Section>
           )}
           <Section
             title={
-              modern ? "Partner Activity" : data.partner + "’s Workout History"
+              modern
+                ? all
+                  ? "Workout History"
+                  : "Recent Activity"
+                : data.partner + "’s Workout History"
+            }
+            action={
+              modern &&
+              (all || data.history.length > 5) && (
+                <button
+                  className="link"
+                  onClick={() => {
+                    setPage(0);
+                    expand(!all);
+                    pick(null);
+                  }}
+                >
+                  {all ? "Show Recent" : "View All"}
+                </button>
+              )
             }
           >
-            <div className="stack">
-              {data.history.map((w) => {
-                const reactionRow = (
-                  <div className="row" aria-label="Workout reactions">
-                    {(Object.keys(reactions) as Reaction[]).map((r) => (
-                      <button
-                        key={r}
-                        className={
-                          "button " + (w.reaction === r ? "" : "tonal")
-                        }
-                        aria-label={r}
-                        aria-pressed={w.reaction === r}
-                        disabled={busy}
-                        onClick={() =>
-                          void sharedAction(
-                            "react",
-                            w.id,
-                            w.reaction === r ? null : r,
-                          )
-                        }
-                      >
-                        {reactions[r]}
-                      </button>
-                    ))}
-                  </div>
-                );
-                const exercises = w.blocks.map((b, i) => (
-                  <div key={i}>
-                    <h3>{b.name}</h3>
-                    <ol>
-                      {b.sets.map((s, j) => (
-                        <li key={j}>
-                          {[
-                            s.kg !== null && s.kg + " kg",
-                            s.reps !== null && s.reps + " reps",
-                            s.seconds !== null && s.seconds + " s",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </li>
+            <div className={modern ? "buddy-feed" : "stack"}>
+              {(modern && !all ? data.history.slice(0, 5) : data.history).map(
+                (w) => {
+                  const reactionRow = (
+                    <div
+                      className="row"
+                      role="group"
+                      onMouseDown={
+                        modern ? (e) => e.preventDefault() : undefined
+                      }
+                      aria-label="Workout reactions"
+                    >
+                      {(Object.keys(reactions) as Reaction[]).map((r) => (
+                        <button
+                          key={r}
+                          className={
+                            "button " + (w.reaction === r ? "" : "tonal")
+                          }
+                          aria-label={r}
+                          aria-pressed={w.reaction === r}
+                          disabled={busy}
+                          onClick={() => {
+                            pick(null);
+                            void sharedAction(
+                              "react",
+                              w.id,
+                              w.reaction === r ? null : r,
+                            );
+                          }}
+                        >
+                          {reactions[r]}
+                        </button>
                       ))}
-                    </ol>
-                  </div>
-                ));
-                if (modern)
-                  return (
-                    <article className="activity-item" key={w.id}>
-                      <details>
-                        <DisclosureTitle>
-                          <span className="activity-summary">
-                            <i
-                              aria-hidden="true"
-                              style={{
-                                background:
-                                  w.routineColor && validColor(w.routineColor)
-                                    ? w.routineColor
-                                    : undefined,
-                              }}
-                            />
+                    </div>
+                  );
+                  const exercises = w.blocks.map((b, i) => (
+                    <div key={i}>
+                      <h3>{b.name}</h3>
+                      <ol>
+                        {b.sets.map((s, j) => (
+                          <li key={j}>
+                            {[
+                              s.kg !== null && s.kg + " kg",
+                              s.reps !== null && s.reps + " reps",
+                              s.seconds !== null && s.seconds + " s",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ));
+
+                  if (modern)
+                    return (
+                      <article key={w.id} className="buddy-workout">
+                        <details>
+                          <summary>
+                            {w.routineColor && validColor(w.routineColor) ? (
+                              <Glyph
+                                icon={
+                                  w.routineIcon
+                                    ? routineIcon(w.routineIcon)
+                                    : "dumbbell"
+                                }
+                                color={w.routineColor}
+                              />
+                            ) : (
+                              <span className="buddy-glyph">
+                                <Dumbbell size={18} />
+                              </span>
+                            )}
                             <span>
                               <strong>{w.name}</strong>
                               <small>{shortStamp(w.end)}</small>
+                              <small>{elapsedLabel(w.duration)}</small>
                             </span>
-                            <small>{elapsedLabel(w.duration)}</small>
-                          </span>
-                        </DisclosureTitle>
-                        {exercises}
-                      </details>
+                            <ChevronDown size={16} />
+                          </summary>
+                          <div className="buddy-sets">
+                            {exercises.length ? (
+                              exercises
+                            ) : (
+                              <small>No completed sets.</small>
+                            )}
+                          </div>
+                        </details>
+                        <div
+                          className="buddy-react"
+                          onBlur={(e) => {
+                            if (!e.currentTarget.contains(e.relatedTarget))
+                              pick(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Escape") {
+                              pick(null);
+                              e.currentTarget.querySelector("button")?.focus();
+                            }
+                          }}
+                        >
+                          <button
+                            aria-expanded={picker === w.id}
+                            aria-label={
+                              "React to " +
+                              w.name +
+                              (w.reaction ? ", " + w.reaction : "")
+                            }
+                            onClick={(e) => {
+                              e.currentTarget.focus();
+                              pick(picker === w.id ? null : w.id);
+                            }}
+                          >
+                            {w.reaction ? (
+                              reactions[w.reaction]
+                            ) : (
+                              <SmilePlus size={20} />
+                            )}
+                          </button>
+                          {picker === w.id && reactionRow}
+                        </div>
+                      </article>
+                    );
+                  return (
+                    <details className="panel" key={w.id}>
+                      <DisclosureTitle>
+                        {w.name} · {new Date(w.end).toLocaleString()}
+                      </DisclosureTitle>
+                      <p>
+                        {Math.floor(w.duration / 60)} min{" "}
+                        {Math.floor(w.duration % 60)} s
+                      </p>
                       {reactionRow}
-                    </article>
+                      {exercises}
+                    </details>
                   );
-                return (
-                  <details className="panel" key={w.id}>
-                    <DisclosureTitle>
-                      {w.name} · {new Date(w.end).toLocaleString()}
-                    </DisclosureTitle>
-                    <p>
-                      {Math.floor(w.duration / 60)} min{" "}
-                      {Math.floor(w.duration % 60)} s
-                    </p>
-                    {reactionRow}
-                    {exercises}
-                  </details>
-                );
-              })}
+                },
+              )}
               {!data.history.length && (
                 <p>No completed workouts on this page.</p>
               )}
-              <div className="row">
-                {page > 0 && (
-                  <button className="link" onClick={() => setPage(page - 1)}>
-                    Previous
-                  </button>
-                )}
-                {data.history.length === 20 && (
-                  <button className="link" onClick={() => setPage(page + 1)}>
-                    Next
-                  </button>
-                )}
-              </div>
+              {(!modern || all) && (
+                <div className="row">
+                  {page > 0 && (
+                    <button className="link" onClick={() => setPage(page - 1)}>
+                      Previous
+                    </button>
+                  )}
+                  {data.history.length === 20 && (
+                    <button className="link" onClick={() => setPage(page + 1)}>
+                      Next
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </Section>
-          <button
-            className="link danger"
-            disabled={busy}
-            onClick={async () => {
-              if (
-                await confirmAction(
-                  "Disconnect Partner",
-                  "Disconnect and end workout sharing for both accounts?",
-                )
-              )
-                void change("disconnect");
-            }}
-          >
-            Disconnect Partner
-          </button>
+          {!modern && disconnect}
         </>
       )}
     </div>

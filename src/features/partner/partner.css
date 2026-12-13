@@ -1,0 +1,299 @@
+[data-interface-style="modern"] .buddy {
+  overflow-wrap: anywhere;
+  --inset: 16px;
+  .heading {
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .heading h1 {
+    font-size: clamp(1.32rem, 6.6vw, 1.8rem);
+    letter-spacing: -0.04em;
+  }
+  .buddy-actions,
+  .buddy-streak,
+  .partner-share,
+  .buddy-status,
+  .buddy-react button,
+  .buddy-face,
+  .buddy-glyph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .buddy-actions {
+    gap: 4px;
+    margin-left: auto;
+  }
+  .buddy-actions button {
+    position: relative;
+    background: var(--surface);
+    width: 44px;
+    height: 44px;
+  }
+  .buddy-actions i {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-ink);
+    border: 2px solid var(--surface);
+  }
+  .buddy-pair,
+  .buddy-feed,
+  .partner-share {
+    background: var(--surface);
+    border-radius: var(--card-radius);
+  }
+  .buddy-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    text-align: center;
+    padding: 14px var(--inset) 12px;
+    row-gap: 10px;
+  }
+  .buddy-today,
+  .buddy-streak {
+    grid-column: 1/-1;
+  }
+  .buddy-today {
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .buddy-person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding-inline: 4px;
+    min-width: 0;
+  }
+  .buddy-person strong {
+    max-width: 100%;
+    font-size: 0.96rem;
+  }
+  .buddy-face {
+    height: 54px;
+    width: 54px;
+    border-radius: 50%;
+    background: var(--sub);
+    color: var(--muted);
+    margin: 3px 0 5px;
+  }
+  .buddy-face[data-complete="true"] {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+  .buddy-face .partner-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  small {
+    color: var(--muted);
+    font-size: 0.81rem;
+    line-height: 1.35;
+  }
+  .buddy-status {
+    gap: 3px;
+    margin-top: auto;
+    padding-top: 3px;
+  }
+  .buddy-status[data-complete="true"] {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .buddy-streak {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 0.84rem;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .buddy-streak small {
+    margin-left: auto;
+  }
+  .section {
+    margin-top: 10px;
+  }
+  .section-title {
+    min-height: 44px;
+    margin: 0 0 4px;
+  }
+  .section-title h2 {
+    font-size: 1.1rem;
+  }
+  .link {
+    text-decoration: none;
+  }
+  .section > .panel.stack {
+    gap: 11px;
+  }
+  .spread {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    gap: 8px;
+  }
+  .spread span {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .spread svg {
+    color: var(--accent-ink);
+  }
+  progress {
+    display: block;
+    width: 100%;
+    border: 0;
+    margin: 6px 0 0;
+    appearance: none;
+    background: var(--sub);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    background: var(--sub);
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent-ink);
+    border-radius: 8px;
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent-ink);
+  }
+  .partner-share {
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+    min-height: 46px;
+    font-size: 0.94rem;
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .buddy-feed {
+    padding: 0 var(--inset);
+  }
+  .buddy-feed > p {
+    padding: 16px 0;
+  }
+  .buddy-workout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: start;
+  }
+  .buddy-workout + .buddy-workout {
+    border-top: 1px solid var(--border);
+  }
+  .buddy-workout summary {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 10px;
+    min-height: 76px;
+    padding: 10px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .buddy-workout summary > svg {
+    color: var(--muted);
+  }
+  .buddy-workout details[open] summary > svg {
+    transform: rotate(180deg);
+  }
+  .buddy-workout strong,
+  .buddy-workout small {
+    display: block;
+  }
+  .buddy-workout strong {
+    font-size: 0.96rem;
+    line-height: 1.4;
+  }
+  .buddy-glyph {
+    height: 36px;
+    border-radius: 10px;
+    background: var(--sub);
+    color: var(--muted);
+  }
+  .buddy-sets {
+    font-size: 0.88rem;
+    padding: 0 0 12px;
+  }
+  .buddy-sets h3 {
+    font-size: 0.9rem;
+    margin: 6px 0 2px;
+  }
+  .buddy-sets ol {
+    list-style: decimal;
+    padding-left: 20px;
+    color: var(--muted);
+  }
+  .buddy-react {
+    position: relative;
+    margin-top: 16px;
+  }
+  .buddy-react button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 18px;
+    border-radius: 50%;
+  }
+  .buddy-react [role="group"] {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    z-index: 3;
+    background: var(--surface);
+    box-shadow: 0 5px 24px #0003;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    gap: 4px;
+    padding: 5px;
+    display: flex;
+    flex-wrap: nowrap;
+    width: max-content;
+  }
+  .buddy-react [role="group"] button {
+    background: transparent;
+    border: none;
+  }
+  .buddy-react button[aria-pressed="true"] {
+    background: var(--sub);
+    outline: 2px solid var(--accent-ink);
+  }
+  .plan-body > .panel {
+    padding: 0;
+  }
+  .plan-body > .danger {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 4px;
+  }
+  .notification-list {
+    display: grid;
+    gap: 10px;
+  }
+  @media (max-width: 360px) {
+    --inset: 12px;
+    .buddy-workout summary {
+      gap: 7px;
+    }
+    .buddy-streak {
+      gap: 5px;
+      font-size: 0.8rem;
+    }
+  }
+}

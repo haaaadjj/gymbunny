@@ -58,7 +58,7 @@ const icons: Record<RoutineIcon, [LucideIcon, string]> = {
   sun: [Sun, "Sun"],
 };
 
-function Glyph({ icon, color }: { icon?: RoutineIcon; color: string }) {
+export function Glyph({ icon, color }: { icon?: RoutineIcon; color: string }) {
   const [Icon, label] = icons[routineIcon(icon)];
   return (
     <span
