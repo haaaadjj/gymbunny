@@ -26,12 +26,15 @@ test("completed routine colors identify one workout day on Home and Plan in both
   for (const color of ["Blue", "Red"]) {
     await page.goto("/routine/new");
     await page.getByLabel("Routine name").fill(color + " Day");
+    await button("Routine Appearance").click();
     await button(color).click();
+    await button("Done").click();
     await button("Create Routine").click();
     await page.getByRole("link", { name: "Add Exercise" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
     await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
     await button("Add Exercise").click();
+    await button("Save").click();
     await button("Start Workout").click();
     await button("Complete Set 1").click();
     await expect(button("Complete Set 1")).toHaveAttribute(

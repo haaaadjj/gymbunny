@@ -105,7 +105,7 @@ Branch `feat/weekly-consistency` started from the verified main commit `bb1ae1e`
 
 Routine colors are optional on existing records. Sessions snapshot their routine color when started. Older linked sessions use a stable routine-ID color and Quick Workouts use neutral graphite. Home, calendar and history share these rules.
 
-Before a production release, apply `202612020001_weekly_consistency.sql` through the existing deliberate migration workflow. It preserves fields omitted by older clients and rejects snapshot changes or dropped goal weeks. No bulk backfill is needed. Revision conflicts still require explicit resolution. Personal goals from different weeks are combined, accepted server values win overlapping current or historical weeks, and the user's conflict choice governs overlapping future weeks.
+Production recorded `20261213023254_weekly_consistency.sql` followed by `20261213023312_routine_icons.sql` on December 13, 2026. The weekly migration preserves fields omitted by older clients and rejects snapshot changes or dropped goal weeks. No bulk backfill is needed. Revision conflicts still require explicit resolution. Personal goals from different weeks are combined, accepted server values win overlapping current or historical weeks, and the user's conflict choice governs overlapping future weeks.
 
 The production build, typecheck, lint and 46 unit/integration checks passed. The local PostgreSQL RPC test covers old-client updates, retry receipts, stale revisions, rollback and a fresh-device download. Migration testing used disposable local databases.
 

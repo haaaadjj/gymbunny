@@ -28,9 +28,12 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
       .click();
     await button("Add Exercise").click();
   }
-  const bench = page.locator("article").first();
+  await page.getByRole("button", { name: /^Edit Barbell Bench Press/ }).click();
+  const bench = page.getByRole("dialog");
   await bench.getByLabel("Weight (kg)", { exact: true }).fill("40");
   await bench.getByLabel("Repetitions").fill("12");
+  await button("Done").click();
+  await button("Save").click();
   await button("Start Workout").click();
   await expect(page.getByRole("progressbar")).toHaveJSProperty("value", 0);
   await expect(button("Previous Exercise")).toHaveCount(0);

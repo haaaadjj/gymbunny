@@ -1,3 +1,4 @@
+import { changeDraft } from "../routines/planEditor";
 import { RoutineChoice } from "../routines/Appearance";
 import { useState } from "react";
 import {
@@ -120,7 +121,16 @@ export function Detail() {
                     const db = s.requireAccount(),
                       row = targets.find((r) => r.key === dest);
                     if (!db || !row) return;
-                    if (row.kind === "routine")
+                    if (
+                      row.kind === "routine" &&
+                      params.get("draft") === row.id &&
+                      s.prefs.interfaceStyle === "modern"
+                    )
+                      await changeDraft(db, row, (plan) => ({
+                        ...plan,
+                        blocks: [...plan.blocks, newBlock(ex)],
+                      }));
+                    else if (row.kind === "routine")
                       await edit(db, "routine", row.id, (old) => ({
                         ...old!,
                         blocks: [...old!.blocks, newBlock(ex)],
