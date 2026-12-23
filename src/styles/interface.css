@@ -1575,3 +1575,9 @@ html:has(.plan-sheet[open]), body:has(.plan-sheet[open]) { overflow: hidden; }
   .session-block button:not(:first-child) { display:grid; place-items:center; }
   .focus-session .plan-body .stack { min-width:0; }
 }
+[data-interface-style="modern"] {
+  .progress-plot { min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+  .progress-history .item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; padding:12px; gap:10px; align-items:center; overflow-wrap:anywhere; }
+  .progress-history .item + .item { border-top:1px solid var(--border); }
+  select[aria-label="Date range for both charts"] { width:auto; min-height:44px; }
+}

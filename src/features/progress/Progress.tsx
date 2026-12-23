@@ -1,3 +1,6 @@
+import { ModernCharts } from "./ModernCharts";
+import { prettyDate } from "../../lib/dates";
+import { ChevronRight } from "lucide-react";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import { NotifyPartner } from "../partner/Partner";
@@ -26,6 +29,8 @@ export default function Progress() {
     [which, choose] = useState(""),
     [measure, metric] = useState(""),
     [range, filter] = useState(30);
+  const [all, expand] = useState(false),
+    modern = s.prefs.interfaceStyle === "modern";
   const rows = activeRows(s.rows, "session")
     .filter((r) => r.data.state === "finished")
     .sort((a, b) => b.data.end!.localeCompare(a.data.end!));
@@ -34,15 +39,17 @@ export default function Progress() {
     localDate(),
     s.prefs.weeklyGoals ?? [],
   );
-  const blocks = [
-    ...new Map(
-      rows.flatMap((r) =>
-        r.data.blocks
-          .filter((b) => b.sets.some((t) => t.done))
-          .map((b) => [b.exerciseId, b] as const),
-      ),
-    ).values(),
-  ];
+  const blocks = modern
+    ? []
+    : [
+        ...new Map(
+          rows.flatMap((r) =>
+            r.data.blocks
+              .filter((b) => b.sets.some((t) => t.done))
+              .map((b) => [b.exerciseId, b] as const),
+          ),
+        ).values(),
+      ];
   const ex = blocks.find((b) => b.exerciseId === which);
   const metrics = !ex
     ? ["Workouts"]
@@ -60,14 +67,18 @@ export default function Progress() {
         : ["Heaviest Set", "Assistance"].includes(m)
           ? s.prefs.unit
           : m.toLowerCase();
-  const data = series(
-    rows
-      .filter((r) => !range || r.data.day! >= moveDay(localDate(), 1 - range))
-      .map((r) => r.data),
-    which,
-    m,
-    s.prefs.unit,
-  );
+  const data = modern
+    ? []
+    : series(
+        rows
+          .filter(
+            (r) => !range || r.data.day! >= moveDay(localDate(), 1 - range),
+          )
+          .map((r) => r.data),
+        which,
+        m,
+        s.prefs.unit,
+      );
   return (
     <>
       <Heading title="Training Progress" overline="Progress" />
@@ -75,8 +86,12 @@ export default function Progress() {
       <div className="metrics">
         {[
           [rows.length, "Workouts"],
-          [st.current, "Current Weekly Streak · Weeks"],
-          [st.longest, "Longest Weekly Streak · Weeks"],
+          modern
+            ? [countLabel(st.current, "week"), "Current streak"]
+            : [st.current, "Current Weekly Streak · Weeks"],
+          modern
+            ? [countLabel(st.longest, "week"), "Best streak"]
+            : [st.longest, "Longest Weekly Streak · Weeks"],
         ].map(([v, k]) => (
           <div className="card" key={k}>
             <h2>{v}</h2>
@@ -84,103 +99,121 @@ export default function Progress() {
           </div>
         ))}
       </div>
-      {rows.length > 0 && (
-        <Section title="Progression">
-          <div className="panel stack">
-            <OptionalDetails
-              collapse={s.prefs.interfaceStyle === "modern"}
-              title="Chart Settings"
-            >
-              <div className="cols">
+      {modern ? (
+        <ModernCharts
+          sessions={rows.map((r) => r.data)}
+          today={localDate()}
+          unit={s.prefs.unit}
+        />
+      ) : (
+        rows.length > 0 && (
+          <Section title="Progression">
+            <div className="panel stack">
+              <OptionalDetails
+                collapse={s.prefs.interfaceStyle === "modern"}
+                title="Chart Settings"
+              >
+                <div className="cols">
+                  <label className="field">
+                    Exercise
+                    <select
+                      value={which}
+                      onChange={(e) => choose(e.target.value)}
+                    >
+                      <option value="">Workout count</option>
+                      {blocks.map((b) => (
+                        <option key={b.exerciseId} value={b.exerciseId}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    Date range
+                    <select
+                      value={range}
+                      onChange={(e) => filter(Number(e.target.value))}
+                    >
+                      {[7, 30, 90, 0].map((n) => (
+                        <option key={n} value={n}>
+                          {n ? countLabel(n, "day") : "All time"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
                 <label className="field">
-                  Exercise
-                  <select
-                    value={which}
-                    onChange={(e) => choose(e.target.value)}
-                  >
-                    <option value="">Workout count</option>
-                    {blocks.map((b) => (
-                      <option key={b.exerciseId} value={b.exerciseId}>
-                        {b.name}
-                      </option>
+                  Measurement
+                  <select value={m} onChange={(e) => metric(e.target.value)}>
+                    {metrics.map((x) => (
+                      <option key={x}>{x}</option>
                     ))}
                   </select>
                 </label>
-                <label className="field">
-                  Date range
-                  <select
-                    value={range}
-                    onChange={(e) => filter(Number(e.target.value))}
-                  >
-                    {[7, 30, 90, 0].map((n) => (
-                      <option key={n} value={n}>
-                        {n ? countLabel(n, "day") : "All time"}
-                      </option>
+              </OptionalDetails>
+              <h3>
+                {m} · {unit}
+              </h3>
+              {data.length ? (
+                <>
+                  <ResponsiveContainer width="100%" height={200}>
+                    <LineChart data={data} margin={{ right: 18 }}>
+                      <CartesianGrid vertical={false} stroke="var(--border)" />
+                      <XAxis
+                        stroke="var(--muted)"
+                        dataKey="day"
+                        tickFormatter={(d) => String(d).slice(5)}
+                      />
+                      <YAxis stroke="var(--muted)" width={45} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "var(--surface)",
+                          borderColor: "var(--border)",
+                          color: "var(--text)",
+                        }}
+                        itemStyle={{ color: "var(--accent-ink)" }}
+                        cursor={{ stroke: "var(--accent-ink)" }}
+                      />
+                      <Line
+                        type="linear"
+                        dataKey="value"
+                        name={unit}
+                        stroke="var(--accent-ink)"
+                        strokeWidth={3}
+                        isAnimationActive={false}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                  <details>
+                    <DisclosureTitle>Chart Values</DisclosureTitle>
+                    {data.map((p) => (
+                      <p key={p.day}>
+                        {p.day} · {p.value} {unit}
+                      </p>
                     ))}
-                  </select>
-                </label>
-              </div>
-              <label className="field">
-                Measurement
-                <select value={m} onChange={(e) => metric(e.target.value)}>
-                  {metrics.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
-            </OptionalDetails>
-            <h3>
-              {m} · {unit}
-            </h3>
-            {data.length ? (
-              <>
-                <ResponsiveContainer width="100%" height={200}>
-                  <LineChart data={data} margin={{ right: 18 }}>
-                    <CartesianGrid vertical={false} stroke="var(--border)" />
-                    <XAxis
-                      stroke="var(--muted)"
-                      dataKey="day"
-                      tickFormatter={(d) => String(d).slice(5)}
-                    />
-                    <YAxis stroke="var(--muted)" width={45} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "var(--surface)",
-                        borderColor: "var(--border)",
-                        color: "var(--text)",
-                      }}
-                      itemStyle={{ color: "var(--accent-ink)" }}
-                      cursor={{ stroke: "var(--accent-ink)" }}
-                    />
-                    <Line
-                      type="linear"
-                      dataKey="value"
-                      name={unit}
-                      stroke="var(--accent-ink)"
-                      strokeWidth={3}
-                      isAnimationActive={false}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-                <details>
-                  <DisclosureTitle>Chart Values</DisclosureTitle>
-                  {data.map((p) => (
-                    <p key={p.day}>
-                      {p.day} · {p.value} {unit}
-                    </p>
-                  ))}
-                </details>
-              </>
-            ) : (
-              <p>No completed sets in this range.</p>
-            )}
-          </div>
-        </Section>
+                  </details>
+                </>
+              ) : (
+                <p>No completed sets in this range.</p>
+              )}
+            </div>
+          </Section>
+        )
       )}
-      <Section title="Workout History">
+      <Section
+        title="Workout History"
+        action={
+          modern &&
+          rows.length > 5 && (
+            <button className="link" onClick={() => expand(!all)}>
+              {all ? "Show Recent" : "View All"}
+            </button>
+          )
+        }
+      >
         {rows.length ? (
-          <div className="list">
-            {rows.map((r) => (
+          <div className={modern ? "list progress-history" : "list"}>
+            {(modern && !all ? rows.slice(0, 5) : rows).map((r) => (
               <Link className="item" key={r.id} to={"/workout/" + r.id}>
                 <span
                   className="history-color"
@@ -196,7 +229,10 @@ export default function Progress() {
                 <div>
                   <strong>{r.data.name}</strong>
                   <small>
-                    {r.data.day} ·{" "}
+                    {modern
+                      ? prettyDate(r.data.day!, { dateStyle: "medium" })
+                      : r.data.day}{" "}
+                    ·{" "}
                     {countLabel(
                       r.data.blocks.reduce(
                         (n, b) => n + b.sets.filter((t) => t.done).length,
@@ -206,6 +242,7 @@ export default function Progress() {
                     )}
                   </small>
                 </div>
+                {modern && <ChevronRight size={16} />}
               </Link>
             ))}
           </div>

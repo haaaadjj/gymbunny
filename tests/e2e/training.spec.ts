@@ -219,7 +219,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await other.getByText("Chart Settings", { exact: true }).click();
+  await other.getByRole("button", { name: "Chart Settings" }).click();
   await expect(other.getByLabel("Measurement")).toBeVisible();
   await other.goto("/settings");
   await expect(other.getByRole("button", { name: "Sign Out" })).toBeVisible();
