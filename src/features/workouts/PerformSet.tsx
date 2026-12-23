@@ -53,6 +53,7 @@ export function Stepper({
 }
 export function PerformSet({
   compact,
+  isNext,
   block,
   set,
   index,
@@ -62,6 +63,7 @@ export function PerformSet({
   remove,
 }: {
   compact: boolean;
+  isNext?: boolean;
   block: Block;
   set: WorkoutSet;
   index: number;
@@ -132,11 +134,8 @@ export function PerformSet({
   return (
     <div
       className="set-row stack"
-      data-next={
-        (compact &&
-          block.sets.find((t) => !t.done && !t.skipped)?.id === set.id) ||
-        undefined
-      }
+      data-next={(compact && isNext) || undefined}
+      data-result={compact ? status : undefined}
     >
       {compact ? (
         <>
@@ -144,6 +143,9 @@ export function PerformSet({
           <button
             className="tracker-values"
             aria-label={"Edit Set " + (index + 1) + " Values"}
+            aria-description={
+              status + " · " + (set.done ? actualText : targetText)
+            }
             onClick={() => setEditing(true)}
           >
             {weight !== null && (

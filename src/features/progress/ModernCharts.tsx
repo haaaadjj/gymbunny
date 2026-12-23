@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -11,11 +11,12 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
-import { SlidersHorizontal } from "lucide-react";
+import { Table2, SlidersHorizontal } from "lucide-react";
 import type { Session } from "../../lib/model";
 import { prettyDate, moveDay } from "../../lib/dates";
+import { mondayOf } from "./weekly";
 import { countLabel } from "../../lib/count";
-import { Section, DisclosureTitle } from "../../components/UI";
+import { Section } from "../../components/UI";
 import { Sheet } from "../routines/Sheet";
 import { weeks, progression, measurements, logged } from "./activity";
 
@@ -38,17 +39,55 @@ export function ModernCharts({
   today: string;
   unit: "kg" | "lb";
 }) {
-  const [range, setRange] = useState(30),
+  const [range, setRange] = useState(4),
     [which, choose] = useState(""),
     [measure, setMeasure] = useState(""),
-    [settings, show] = useState(false);
-  const history = sessions.filter((s) => s.day && s.day <= today);
-  const activity = weeks(history, today, range);
-  const blocks = history
-    .flatMap((s) => s.blocks)
-    .filter((b) => logged(b).length);
-  const options = [...new Set(blocks.map((b) => b.exerciseId))].map((id) =>
-    blocks.find((b) => b.exerciseId === id)!,
+    [settings, show] = useState(""),
+    [query, search] = useState("");
+  const first = range ? moveDay(mondayOf(today), -7 * (range - 1)) : "";
+  const days = range
+    ? Math.round((Date.parse(today) - Date.parse(first)) / 86400000) + 1
+    : 0;
+  const history = useMemo(
+    () => sessions.filter((s) => s.day && s.day <= today),
+    [sessions, today],
+  );
+  const activity = useMemo(
+    () => weeks(history, today, days),
+    [history, today, days],
+  );
+  const options = useMemo(() => {
+    const seen = new Set<string>();
+    return history
+      .flatMap((s) => s.blocks)
+      .filter((b) => {
+        if (seen.has(b.exerciseId) || !logged(b).length) return false;
+        seen.add(b.exerciseId);
+        return true;
+      });
+  }, [history]);
+  const matches = options.filter((b) =>
+    b.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const ranges = (
+    <fieldset className="range-options">
+      <legend>Both charts</legend>
+      {[4, 12, 26, 0].map((n) => (
+        <button
+          key={n}
+          className="button tonal"
+          aria-pressed={range === n}
+          onClick={() => setRange(n)}
+        >
+          {n ? n + " weeks" : "All time"}
+        </button>
+      ))}
+    </fieldset>
+  );
+  const inspect = (name: string) => (
+    <button className="icon" aria-label={name} onClick={() => show(name)}>
+      <Table2 size={18} />
+    </button>
   );
   const block = options.find((b) => b.exerciseId === which) ?? options[0];
   const metrics = block ? measurements(block.type) : [];
@@ -61,14 +100,18 @@ export function ModernCharts({
         : metric === "Volume"
           ? unit + "·reps"
           : unit;
-  const points = block
-    ? progression(
-        history.filter((s) => !range || s.day! >= moveDay(today, 1 - range)),
-        block,
-        metric,
-        unit,
-      )
-    : [];
+  const points = useMemo(
+    () =>
+      block
+        ? progression(
+            history.filter((s) => s.day! >= first),
+            block,
+            metric,
+            unit,
+          )
+        : [],
+    [history, first, block, metric, unit],
+  );
   const label =
     metric === "Heaviest Set" && block?.type === "weighted_bodyweight"
       ? "Added weight"
@@ -78,26 +121,24 @@ export function ModernCharts({
   return (
     <>
       <Section
-        title="Workout days"
+        title="Weekly consistency"
         action={
-          <select
-            aria-label="Date range for both charts"
-            value={range}
-            onChange={(e) => setRange(Number(e.target.value))}
-          >
-            {[7, 30, 90, 0].map((n) => (
-              <option key={n} value={n}>
-                {n ? countLabel(n, "day") : "All time"}
-              </option>
-            ))}
-          </select>
+          <button className="link" onClick={() => show("Date range")}>
+            {range ? range + " weeks" : "All time"}{" "}
+            <SlidersHorizontal size={16} />
+          </button>
         }
       >
         <div className="panel stack progress-plot">
-          <small>
-            Weeks starting Monday · Current week so far ·{" "}
-            {countLabel(activity.at(-1)!.days, "day")}
-          </small>
+          <div className="spread">
+            <div>
+              <strong>Workout days</strong>
+              <small>
+                This week so far · {countLabel(activity.at(-1)!.days, "day")}
+              </small>
+            </div>
+            {inspect("Weekly activity")}
+          </div>
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={activity} margin={{ right: 14 }}>
               <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -142,24 +183,41 @@ export function ModernCharts({
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <details>
-            <DisclosureTitle>Weekly values</DisclosureTitle>
-            {activity.map((w) => (
-              <p key={w.day}>
-                {period(w)} · {countLabel(w.days, "day")}
-              </p>
-            ))}
-          </details>
+          {settings === "Date range" && (
+            <Sheet title={settings} close={() => show("")}>
+              {ranges}
+            </Sheet>
+          )}
+          {settings === "Weekly activity" && (
+            <Sheet title={settings} close={() => show("")}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Week</th>
+                    <th>Days</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {activity.map((w) => (
+                    <tr key={w.day}>
+                      <td>{period(w)}</td>
+                      <td>{w.days}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Sheet>
+          )}
         </div>
       </Section>
       <Section
-        title="Exercise Progression"
+        title="Exercise progression"
         action={
           block && (
             <button
               className="icon"
               aria-label="Chart Settings"
-              onClick={() => show(true)}
+              onClick={() => show("Chart Settings")}
             >
               <SlidersHorizontal size={18} />
             </button>
@@ -171,28 +229,32 @@ export function ModernCharts({
             <p>Log a set and finish a workout to track an exercise.</p>
           ) : (
             <>
-              <h3>{block.name}</h3>
-              <strong>
-                {label} · {suffix}
-              </strong>
-              <small>
-                {metric === "Volume"
-                  ? "Daily sum of load × reps"
-                  : metric === "Assistance"
-                    ? "Lowest assistance each day"
-                    : "Highest recorded set each day"}
-                . Includes partial results. Skipped and unfinished sets
-                excluded.
-              </small>
+              <button
+                className="pref-row"
+                onClick={() => {
+                  search("");
+                  show("Choose exercise");
+                }}
+              >
+                {block.name}
+                <small>Change</small>
+              </button>
+              <div className="spread">
+                <div>
+                  <strong>
+                    {points.length ? points.at(-1)!.value + " " + suffix : "—"}
+                  </strong>
+                  <small>
+                    {label}
+                    {points.length ? " · " + full(points.at(-1)!.day) : ""}
+                  </small>
+                </div>
+                {points.length > 0 && inspect("Exercise data")}
+              </div>
               {points.length < 2 ? (
                 <p>
                   {points.length
-                    ? full(points[0].day) +
-                      " · " +
-                      points[0].value +
-                      " " +
-                      suffix +
-                      ". Log another day to see a trend."
+                    ? "Log another day to see a trend."
                     : "No recorded sets in this range. Try a longer range."}
                 </p>
               ) : (
@@ -211,6 +273,7 @@ export function ModernCharts({
                         stroke="var(--muted)"
                       />
                       <YAxis
+                        domain={["auto", "auto"]}
                         width={54}
                         allowDecimals={
                           metric !== "Reps" && metric !== "Seconds"
@@ -233,34 +296,71 @@ export function ModernCharts({
                       />
                     </LineChart>
                   </ResponsiveContainer>
-                  <details>
-                    <DisclosureTitle>Chart Values</DisclosureTitle>
-                    {points.map((p) => (
-                      <p key={p.day}>
-                        {full(p.day)} · {p.value} {suffix}
-                      </p>
-                    ))}
-                  </details>
                 </>
               )}
-              {settings && (
-                <Sheet title="Chart Settings" close={() => show(false)}>
-                  <label className="field">
-                    Exercise
-                    <select
-                      value={block.exerciseId}
-                      onChange={(e) => {
-                        choose(e.target.value);
+              {settings === "Exercise data" && (
+                <Sheet title={settings} close={() => show("")}>
+                  {" "}
+                  <small>
+                    {metric === "Volume"
+                      ? "Daily sum of load × reps"
+                      : metric === "Assistance"
+                        ? "Lowest assistance each day"
+                        : "Highest recorded set each day"}
+                    . Includes partial results. Skipped and unfinished sets
+                    excluded.
+                  </small>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>
+                          {label} ({suffix})
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {points.map((p) => (
+                        <tr key={p.day}>
+                          <td>{full(p.day)}</td>
+                          <td>{p.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </Sheet>
+              )}
+              {settings === "Choose exercise" && (
+                <Sheet title={settings} close={() => show("")}>
+                  <label className="search">
+                    <input
+                      type="search"
+                      placeholder="Search exercises"
+                      aria-label="Search exercises"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                  </label>
+                  {matches.length === 0 && <p>No matching exercises.</p>}
+                  {matches.map((b) => (
+                    <button
+                      key={b.exerciseId}
+                      className="pref-row"
+                      aria-pressed={b === block}
+                      onClick={() => {
+                        choose(b.exerciseId);
                         setMeasure("");
+                        show("");
                       }}
                     >
-                      {options.map((b) => (
-                        <option key={b.exerciseId} value={b.exerciseId}>
-                          {b.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                      {b.name}
+                    </button>
+                  ))}
+                </Sheet>
+              )}
+              {settings === "Chart Settings" && (
+                <Sheet title={settings} close={() => show("")}>
+                  {ranges}
                   <label className="field">
                     Measurement
                     <select

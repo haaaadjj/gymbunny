@@ -30,7 +30,8 @@ test("completed routine colors identify one workout day on Home and Plan in both
     await button(color).click();
     await button("Done").click();
     await button("Create Routine").click();
-    await page.getByRole("link", { name: "Add Exercise" }).click();
+    await page.getByRole("button", { name: "Add Exercise" }).click();
+    await page.getByRole("link", { name: "Open Exercise Library" }).click();
     await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
     await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
     await button("Add Exercise").click();
@@ -43,14 +44,13 @@ test("completed routine colors identify one workout day on Home and Plan in both
     );
     await button("Finish Workout").click();
     await button("Keep Current Routine").click();
-    await expect(
-      page.getByRole("heading", { name: "Training Progress" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
   }
   await page.setViewportSize({ width: 320, height: 700 });
   for (const style of ["Modern", "Legacy"]) {
     await page.goto("/settings");
     await expect(button("Sign Out")).toBeVisible();
+    await page.goto("/settings#appearance");
     await button(style).click();
     await expect(button(style)).toHaveAttribute("aria-pressed", "true");
     for (const theme of ["light", "dark"]) {
@@ -58,10 +58,15 @@ test("completed routine colors identify one workout day on Home and Plan in both
       await expect(page.locator("html")).toHaveAttribute("data-mode", theme);
       await page.getByRole("link", { name: "Home", exact: true }).click();
       await expect(
-        page.getByText("1-Week Streak", { exact: true }),
+        page.getByText(
+          style === "Modern" ? "1 week in a row" : "1-Week Streak",
+          { exact: true },
+        ),
       ).toBeVisible();
       await expect(
-        page.getByText("Goal achieved", { exact: true }),
+        page.getByText(style === "Modern" ? "1/1 day" : "Goal achieved", {
+          exact: true,
+        }),
       ).toBeVisible();
       const trained = page.getByRole("link", { name: /completed:.*Day/ });
       await expect(trained).toHaveAttribute("aria-current", "date");
@@ -97,7 +102,7 @@ test("completed routine colors identify one workout day on Home and Plan in both
         path: test.info().outputPath(style + "-" + theme + "-plan.png"),
         fullPage: true,
       });
-      await page.goto("/settings");
+      await page.goto("/settings#appearance");
     }
   }
 });

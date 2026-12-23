@@ -40,7 +40,7 @@ import { NumberField, TextField } from "../../components/Fields";
 import { type Session, type Timer } from "../../lib/model";
 import { BlockEditor, moveBlock } from "./BlockEditor";
 import { finishSession } from "./actions";
-import { remaining } from "./timer";
+import { reconcileTimer, remaining } from "./timer";
 function timer(duration: number): Timer {
   return { end: Date.now() + duration * 1000, remaining: duration, duration };
 }
@@ -249,8 +249,11 @@ export function Workout() {
   const sessions = activeRows(s.rows, "session"),
     row = sessions.find((r) => r.id === id);
   const review = useLiveQuery(
-    () => (id ? s.db?.meta.get(reviewKey(id)) : undefined),
-    [id, s.db],
+    () =>
+      id && row?.data.state === "finished"
+        ? s.db?.meta.get(reviewKey(id))
+        : undefined,
+    [id, s.db, row?.data.state],
   );
   if (!row || !s.db)
     return <p>{s.loading ? "Loading workout…" : "Workout unavailable."}</p>;
@@ -260,12 +263,13 @@ export function Workout() {
     routine = activeRows(s.rows, "routine").find(
       (r) => r.id === v.routineId,
     )?.data;
+  const focus = active && s.prefs.interfaceStyle === "modern";
   function mutate(fn: (v: Session) => Session, saved?: () => void) {
     return s.act(async () => {
       await edit(db, "session", row!.id, (old) => {
         if (!old || old.state !== v.state)
           throw Error("Workout state changed. Reopen this workout.");
-        const next = fn(old);
+        const next = focus ? reconcileTimer(fn(old)) : fn(old);
         if (
           next.state === "finished" &&
           !next.blocks.some((b) => b.sets.some((t) => t.done))
@@ -303,7 +307,9 @@ export function Workout() {
                 <div className="spread" key={t.id}>
                   <strong>Set {i + 1}</strong>
                   <span>
-                    {setStatus(b.type, t)}
+                    {!t.done && !t.skipped
+                      ? "Not performed"
+                      : setStatus(b.type, t)}
                     {t.done &&
                       " · " + formatValues(b.type, t.actual, s.prefs.unit)}
                   </span>
@@ -320,7 +326,7 @@ export function Workout() {
         <NotifyPartner id={row.id} />
       </div>
     );
-  const focus = active && s.prefs.interfaceStyle === "modern";
+
   const index = Math.max(
     0,
     v.blocks.findIndex((b) => b.id === params.get("exercise")),
@@ -416,8 +422,12 @@ export function Workout() {
               <ChevronLeft />
             </Link>
             <strong>{v.name}</strong>
-            <button className="link" onClick={finish}>
-              Finish Workout
+            <button
+              className="link"
+              aria-label="Finish Workout"
+              onClick={finish}
+            >
+              Finish
             </button>
             <button
               className="icon"
@@ -553,6 +563,7 @@ export function Workout() {
                   {(menu === "Add Exercise" ||
                     (menu === "Substitute Exercise" && current)) && (
                     <SessionPicker
+                      limit={200 - v.blocks.length}
                       block={menu === "Add Exercise" ? undefined : current}
                       save={(items) => {
                         let destination = "";
@@ -602,16 +613,21 @@ export function Workout() {
             )}
           </div>
           <div className="spread">
-            <small>
+            <button
+              className="link manage-current"
+              aria-label="Manage Exercises"
+              onClick={() => showMenu("Manage Exercises")}
+            >
+              <List size={18} />
               {v.blocks.length
                 ? "Exercise " + (index + 1) + " of " + v.blocks.length
-                : "Active Workout"}
+                : "Exercises"}
+            </button>
+            <small>
+              {logged}/{sets.length} sets
             </small>
             <Elapsed start={v.start} />
-          </div>
-          <small>
-            {logged} of {sets.length} sets logged
-          </small>
+          </div>{" "}
           {notice && <small role="status">{notice}</small>}
           {!!v.blocks.length && (
             <progress
@@ -648,28 +664,35 @@ export function Workout() {
         }
       >
         <div className="stack">
-          {!v.blocks.length && focus ? (
-            <button className="button" onClick={() => showMenu("Add Exercise")}>
-              Add Exercise
-            </button>
-          ) : (
-            <p>Add an exercise to record your first set.</p>
-          )}
+          {!v.blocks.length &&
+            (focus ? (
+              <button
+                className="button"
+                onClick={() => showMenu("Add Exercise")}
+              >
+                Add Exercise
+              </button>
+            ) : (
+              <p>Add an exercise to record your first set.</p>
+            ))}
           {v.blocks.map((b, i) => {
             if (focus && i !== index) return null;
-            const previous = sessions
-              .filter(
-                (r) =>
-                  r.data.state === "finished" &&
-                  r.id !== row.id &&
-                  r.data.end! <= v.start,
-              )
-              .sort((a, b) => b.data.end!.localeCompare(a.data.end!))
-              .flatMap((r) => r.data.blocks)
-              .find(
-                (x) =>
-                  x.exerciseId === b.exerciseId && x.sets.some((s) => s.done),
-              );
+            const previous = focus
+              ? undefined
+              : sessions
+                  .filter(
+                    (r) =>
+                      r.data.state === "finished" &&
+                      r.id !== row.id &&
+                      r.data.end! <= v.start,
+                  )
+                  .sort((a, b) => b.data.end!.localeCompare(a.data.end!))
+                  .flatMap((r) => r.data.blocks)
+                  .find(
+                    (x) =>
+                      x.exerciseId === b.exerciseId &&
+                      x.sets.some((s) => s.done),
+                  );
             return (
               <BlockEditor
                 key={b.id}
@@ -741,7 +764,10 @@ export function Workout() {
                                 s.prefs.autoRest &&
                                 (!focus || (!t.done && !t.skipped))
                               )
-                                rest = timer(x.rest ?? s.prefs.rest);
+                                rest = {
+                                  ...timer(x.rest ?? s.prefs.rest),
+                                  ...(focus && { triggerSetId: t.id }),
+                                };
                               return next;
                             }),
                           },
@@ -773,8 +799,11 @@ export function Workout() {
                   Next Exercise
                 </button>
               ) : (
-                <button className="button" onClick={finish}>
-                  Review Workout
+                <button
+                  className="button secondary"
+                  onClick={() => showMenu("Add Exercise")}
+                >
+                  <Plus size={18} /> Add Exercise
                 </button>
               )}
             </div>

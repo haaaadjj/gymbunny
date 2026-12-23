@@ -46,7 +46,7 @@ test("partners share a synced completion and an offline notification until disco
       .screenshot({ path: test.info().outputPath("partner-card.png") });
     for (const style of ["Legacy", "Modern"]) {
       for (const theme of ["light", "dark"]) {
-        await page.goto("/settings");
+        await page.goto("/settings#appearance");
         await page.getByRole("button", { name: style, exact: true }).click();
         await page.getByLabel("Theme", { exact: true }).selectOption(theme);
         await page.getByRole("link", { name: "Home", exact: true }).click();
@@ -138,7 +138,7 @@ test("partners share a synced completion and an offline notification until disco
     await page.goto("/partner");
     await page.getByRole("button", { name: /Notifications.*unread/ }).click();
     await expect(
-      page.getByText(/❤️ .* reacted to Partner test workout/),
+      page.getByText(/reacted ❤️ to Partner test workout/),
     ).toBeVisible();
     await done(page);
     await page.getByRole("button", { name: "Share a Routine" }).click();

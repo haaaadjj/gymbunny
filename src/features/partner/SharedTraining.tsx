@@ -71,7 +71,7 @@ export function Member({
         )}
         <small className="buddy-status" data-complete={completed}>
           {completed && <Check size={14} />}
-          {completed ? "Completed" : "No workout yet"}
+          {completed ? "Completed today" : "No workout today"}
         </small>
       </div>
     );
@@ -346,11 +346,7 @@ export function SharedTraining({
           ))}
           {data.proposed !== null && (
             <div>
-              {open && (
-                <strong className="pending-goal">
-                  Pending goal · Awaiting agreement
-                </strong>
-              )}
+              {open && <strong className="pending-goal">Pending goal</strong>}
               <p>
                 {data.myProposal
                   ? "Waiting for your partner to agree"
@@ -380,21 +376,23 @@ export function SharedTraining({
             </div>
           )}
           {open ? (
-            <small className="goal-note">
-              {achieved
-                ? "Goal achieved together"
-                : !data.goal
-                  ? "Choose a weekly target together"
-                  : remaining
-                      .filter(([, days]) => days < data.goal!)
-                      .map(
-                        ([name, days]) =>
-                          name +
-                          " needs " +
-                          countLabel(data.goal! - days, "more day"),
-                      )
-                      .join(" · ")}
-            </small>
+            data.proposed === null && (
+              <small className="goal-note">
+                {achieved
+                  ? "Goal achieved together"
+                  : !data.goal
+                    ? "Choose a weekly target together"
+                    : remaining
+                        .filter(([, days]) => days < data.goal!)
+                        .map(
+                          ([name, days]) =>
+                            name +
+                            " needs " +
+                            countLabel(data.goal! - days, "more day"),
+                        )
+                        .join(" · ")}
+              </small>
+            )
           ) : (
             <details>
               <DisclosureTitle>Goal and Timezone Settings</DisclosureTitle>

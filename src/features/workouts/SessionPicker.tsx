@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Check } from "lucide-react";
 import { useStore } from "../../app/Store";
 import { activeRows } from "../../data/local/db";
@@ -9,8 +9,10 @@ import { alternatives } from "./substitute";
 export function SessionPicker({
   block,
   save,
+  limit = 200,
 }: {
   block?: Block;
+  limit?: number;
   save: (items: Exercise[]) => Promise<void>;
 }) {
   const { rows, exercises } = useStore();
@@ -19,34 +21,42 @@ export function SessionPicker({
     [gear, setGear] = useState(""),
     [picked, pick] = useState<string[]>([]),
     [busy, setBusy] = useState(false);
-  const suggested = alternatives(
-    exercises.find((e) => e.id === block?.exerciseId),
-    exercises,
+  const [shown, more] = useState(24);
+  const { rank, ordered, lookup } = useMemo(() => {
+    const suggested = alternatives(
+      exercises.find((e) => e.id === block?.exerciseId),
+      exercises,
+    );
+    const favorites = new Set(activeRows(rows, "favorite").map((r) => r.id));
+    const recent = new Set(
+      activeRows(rows, "session")
+        .filter((r) => r.data.state === "finished")
+        .sort((a, b) => b.data.end!.localeCompare(a.data.end!))
+        .slice(0, 5)
+        .flatMap((r) =>
+          r.data.blocks
+            .filter((b) => b.sets.some((t) => t.done))
+            .map((b) => b.exerciseId),
+        ),
+    );
+    const rank = (e: Exercise) =>
+      suggested.includes(e)
+        ? suggested.indexOf(e)
+        : favorites.has(e.id)
+          ? 4
+          : recent.has(e.id)
+            ? 5
+            : 6;
+    const ordered = exercises
+      .filter((e) => e.id !== block?.exerciseId)
+      .sort((a, b) => rank(a) - rank(b));
+    return { rank, ordered, lookup: new Map(ordered.map((e) => [e.id, e])) };
+  }, [exercises, rows, block?.exerciseId]);
+  const matches = useMemo(
+    () => filterLibrary(ordered, query, muscle, gear),
+    [ordered, query, muscle, gear],
   );
-  const favorites = new Set(activeRows(rows, "favorite").map((r) => r.id));
-  const recent = new Set(
-    activeRows(rows, "session")
-      .filter((r) => r.data.state === "finished")
-      .sort((a, b) => b.data.end!.localeCompare(a.data.end!))
-      .slice(0, 5)
-      .flatMap((r) =>
-        r.data.blocks
-          .filter((b) => b.sets.some((t) => t.done))
-          .map((b) => b.exerciseId),
-      ),
-  );
-  const rank = (e: Exercise) =>
-    suggested.includes(e)
-      ? suggested.indexOf(e)
-      : favorites.has(e.id)
-        ? 4
-        : recent.has(e.id)
-          ? 5
-          : 6;
-  const matches = filterLibrary(exercises, query, muscle, gear)
-    .filter((e) => e.id !== block?.exerciseId)
-    .sort((a, b) => rank(a) - rank(b));
-  const selected = picked.flatMap((id) => exercises.filter((e) => e.id === id));
+  const selected = picked.flatMap((id) => lookup.get(id) ?? []);
   return (
     <>
       {block && (
@@ -61,13 +71,16 @@ export function SessionPicker({
           aria-label="Search exercises"
           placeholder="Search exercises or aliases"
           value={query}
-          onChange={(e) => search(e.target.value)}
+          onChange={(e) => {
+            search(e.target.value);
+            more(24);
+          }}
         />
       </label>
       <details>
         <summary>
-          Filters · {muscle ? readable(muscle) : "All muscles"} ·{" "}
-          {gear ? readable(gear) : "All equipment"}
+          Filters{muscle && " · " + readable(muscle)}
+          {gear && " · " + readable(gear)}
         </summary>
         <div className="cols">
           <label className="field">
@@ -103,9 +116,13 @@ export function SessionPicker({
         {!matches.length && (
           <p>No matches. Try another name or clear filters.</p>
         )}
-        {matches.map((e) => (
+        {matches.slice(0, shown).map((e) => (
           <button
             key={e.id}
+            disabled={
+              busy ||
+              (!block && picked.length >= limit && !picked.includes(e.id))
+            }
             aria-pressed={picked.includes(e.id)}
             onClick={() =>
               pick((ids) =>
@@ -133,6 +150,11 @@ export function SessionPicker({
             {picked.includes(e.id) && <Check size={18} />}
           </button>
         ))}
+        {matches.length > shown && (
+          <button className="link" onClick={() => more(shown + 24)}>
+            Show more exercises
+          </button>
+        )}
       </div>
       {selected.length > 0 && (
         <small role="status">

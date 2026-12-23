@@ -47,6 +47,8 @@ it("renders a searchable replacement list, suggestions and an accessible dismiss
   expect(html).toContain('aria-label="Close"');
   expect(html).toContain('aria-label="Search exercises"');
   expect(html).toContain("Suggested");
+  expect(html.match(/aria-pressed=/g)).toHaveLength(24);
+  expect(html).toContain("Show more exercises");
   expect(html.match(/Replace Remaining Sets/g)).toHaveLength(1);
   expect(html).not.toContain("<optgroup");
   const ex = exercises.find((e) => e.aliases.length && e.primary.length)!;

@@ -103,6 +103,7 @@ export const routineSchema = z.object({
 });
 export type Routine = z.infer<typeof routineSchema>;
 const timer = z.object({
+  triggerSetId: id.optional(),
   end: z.number().int().nonnegative().nullable(),
   remaining: integer,
   duration: integer,
@@ -119,6 +120,7 @@ export const sessionSchema = z
     day: daySchema.nullable(),
     routineId: id.nullable(),
     routineColor: color.optional(),
+    routineIcon: z.enum(routineIcons).optional().catch(undefined),
     scheduleId: id.nullable(),
     occurrence: daySchema.nullable(),
     timer: timer.nullable(),

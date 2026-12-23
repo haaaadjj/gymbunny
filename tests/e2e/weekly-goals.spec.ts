@@ -38,6 +38,7 @@ test("personal goals persist offline and distinguish this week from next Monday"
   await expect(goal).toHaveValue("1");
   await expect(timing).toContainText(/changes to 1 day on Monday/);
 
+  await page.goto("/settings#appearance");
   await page.getByRole("button", { name: "Legacy", exact: true }).click();
   await expect(goal).toHaveValue("1");
   await goal.selectOption("7");

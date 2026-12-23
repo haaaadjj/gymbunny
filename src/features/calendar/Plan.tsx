@@ -111,7 +111,8 @@ export function Plan() {
     [query, setQuery] = useSearchParams(),
     [form, open] = useState<string | null>(null),
     [moves, reschedule] = useState<Record<string, string>>({});
-  const today = localDate();
+  const today = localDate(),
+    modern = s.prefs.interfaceStyle === "modern";
   const requested = query.get("day");
   const day =
     requested && daySchema.safeParse(requested).success ? requested : today;
@@ -234,17 +235,18 @@ export function Plan() {
   return (
     <>
       <Heading
-        title="Workout Plan"
-        overline="Plan"
+        title={modern ? "Plan" : "Workout Plan"}
+        overline={modern ? undefined : "Plan"}
         action={
           <button
             className="button"
+            aria-label="Schedule Workout"
             onClick={() => {
               if (s.requireAccount("/plan")) open("new");
             }}
           >
             <Plus size={17} />
-            Schedule Workout
+            {modern ? "Schedule" : "Schedule Workout"}
           </button>
         }
       />
@@ -354,7 +356,17 @@ export function Plan() {
           </div>
         </EditorSheet>
       )}
-      <Section title={prettyDate(day)}>
+      <Section
+        title={
+          modern
+            ? prettyDate(day, {
+                weekday: "long",
+                day: "numeric",
+                month: "short",
+              })
+            : prettyDate(day)
+        }
+      >
         <div className="stack">
           {visible.filter((o) => o.day === day).map(entry)}
           {sessions
@@ -413,7 +425,20 @@ export function Plan() {
                 <RoutineBadge
                   row={routines.find((r) => r.id === o.routineId)}
                 />
-                {prettyDate(o.day)} · {name(o)}
+                {modern ? (
+                  <div>
+                    <strong>{name(o)}</strong>
+                    <small>
+                      {prettyDate(o.day, {
+                        weekday: "short",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </small>
+                  </div>
+                ) : (
+                  prettyDate(o.day) + " · " + name(o)
+                )}
               </button>
             ))}
           </div>

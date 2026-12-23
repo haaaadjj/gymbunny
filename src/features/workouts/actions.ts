@@ -84,6 +84,7 @@ export async function startWorkout(
       day: null,
       routineId: routineId ?? null,
       ...(routineId && { routineColor: routineColor(routineId, r?.color) }),
+      ...(r?.icon && { routineIcon: r.icon }),
       scheduleId: occ?.scheduleId ?? null,
       occurrence: occ?.original ?? null,
       timer: null,

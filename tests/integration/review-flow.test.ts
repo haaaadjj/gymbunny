@@ -150,3 +150,53 @@ it("keeps a conflicted review open and lets the user keep concurrent edits", asy
     await db.delete();
   }
 });
+
+import { reconcileTimer } from "../../src/features/workouts/timer";
+it("cancels only the automatic timer owned by an undone or removed set", async () => {
+  const { db, id } = await scenario();
+  try {
+    const history = activeRows(await db.rows.toArray(), "session").find(
+      (r) => r.id === id,
+    )!.data;
+    const t = history.blocks[0].sets[0];
+    const timer = { end: Date.now() + 1000, remaining: 1, duration: 1 };
+    const active = {
+      ...history,
+      state: "active" as const,
+      day: null,
+      end: null,
+      timer: { ...timer, triggerSetId: t.id },
+    };
+    expect(reconcileTimer(active).timer).toEqual(active.timer);
+    t.done = false;
+    expect(reconcileTimer(active).timer).toBeNull();
+    expect(reconcileTimer({ ...active, timer }).timer).toEqual(timer);
+    expect(reconcileTimer({ ...active, blocks: [] }).timer).toBeNull();
+  } finally {
+    await db.delete();
+  }
+});
+it("lets explicit review edits restore a planned value or change a skipped target", async () => {
+  const { db, routine, rid, id } = await scenario();
+  try {
+    const [logged, , missed] = routine.blocks[0].sets;
+    await adjustTarget(
+      db,
+      id,
+      logged.id,
+      { ...logged.target, kg: 12 },
+      "kg",
+      -2,
+      "kg",
+    );
+    await adjustTarget(db, id, missed.id, missed.target, "reps", 2, "kg");
+    db.close();
+    await db.open();
+    await closeReview(db, id, true);
+    const saved = (await db.rows.get("routine:" + rid))!.data as Routine;
+    expect(saved.blocks[0].sets[0].target.kg).toBe(10);
+    expect(saved.blocks[0].sets[2].target.reps).toBe(10);
+  } finally {
+    await db.delete();
+  }
+});

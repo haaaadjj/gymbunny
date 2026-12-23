@@ -2,7 +2,6 @@ import { Sheet } from "../routines/Sheet";
 import { DisclosureTitle } from "../../components/UI";
 import { useState } from "react";
 import { progression } from "./progression";
-import { keyOf, type Session } from "../../lib/model";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useStore } from "../../app/Store";
@@ -29,37 +28,36 @@ export function Review() {
     [saving, setSaving] = useState(false);
   const [replacements, setReplacements] = useState<string[]>([]),
     [dismissed, setDismissed] = useState<string[]>([]);
-  const row = useLiveQuery(
-    async () => (await db?.rows.get(keyOf("session", id))) ?? null,
-    [db, id],
-  );
-  const session = !row?.deleted
-    ? (row?.data as Session | undefined)
-    : undefined;
+  const session = activeRows(s.rows, "session").find((r) => r.id === id)?.data;
   const routine = activeRows(s.rows, "routine").find(
     (r) => r.id === session?.routineId,
   )?.data;
-  const stored = useLiveQuery(() => db?.meta.get(reviewKey(id)), [db, id]);
+  const stored = useLiveQuery(
+    async () => (await db?.meta.get(reviewKey(id))) ?? null,
+    [db, id],
+  );
   const draft: Targets =
     stored?.value === "closed" ? {} : JSON.parse(stored?.value ?? "{}");
+  if (stored === undefined) return <p role="status">Loading review…</p>;
   if (!db || !session)
-    return (
-      <p>{row === undefined ? "Loading workout…" : "Workout unavailable."}</p>
-    );
+    return <p>{s.loading ? "Loading workout…" : "Workout unavailable."}</p>;
   if (stored?.value === "closed") return <Navigate replace to="/progress" />;
   if (session.state !== "finished")
     return <Navigate replace to={"/workout/" + id} />;
-  const history = activeRows(s.rows, "session")
-    .filter((r) => r.id !== id)
-    .map((r) => r.data)
-    .filter(
-      (v) =>
-        v.state === "finished" &&
-        v.end &&
-        v.end <= session.start &&
-        Date.parse(session.start) - Date.parse(v.end) <= 42 * 86400000,
-    )
-    .sort((a, b) => b.end!.localeCompare(a.end!));
+  const history =
+    modern && !editing
+      ? []
+      : activeRows(s.rows, "session")
+          .filter((r) => r.id !== id)
+          .map((r) => r.data)
+          .filter(
+            (v) =>
+              v.state === "finished" &&
+              v.end &&
+              v.end <= session.start &&
+              Date.parse(session.start) - Date.parse(v.end) <= 42 * 86400000,
+          )
+          .sort((a, b) => b.end!.localeCompare(a.end!));
   function finish(save: boolean) {
     if (saving) return;
     setSaving(true);

@@ -4,14 +4,7 @@ import { setStatus, type SetStatus } from "./sets";
 import { ArrowUp, ArrowDown, Check, Plus, Trash2, X } from "lucide-react";
 import type { Block, Values } from "../../lib/model";
 import { NumberField, TextField } from "../../components/Fields";
-import {
-  planned,
-  displayKg,
-  toKg,
-  newSet,
-  meaningful,
-  formatValues,
-} from "./sets";
+import { displayKg, toKg, newSet, meaningful, formatValues } from "./sets";
 import { useStore } from "../../app/Store";
 export type ModifyBlock = (fn: (current: Block) => Block) => void;
 export function BlockEditor({
@@ -42,7 +35,7 @@ export function BlockEditor({
     field = actual ? "actual" : "target";
   const focused = mode === "active" && prefs.interfaceStyle === "modern";
   const next = b.sets.find((t) => !t.done && !t.skipped) ?? b.sets.at(-1);
-  const target = next && planned(b.type, next);
+
   const exercise = focused
     ? exercises.find((e) => e.id === b.exerciseId)
     : null;
@@ -126,36 +119,6 @@ export function BlockEditor({
         </div>
         {!focused && controls}
       </div>
-      {focused && target && (
-        <div className="focus-target">
-          <small className="metric-note">
-            {next?.done || next?.skipped ? "Last target" : "Next target"} · Set{" "}
-            {b.sets.indexOf(next!) + 1}
-          </small>
-          {target.kg !== null && (
-            <div>
-              <small>
-                {b.type === "assisted"
-                  ? "Assistance"
-                  : b.type === "weighted_bodyweight"
-                    ? "Added Weight"
-                    : "Weight"}
-              </small>
-              <strong>
-                {Number(displayKg(target.kg, prefs.unit).toFixed(2))}{" "}
-                <small>{prefs.unit}</small>
-              </strong>
-            </div>
-          )}
-          <div>
-            <small>{b.type === "timed" ? "Duration" : "Reps"}</small>
-            <strong>
-              {target.reps ?? target.seconds}
-              {b.type === "timed" && <small> sec</small>}
-            </strong>
-          </div>
-        </div>
-      )}
       {!focused && previous && (
         <small>
           Last completed ·{" "}
@@ -166,18 +129,9 @@ export function BlockEditor({
         </small>
       )}
       {focused && (
-        <div className="sets-caption">
-          <strong>Sets</strong>
-          <small>
-            {b.sets.filter((s) => s.done || s.skipped).length}/{b.sets.length}{" "}
-            logged
-          </small>
-        </div>
-      )}
-      {focused && (
         <div className="tracker-head">
           <span>Set</span>
-          {target?.kg != null && (
+          {b.type !== "bodyweight" && b.type !== "timed" && (
             <span>
               {b.type === "assisted"
                 ? "Assist"
@@ -195,6 +149,7 @@ export function BlockEditor({
           <PerformSet
             key={s.id}
             compact={focused}
+            isNext={next === s && !s.done && !s.skipped}
             block={b}
             set={s}
             index={i}

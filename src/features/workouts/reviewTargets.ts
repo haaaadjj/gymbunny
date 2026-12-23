@@ -141,7 +141,7 @@ export async function closeReview(
             if (source && include.has(t.id)) {
               source.sets.push(asPlan(b, t));
               changed = true;
-            } else if (draft[t.id])
+            } else if (!reviewed && draft[t.id])
               throw Error(
                 "A set was removed. Include it explicitly or keep the current routine.",
               );
