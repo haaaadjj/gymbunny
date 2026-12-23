@@ -426,7 +426,7 @@ export function Partner() {
             })
           }
         >
-          Mark All as Read
+          {modern ? "Mark workouts as read" : "Mark All as Read"}
         </button>
       )}
       {data.alerts.map((a) =>

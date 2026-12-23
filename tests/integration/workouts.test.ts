@@ -143,3 +143,40 @@ it("saves a quick timed workout as one routine with independent targets", async 
   });
   await db.delete();
 });
+
+import { appendExercises } from "../../src/features/workouts/sessionChanges";
+it("restores an offline multi-add with the original timer, logged sets and routine intact", async () => {
+  const db = new AccountDB(uuid()),
+    r = uuid(),
+    block = newBlock(ex);
+  try {
+    await edit(db, "routine", r, () => ({
+      name: "Original",
+      notes: "",
+      blocks: [block],
+      muscles: [],
+      equipment: [],
+    }));
+    const id = (await startWorkout(db, r)).split("/").pop()!;
+    const timer = { end: Date.now() + 60000, duration: 60, remaining: 60 };
+    await edit(db, "session", id, (old) => {
+      const b = old!.blocks[0];
+      b.sets[0] = markSet(b.type, b.sets[0], "Completed");
+      return { ...old!, timer };
+    });
+    const before = activeRows(await db.rows.toArray(), "session")[0].data;
+    await edit(db, "session", id, (old) => appendExercises(old!, [ex, ex]));
+    db.close();
+    await db.open();
+    const rows = await db.rows.toArray();
+    const sessions = activeRows(rows, "session");
+    expect(sessions).toHaveLength(1);
+    const after = sessions[0].data;
+    expect({ ...after, blocks: after.blocks.slice(0, 1) }).toEqual(before);
+    expect(after.blocks.flatMap((b) => b.sets)).toHaveLength(3);
+    expect(new Set(after.blocks.map((b) => b.id)).size).toBe(3);
+    expect(activeRows(rows, "routine")[0].data.blocks).toEqual([block]);
+  } finally {
+    await db.delete();
+  }
+});

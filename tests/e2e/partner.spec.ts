@@ -93,7 +93,7 @@ test("partners share a synced completion and an offline notification until disco
       await peer.reload();
       await peer.getByRole("button", { name: /Notifications.*unread/ }).click();
       await expect(
-        peer.getByRole("button", { name: "Mark All as Read" }),
+        peer.getByRole("button", { name: "Mark workouts as read" }),
       ).toBeVisible({ timeout: 2000 });
     }).toPass({ timeout: 40000 });
     const done = async (p: typeof page) =>
@@ -133,12 +133,12 @@ test("partners share a synced completion and an offline notification until disco
       await expect(react).toHaveAttribute("aria-expanded", "false");
     }
     await peer.getByRole("button", { name: /Notifications.*unread/ }).click();
-    await peer.getByRole("button", { name: "Mark All as Read" }).click();
-    await expect(peer.getByText("Unread ·")).toHaveCount(0);
+    await peer.getByRole("button", { name: "Mark workouts as read" }).click();
+    await expect(peer.getByLabel("Unread", { exact: true })).toHaveCount(0);
     await page.goto("/partner");
     await page.getByRole("button", { name: /Notifications.*unread/ }).click();
     await expect(
-      page.getByText(/❤️ reaction · Partner test workout/),
+      page.getByText(/❤️ .* reacted to Partner test workout/),
     ).toBeVisible();
     await done(page);
     await page.getByRole("button", { name: "Share a Routine" }).click();

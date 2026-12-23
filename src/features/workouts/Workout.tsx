@@ -1,3 +1,4 @@
+import { appendExercises } from "./sessionChanges";
 import { SessionPicker } from "./SessionPicker";
 import { TrainingPreferences } from "../settings/Settings";
 import { ArrowUp, ArrowDown } from "lucide-react";
@@ -23,8 +24,8 @@ import { SubstitutePicker } from "./SubstitutePicker";
 import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
 import { reviewKey } from "./reviewTargets";
-import { newBlock, formatValues, setStatus, markSet } from "./sets";
-import { NotifyPartner } from "../partner/Partner";
+import { formatValues, setStatus, markSet } from "./sets";
+import { elapsedLabel, NotifyPartner } from "../partner/Partner";
 import { useState, useEffect } from "react";
 import {
   Link,
@@ -291,8 +292,7 @@ export function Workout() {
         />
         <p>
           {prettyDate(v.day!, { dateStyle: "medium" })} ·{" "}
-          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 60000)} min{" "}
-          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 1000) % 60} s
+          {elapsedLabel((Date.parse(v.end!) - Date.parse(v.start)) / 1000)}
         </p>
         {v.notes && <p>{v.notes}</p>}
         {v.blocks.map((b) => (
@@ -432,7 +432,6 @@ export function Workout() {
             {menu && (
               <EditorSheet
                 modal
-
                 key={menu}
                 title={menu}
                 close={() => showMenu("")}
@@ -560,13 +559,7 @@ export function Workout() {
                         return mutate(
                           (session) => {
                             if (menu === "Add Exercise")
-                              return {
-                                ...session,
-                                blocks: [
-                                  ...session.blocks,
-                                  ...items.map(newBlock),
-                                ],
-                              };
+                              return appendExercises(session, items);
                             const at = session.blocks.findIndex(
                               (b) => b.id === current.id,
                             );
