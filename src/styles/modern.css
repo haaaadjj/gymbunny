@@ -1,0 +1,441 @@
+/* Shared Modern surfaces and compact mobile controls. */
+[data-interface-style="modern"] {
+  --gutter: 16px;
+  --space: 12px;
+  --card-radius: 16px;
+  --control-radius: 12px;
+  --touch: 44px;
+  --title-size: clamp(1.5rem, 6vw, 1.75rem);
+  --section-size: 1.0625rem;
+  --caption-size: 0.875rem;
+  --divider: 1px solid var(--border);
+
+  .heading h1,
+  .plan-tools h1 {
+    font-size: var(--title-size);
+    letter-spacing: -0.035em;
+  }
+  .section-title h2,
+  .plan-sheet h2,
+  .preferences h2 {
+    font-size: var(--section-size);
+    line-height: 1.25;
+  }
+  .section-title,
+  .heading {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .section-title > *,
+  .spread > *,
+  .row > *,
+  .stack > *,
+  .pref-row > * {
+    min-width: 0;
+  }
+  .main :is(h1, h2, h3, strong, small, .item, .link, .button),
+  .notice {
+    overflow-wrap: anywhere;
+  }
+  .main .section {
+    margin-top: 20px;
+  }
+  .main .stack {
+    gap: var(--space);
+  }
+  .main .panel,
+  .main .list,
+  .pref-group {
+    border-radius: var(--card-radius);
+  }
+  .main .panel {
+    padding: var(--gutter);
+  }
+  .main
+    :is(
+      .button,
+      .icon,
+      .link,
+      .pref-row,
+      .plan-order button,
+      .field input,
+      select,
+      .search,
+      summary
+    ),
+  .plan-sheet :is(.button, .link, .icon) {
+    min-height: var(--touch);
+  }
+  .main :is(.button, .field input:not([type="checkbox"]), select, .search) {
+    border-radius: var(--control-radius);
+  }
+  .main :is(.icon, .plan-order button) {
+    min-width: var(--touch);
+  }
+  .main :is(.icon, .link, .button) svg {
+    flex-shrink: 0;
+  }
+  .main .link {
+    text-decoration: none;
+  }
+  .main .link:not(.danger) {
+    color: var(--accent-ink);
+  }
+  .main :is(.field, .search) :is(input, select, textarea) {
+    font-size: 1rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .main :is(.empty, .route-loading, [role="alert"]) {
+    padding: var(--gutter);
+  }
+  :is(button, a, summary):focus:not(:focus-visible) {
+    outline: none;
+  }
+  :is(button, a, summary):focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: -2px;
+  }
+  .main .home .heading > div:first-child {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .home .heading-context {
+    order: 1;
+    margin: 0;
+  }
+  .workout-hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .workout-hero h2 {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+  .workout-hero small,
+  .pref-row small,
+  .review-line small,
+  .progress-plot small {
+    display: block;
+    font-size: var(--caption-size);
+    color: var(--muted);
+  }
+  .home .home-grid {
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .home .home-grid > .section {
+    margin: 0;
+  }
+  .home .week {
+    gap: 0;
+    margin: 8px 0;
+  }
+  .home .week-cell {
+    min-height: 56px;
+  }
+  .week-streak {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    color: var(--muted);
+  }
+  .home .partner-summary {
+    min-height: 76px;
+    align-content: center;
+  }
+  .home .partner-summary small {
+    display: block;
+  }
+  .plans .plan-grid {
+    grid-auto-rows: auto;
+  }
+  .plans .plan-card {
+    min-height: 112px;
+    padding: 12px;
+  }
+  .plans .plan-card strong {
+    margin: 8px 0 auto;
+  }
+  .plans .plan-card small {
+    margin-top: 4px;
+  }
+  .main[data-screen="plan"] .date.selected {
+    background: color-mix(in srgb, var(--accent-ink) 12%, var(--surface));
+  }
+  .calendar .date.selected .activity-date {
+    text-decoration: none;
+  }
+  .calendar .date.today .activity-date {
+    color: var(--accent-ink);
+    font-weight: 750;
+  }
+  .calendar .scheduled-dot {
+    color: var(--accent-ink);
+  }
+  .preferences section {
+    margin-bottom: 20px;
+  }
+  .preferences h2 {
+    margin: 0 0 8px 4px;
+  }
+  .pref-group {
+    background: var(--surface);
+    padding-inline: var(--gutter);
+  }
+  .pref-row {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    text-decoration: none;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    padding: 8px 0;
+    font-weight: 500;
+  }
+  .pref-row + .pref-row,
+  .session-results button + button {
+    border-top: var(--divider);
+  }
+  .pref-row small,
+  .pref-row > input,
+  .pref-row > svg:last-child:not(small + svg) {
+    margin-left: auto;
+  }
+  .pref-row small {
+    max-width: 48%;
+    text-align: right;
+    font-weight: 400;
+  }
+  .pref-row > svg {
+    flex: none;
+    color: var(--muted);
+  }
+  .pref-row[aria-pressed="true"] {
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .sign-out {
+    width: 100%;
+    justify-content: center;
+  }
+  .main label:has(> input[type="checkbox"]) {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .main input[type="checkbox"]:not([role="switch"]) {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  .preferences input[role="switch"] {
+    appearance: none;
+    flex: none;
+    width: 48px;
+    height: 28px;
+    border-radius: 20px;
+    background: var(--muted);
+    padding: 3px;
+  }
+  .preferences input[role="switch"]::after {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  .preferences input[role="switch"]:checked {
+    background: var(--accent-ink);
+  }
+  .preferences input[role="switch"]:checked::after {
+    transform: translateX(20px);
+  }
+  .main .plan-sheet .plan-body {
+    gap: 12px;
+    padding: 12px var(--gutter) calc(16px + env(safe-area-inset-bottom));
+  }
+  .plan-body :is(input, textarea, select) {
+    scroll-margin: 76px 0 24px;
+  }
+  .plan-body .panel,
+  .main .plan-body .panel {
+    padding: 0;
+    background: transparent;
+  }
+  .plan-body table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+  }
+  .plan-body :is(td, th) {
+    padding-block: 8px;
+    border-bottom: var(--divider);
+  }
+  .plan-body :is(td, th):last-child {
+    text-align: right;
+  }
+  .range-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .range-options legend {
+    margin-bottom: 8px;
+  }
+  .range-options .button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .session-results button {
+    border-bottom: none;
+  }
+  .main .focus-session .section {
+    margin: 0;
+  }
+  .main .focus-session .panel.block {
+    padding: 0;
+    background: transparent;
+    gap: 0;
+  }
+  .focus-session .block .set-row,
+  .focus-session .tracker-head {
+    padding: 4px;
+    gap: 0;
+  }
+  .focus-session .tracker-values {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .focus-session .block .set-row[data-next] {
+    background: color-mix(in srgb, var(--accent-ink) 8%, var(--surface));
+    box-shadow: inset 3px 0 var(--accent-ink);
+  }
+  .focus-session [data-result="Skipped"] .tracker-values {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .main .focus-session .workout-dock .panel {
+    padding: 8px 12px;
+  }
+  .workout-dock {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .main .workout-review .panel {
+    padding-block: 4px;
+    gap: 0;
+  }
+  .review-line {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px 0;
+  }
+  .review-line .link {
+    justify-self: end;
+    text-align: right;
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+  .review-line .link span {
+    color: var(--muted);
+  }
+  .main[data-screen="progress"] .metrics .card h2 {
+    font-size: clamp(1rem, 4.6vw, 1.25rem);
+    line-height: 1.35;
+  }
+  .main[data-screen="progress"] .metrics .card {
+    padding: 4px 8px;
+    min-width: 0;
+  }
+  .main .progress-plot {
+    gap: 8px;
+    padding: 12px 16px;
+  }
+  .progress-plot .pref-row {
+    font-size: 1.125rem;
+    font-weight: 650;
+    border-bottom: var(--divider);
+  }
+  .progress-plot .spread strong {
+    font-size: 1.125rem;
+  }
+  .main[data-screen="partner"] .buddy-pair {
+    row-gap: 8px;
+    padding: 12px;
+  }
+  .main[data-screen="partner"] .buddy-streak {
+    padding-top: 8px;
+  }
+  .main[data-screen="partner"] .notification-list > .panel {
+    padding: 12px 0;
+    gap: 4px;
+  }
+  .main[data-screen="partner"] .notification-list .link {
+    justify-self: start;
+  }
+  @media (max-width: 720px) {
+    .shell {
+      width: calc(100% - 2 * var(--gutter));
+    }
+    .main {
+      padding-top: 16px;
+    }
+    .main:has(.focus-session) {
+      padding-top: 4px;
+    }
+  }
+  @media (max-width: 360px) {
+    .home .home-grid .section > .panel,
+    .main[data-screen="plan"] > .panel {
+      padding-inline: 8px;
+    }
+    .main .focus-session .block {
+      --tracker-columns: 24px minmax(0, 1fr) 132px;
+    }
+    .main .focus-session .block[data-load="true"] {
+      --tracker-columns: 24px repeat(2, minmax(0, 1fr)) 132px;
+    }
+    .tracker-values {
+      font-size: 0.875rem;
+    }
+    .main .section-title {
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .main .heading {
+      flex-wrap: wrap;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .main :is(.button, .icon, .pref-row) {
+      transition: opacity 100ms ease-out;
+    }
+    .main :is(.button, .icon, .pref-row):active {
+      opacity: 0.72;
+    }
+    .preferences input[role="switch"]::after {
+      transition: transform 120ms ease-out;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

@@ -33,6 +33,7 @@ test("renames an account and restores private weight measurements and estimates 
   ).toBeVisible();
   await page.getByRole("link", { name: "Profile", exact: true }).click();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("link", { name: "Privacy" }).click();
   await expect(
     page.getByRole("switch", { name: /Share current weight/ }),
   ).not.toBeChecked();
@@ -143,7 +144,7 @@ test("renames an account and restores private weight measurements and estimates 
   await expect(page.getByText(/Add another measurement/)).toBeVisible();
   await context.setOffline(false);
   await page.getByRole("link", { name: "Settings", exact: true }).click();
-  await page.getByRole("button", { name: "Retry Synchronization" }).click();
+  await page.goto("/settings#sync");
   await expect(page.getByRole("status")).toContainText("Synced · 0 pending", {
     timeout: 45000,
   });

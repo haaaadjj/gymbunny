@@ -1,5 +1,8 @@
+import { Sheet } from "../routines/Sheet";
+import { Glyph } from "../routines/Appearance";
+import { sessionColor } from "../routines/colors";
 import { ActivityDate } from "../../components/ActivityDate";
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { RoutineChoice, RoutineBadge } from "../routines/Appearance";
 import { countLabel } from "../../lib/count";
 import { PartnerLink, PartnerSummary } from "../partner/Partner";
@@ -27,36 +30,50 @@ export function Home() {
     nav = useNavigate(),
     modern = s.prefs.interfaceStyle === "modern",
     today = localDate(),
-    routines = activeRows(s.rows, "routine"),
-    sessions = activeRows(s.rows, "session"),
-    active = sessions.filter((r) => r.data.state === "active"),
-    finished = sessions.filter((r) => r.data.state === "finished"),
-    logged = finished.map((r) => r.data),
-    byDay = activityByDay(logged, today),
-    st = weeklySummary(logged, today, s.prefs.weeklyGoals ?? []);
-  const o = occurrences(activeRows(s.rows, "schedule"), today, today).find(
-      (o) =>
-        routines.some((r) => r.id === o.routineId) &&
-        !finished.some(
-          (r) =>
-            r.data.scheduleId === o.scheduleId &&
-            r.data.occurrence === o.original,
+    derived = useMemo(() => {
+      const routines = activeRows(s.rows, "routine"),
+        sessions = activeRows(s.rows, "session"),
+        active = sessions.filter((r) => r.data.state === "active"),
+        finished = sessions.filter((r) => r.data.state === "finished"),
+        logged = finished.map((r) => r.data),
+        byDay = activityByDay(logged, today),
+        st = weeklySummary(logged, today, s.prefs.weeklyGoals ?? []);
+      const pending = occurrences(
+          activeRows(s.rows, "schedule"),
+          today,
+          today,
+        ).filter(
+          (o) =>
+            routines.some((r) => r.id === o.routineId) &&
+            !finished.some(
+              (r) =>
+                r.data.scheduleId === o.scheduleId &&
+                r.data.occurrence === o.original,
+            ),
         ),
-    ),
-    routine = routines.find((r) => r.id === o?.routineId);
-  const recent = new Map<string, string>();
-  for (const { data } of sessions)
-    if (data.routineId && data.start > (recent.get(data.routineId) ?? ""))
-      recent.set(data.routineId, data.start);
-  const shortcuts = modern
-    ? [...routines]
-        .sort(
-          (a, b) =>
-            (recent.get(b.id) ?? "").localeCompare(recent.get(a.id) ?? "") ||
-            a.data.name.localeCompare(b.data.name),
-        )
-        .slice(0, 2)
-    : routines;
+        o = pending[0],
+        routine = routines.find((r) => r.id === o?.routineId);
+      const recent = new Map<string, string>();
+      for (const { data } of sessions)
+        if (data.routineId && data.start > (recent.get(data.routineId) ?? ""))
+          recent.set(data.routineId, data.start);
+      const shortcuts = modern
+        ? [...routines]
+            .sort(
+              (a, b) =>
+                (recent.get(b.id) ?? "").localeCompare(
+                  recent.get(a.id) ?? "",
+                ) || a.data.name.localeCompare(b.data.name),
+            )
+            .slice(0, 2)
+        : routines;
+      return { routines, active, byDay, st, pending, o, routine, shortcuts };
+    }, [s.rows, s.prefs.weeklyGoals, today, modern]);
+  const { routines, active, byDay, st, pending, o, routine, shortcuts } =
+    derived;
+  const [choosing, setChoosing] = useState(false);
+  const current = active[0]?.data;
+  const trained = byDay.get(today)?.length;
   const sheet = useRef<HTMLDialogElement>(null),
     [choice, choose] = useState("");
   const start = (quick = false) =>
@@ -65,7 +82,8 @@ export function Home() {
       if (!db || s.loading) return;
       if (!quick && !active.length && !routine) {
         choose("");
-        sheet.current?.showModal();
+        if (modern) setChoosing(true);
+        else sheet.current?.showModal();
         return;
       }
       nav(
@@ -81,115 +99,203 @@ export function Home() {
     <div className="home">
       <Heading
         title={modern ? "Today" : "Training Overview"}
-        overline={prettyDate(today)}
+        overline={
+          modern
+            ? prettyDate(today, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              })
+            : prettyDate(today)
+        }
       />
       <section className="today-workout">
-        <div className="today-details">
-          <div className="eyebrow">
-            {modern && routine && !active.length ? (
+        {modern ? (
+          <div className="workout-hero">
+            {current ? (
+              <Glyph icon={current.routineIcon} color={sessionColor(current)} />
+            ) : routine ? (
               <RoutineBadge row={routine} />
-            ) : modern ? (
-              <Dumbbell size={16} />
             ) : (
-              <CalendarDays size={16} />
-            )}{" "}
-            Today’s Workout
+              <Dumbbell size={24} />
+            )}
+            <div>
+              <h2>
+                {active.length > 1
+                  ? "Choose a workout"
+                  : (current?.name ??
+                    routine?.data.name ??
+                    (trained
+                      ? "Training complete"
+                      : routines.length
+                        ? "Rest day"
+                        : "Ready to train?"))}
+              </h2>
+              <small>
+                {active.length > 1
+                  ? countLabel(active.length, "active workout")
+                  : current
+                    ? countLabel(
+                        current.blocks
+                          .flatMap((b) => b.sets)
+                          .filter((t) => t.done).length,
+                        "completed set",
+                      )
+                    : routine
+                      ? countLabel(routine.data.blocks.length, "exercise")
+                      : trained
+                        ? countLabel(trained, "workout") + " today"
+                        : routines.length
+                          ? "Nothing scheduled"
+                          : "Start with a routine or a quick workout"}
+              </small>
+            </div>
           </div>
-          <h2>
-            {active.length > 1
-              ? "Choose a Draft"
-              : (active[0]?.data.name ??
-                routine?.data.name ??
-                (modern ? "Ready to Train?" : "No workout scheduled"))}
-          </h2>
-          {active.length > 0 ? (
-            <p>In progress · saved on this device</p>
-          ) : (
-            routine && (
-              <p>
-                {countLabel(routine.data.blocks.length, "planned exercise")}
-              </p>
-            )
-          )}
-          {modern && !active.length && !routine && (
-            <p>Choose a routine to get started.</p>
-          )}
-          {s.sync.status && s.sync.status !== "Synced" && (
-            <Link className="link" to="/settings">
-              {s.sync.status}
-            </Link>
-          )}
-        </div>
+        ) : (
+          <div className="today-details">
+            <div className="eyebrow">
+              <CalendarDays size={16} /> Today’s Workout
+            </div>
+            <h2>
+              {active.length > 1
+                ? "Choose a Draft"
+                : (active[0]?.data.name ??
+                  routine?.data.name ??
+                  "No workout scheduled")}
+            </h2>
+            {active.length > 0 ? (
+              <p>In progress · saved on this device</p>
+            ) : (
+              routine && (
+                <p>
+                  {countLabel(routine.data.blocks.length, "planned exercise")}
+                </p>
+              )
+            )}
+
+            {s.sync.status && s.sync.status !== "Synced" && (
+              <Link className="link" to="/settings">
+                {s.sync.status}
+              </Link>
+            )}
+          </div>
+        )}
         <button className="button" onClick={() => start()}>
           <Play size={16} />
           {active.length ? "Resume Workout" : "Start Workout"}
         </button>
       </section>
-      <dialog
-        ref={sheet}
-        className="routine-sheet"
-        aria-labelledby="choose-workout"
-      >
-        <div className="stack">
-          <h2 id="choose-workout">Choose a Workout</h2>
-          {routines.length ? (
-            <>
-              <label className="field">
-                Saved Routine
-                <RoutineChoice row={routines.find((r) => r.id === choice)}>
-                  <select
-                    className="control"
-                    value={choice}
-                    onChange={(e) => choose(e.target.value)}
+      {modern && pending.length > 1 && !current && (
+        <Link className="link" to="/plan">
+          {countLabel(pending.length - 1, "more workout")} today
+        </Link>
+      )}
+      {modern && /offline|failed|conflict|sign in/i.test(s.sync.status) && (
+        <Link className="link" to="/settings#sync">
+          {s.sync.status}
+        </Link>
+      )}
+      {modern ? (
+        choosing && (
+          <Sheet title="Choose a Workout" close={() => setChoosing(false)}>
+            {routines.length ? (
+              shortcuts
+                .concat(routines.filter((r) => !shortcuts.includes(r)))
+                .map((r) => (
+                  <button
+                    className="pref-row"
+                    key={r.id}
+                    onClick={() =>
+                      void s.act(async () => {
+                        if (s.db) nav(await startWorkout(s.db, r.id));
+                      })
+                    }
                   >
-                    <option value="">Choose a routine</option>
-                    {routines.map((r) => (
-                      <option key={r.id} value={r.id}>
-                        {r.data.name} ·{" "}
-                        {countLabel(r.data.blocks.length, "exercise")} ·{" "}
-                        {countLabel(
-                          r.data.blocks.reduce((n, b) => n + b.sets.length, 0),
-                          "set",
-                        )}
-                      </option>
-                    ))}
-                  </select>
-                </RoutineChoice>
-              </label>
-              <button
-                className="button"
-                disabled={!choice}
-                onClick={() =>
-                  void s.act(async () => {
-                    if (s.db) nav(await startWorkout(s.db, choice));
-                  })
-                }
-              >
-                Start Selected Routine
-              </button>
-            </>
-          ) : (
-            <Link className="button" to="/routine/new">
-              Create Routine
-            </Link>
-          )}
-          <button className="button tonal" onClick={() => start(true)}>
-            Quick Workout
-          </button>
-          <button className="link" onClick={() => sheet.current?.close()}>
-            Cancel
-          </button>
-        </div>
-      </dialog>
+                    <RoutineBadge row={r} />
+                    {r.data.name}
+                    <Play size={16} />
+                  </button>
+                ))
+            ) : (
+              <Link className="button" to="/routine/new">
+                Create Routine
+              </Link>
+            )}
+            <button className="button tonal" onClick={() => start(true)}>
+              Quick Workout
+            </button>
+          </Sheet>
+        )
+      ) : (
+        <dialog
+          ref={sheet}
+          className="routine-sheet"
+          aria-labelledby="choose-workout"
+        >
+          <div className="stack">
+            <h2 id="choose-workout">Choose a Workout</h2>
+            {routines.length ? (
+              <>
+                <label className="field">
+                  Saved Routine
+                  <RoutineChoice row={routines.find((r) => r.id === choice)}>
+                    <select
+                      className="control"
+                      value={choice}
+                      onChange={(e) => choose(e.target.value)}
+                    >
+                      <option value="">Choose a routine</option>
+                      {routines.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.data.name} ·{" "}
+                          {countLabel(r.data.blocks.length, "exercise")} ·{" "}
+                          {countLabel(
+                            r.data.blocks.reduce(
+                              (n, b) => n + b.sets.length,
+                              0,
+                            ),
+                            "set",
+                          )}
+                        </option>
+                      ))}
+                    </select>
+                  </RoutineChoice>
+                </label>
+                <button
+                  className="button"
+                  disabled={!choice}
+                  onClick={() =>
+                    void s.act(async () => {
+                      if (s.db) nav(await startWorkout(s.db, choice));
+                    })
+                  }
+                >
+                  Start Selected Routine
+                </button>
+              </>
+            ) : (
+              <Link className="button" to="/routine/new">
+                Create Routine
+              </Link>
+            )}
+            <button className="button tonal" onClick={() => start(true)}>
+              Quick Workout
+            </button>
+            <button className="link" onClick={() => sheet.current?.close()}>
+              Cancel
+            </button>
+          </div>
+        </dialog>
+      )}
       <div className="home-grid">
         <Section title="Weekly Activity">
           <div className="panel">
             <div className="spread">
               <div className="row">
-                <Flame size={21} />
+                {!modern && <Flame size={21} />}
                 <h3>
                   {modern
-                    ? st.days + " of " + st.goal + " Days"
+                    ? st.days + "/" + countLabel(st.goal, "day")
                     : st.current + "-Week Streak"}
                 </h3>
               </div>
@@ -248,23 +354,30 @@ export function Home() {
                 },
               )}
             </div>
-            <div className="weekly-progress">
-              <strong>
-                {modern
-                  ? st.current + "-Week Streak"
-                  : st.days + "/" + countLabel(st.goal, "day")}
-              </strong>
-              <small>
-                {st.remaining
-                  ? countLabel(st.remaining, "more day") + " to go"
-                  : "Goal achieved"}
+            {modern ? (
+              <small className="week-streak">
+                <Flame size={16} />
+                {countLabel(st.current, "week")} in a row
               </small>
-              <progress
-                aria-label="Weekly workout goal progress"
-                value={Math.min(st.days, st.goal)}
-                max={st.goal}
-              />
-            </div>
+            ) : (
+              <div className="weekly-progress">
+                <strong>
+                  {modern
+                    ? st.current + "-Week Streak"
+                    : st.days + "/" + countLabel(st.goal, "day")}
+                </strong>
+                <small>
+                  {st.remaining
+                    ? countLabel(st.remaining, "more day") + " to go"
+                    : "Goal achieved"}
+                </small>
+                <progress
+                  aria-label="Weekly workout goal progress"
+                  value={Math.min(st.days, st.goal)}
+                  max={st.goal}
+                />
+              </div>
+            )}
           </div>
         </Section>
         {modern ? (

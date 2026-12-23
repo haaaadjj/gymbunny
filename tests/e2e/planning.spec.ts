@@ -40,7 +40,8 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   await page.getByLabel("Routine name").fill("Planning Test");
   await checkWidth();
   await button("Create Routine").click();
-  await page.getByRole("link", { name: "Add Exercise" }).click();
+  await page.getByRole("button", { name: "Add Exercise" }).click();
+  await page.getByRole("link", { name: "Open Exercise Library" }).click();
   await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
   await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
   await button("Add Favorite").click();
@@ -122,7 +123,7 @@ test("Modern planning and Legacy editing share routines, schedules and favorites
   await expect(button("Start Workout")).toBeVisible();
 
   await checkWidth();
-  await page.goto("/settings");
+  await page.goto("/settings#appearance");
   await button("Legacy").click();
   await expect(button("Legacy")).toHaveAttribute("aria-pressed", "true");
   await expect(nav.getByRole("link")).toHaveText([

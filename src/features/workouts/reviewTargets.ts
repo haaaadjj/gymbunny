@@ -9,12 +9,22 @@ import {
   type Session,
   type Values,
 } from "../../lib/model";
-import { displayKg, planned, toKg, type WorkoutSet } from "./sets";
+import {
+  displayKg,
+  planned,
+  meaningful,
+  setStatus,
+  toKg,
+  type WorkoutSet,
+} from "./sets";
 
 export type Targets = Record<string, Values>;
 export const reviewKey = (id: string) => "workout-review:" + id;
 export function nextTarget(b: Block, s: WorkoutSet, quick: boolean) {
-  return quick && s.done ? { ...s.actual } : planned(b.type, s);
+  const base = planned(b.type, s);
+  if (!s.done || s.skipped || !meaningful(b.type, s.actual)) return base;
+  if (!quick && setStatus(b.type, s) === "Partial") return base;
+  return { ...s.actual };
 }
 export async function adjustTarget(
   db: AccountDB,
@@ -51,66 +61,94 @@ export async function closeReview(
   id: string,
   save: boolean,
   replacements: string[] = [],
+  additions: string[] = [],
+  reviewed?: Routine,
 ) {
   await db.transaction("rw", db.rows, db.outbox, db.meta, async () => {
     const row = await db.rows.get(keyOf("session", id)),
       s = row?.data as Session | undefined;
-    if (row?.deleted || s?.state !== "finished") return;
+    if (row?.deleted || s?.state !== "finished")
+      throw Error("Finished workout unavailable.");
     const key = reviewKey(id);
     const saved = (await db.meta.get(key))?.value;
     if (saved === "closed") return;
     const draft: Targets = JSON.parse(saved ?? "{}");
     if (save && !s.routineId) {
-      if (!(await db.rows.get(keyOf("routine", id))))
-        await edit(db, "routine", id, () => {
-          return {
-            name: s.name,
-            color: routineColor(id),
+      if (await db.rows.get(keyOf("routine", id)))
+        throw Error("A routine for this session already exists.");
+      await edit(db, "routine", id, () => {
+        return {
+          name: s.name,
+          color: routineColor(id),
+          notes: "",
+          muscles: [],
+          equipment: [],
+          blocks: s.blocks.map((b) => ({
+            ...b,
+            substitution: undefined,
             notes: "",
-            muscles: [],
-            equipment: [],
-            blocks: s.blocks.map((b) => ({
-              ...b,
-              substitution: undefined,
-              notes: "",
-              sets: b.sets.map((t) => ({
-                id: t.id,
-                target: draft[t.id] ?? nextTarget(b, t, true),
-                actual: blankValues(),
-                done: false,
-              })),
+            sets: b.sets.map((t) => ({
+              id: t.id,
+              target: draft[t.id] ?? nextTarget(b, t, true),
+              actual: blankValues(),
+              done: false,
             })),
-          };
-        });
-    } else if (
-      save &&
-      s.routineId &&
-      (Object.keys(draft).length || replacements.length)
-    ) {
+          })),
+        };
+      });
+    } else if (save && s.routineId) {
       const original = await db.rows.get(keyOf("routine", s.routineId));
       if (!original || original.deleted)
         throw Error("The original routine is unavailable.");
       const routine = structuredClone(original.data) as Routine;
+      if (
+        reviewed &&
+        JSON.stringify(reviewed.blocks) !== JSON.stringify(routine.blocks)
+      )
+        throw Error(
+          "The routine changed during review. Check the new targets before saving.",
+        );
       let changed = false;
-      for (const b of [...s.blocks].reverse()) {
-        if (b.substitution) {
-          if (replacements.includes(b.id)) {
-            applySubstitution(routine, b, draft);
-            changed = true;
-          }
+      const include = new Set(additions);
+      const asPlan = (b: Block, t: WorkoutSet) => ({
+        id: t.id,
+        target: draft[t.id] ?? nextTarget(b, t, false),
+        actual: blankValues(),
+        done: false,
+      });
+      for (const b of s.blocks) {
+        if (b.substitution) continue;
+        const source = routine.blocks.find((x) => x.id === b.id);
+        if (!source && include.has(b.id)) {
+          routine.blocks.push({
+            ...b,
+            notes: "",
+            sets: b.sets.map((t) => asPlan(b, t)),
+          });
+          changed = true;
           continue;
         }
+        if (
+          source &&
+          (source.exerciseId !== b.exerciseId || source.type !== b.type)
+        )
+          throw Error(
+            "The exercise changed in your routine. Review the current routine first.",
+          );
         for (const t of b.sets) {
-          const target = draft[t.id];
-          if (!target) continue;
-          const dest = routine.blocks
-            .find((x) => x.id === b.id)
-            ?.sets.find((x) => x.id === t.id);
-          if (!dest)
-            throw Error(
-              "This set is no longer in the routine. Keep the current routine to finish.",
-            );
-          const initial = nextTarget(b, t, false);
+          const dest = source?.sets.find((x) => x.id === t.id);
+          if (!dest) {
+            if (source && include.has(t.id)) {
+              source.sets.push(asPlan(b, t));
+              changed = true;
+            } else if (!reviewed && draft[t.id])
+              throw Error(
+                "A set was removed. Include it explicitly or keep the current routine.",
+              );
+            continue;
+          }
+          const initial = planned(b.type, t);
+          const target = draft[t.id] ?? nextTarget(b, t, false);
           for (const field of ["kg", "reps", "seconds"] as const) {
             if (target[field] === initial[field]) continue;
             if (
@@ -124,6 +162,11 @@ export async function closeReview(
             dest.target[field] = target[field];
           }
         }
+      }
+      for (const b of [...s.blocks].reverse()) {
+        if (!b.substitution || !replacements.includes(b.id)) continue;
+        applySubstitution(routine, b, draft);
+        changed = true;
       }
       if (changed) await edit(db, "routine", s.routineId, () => routine);
     }

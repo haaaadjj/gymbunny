@@ -21,7 +21,8 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("link", { name: "New Routine" }).click();
   await page.getByLabel("Routine name").fill("Strength A");
   await page.getByRole("button", { name: "Create Routine" }).click();
-  await page.getByRole("link", { name: "Add Exercise" }).click();
+  await page.getByRole("button", { name: "Add Exercise" }).click();
+  await page.getByRole("link", { name: "Open Exercise Library" }).click();
   await page.getByLabel("Search exercises").fill("Ab Wheel Rollout");
   await page.getByRole("link", { name: /Ab Wheel Rollout/ }).click();
   await page.getByRole("button", { name: "Add Favorite" }).click();
@@ -42,17 +43,12 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   ).toBeVisible();
   await page.goto("/");
   await page.getByRole("button", { name: "Start Workout" }).click();
-  await page
-    .getByRole("dialog")
-    .getByLabel("Saved Routine")
-    .selectOption({ label: "Strength A (copy) · 1 exercise · 1 set" });
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Start Workout" }).click();
   await page
     .getByRole("dialog")
-    .getByLabel("Saved Routine")
-    .selectOption({ label: "Strength A (copy) · 1 exercise · 1 set" });
-  await page.getByRole("button", { name: "Start Selected Routine" }).click();
+    .getByRole("button", { name: /Strength A \(copy\)/ })
+    .click();
   await expect(page.locator(".focus-bar strong")).toHaveText(
     "Strength A (copy)",
   );
@@ -171,14 +167,15 @@ test("username account plans, trains offline, reloads, syncs and edits history",
     fullPage: true,
   });
   await page
-    .getByRole("button", { name: "Review Workout", exact: true })
+    .getByRole("button", { name: "Finish Workout", exact: true })
     .click();
   await page.getByLabel("Use This Replacement in My Routine").check();
   await page
-    .getByText(/Next Session ·/)
+    .getByRole("button", { name: /Edit next target/ })
     .first()
     .click();
   await page.getByRole("button", { name: "Increase reps" }).click();
+  await planButton("Done").click();
   await page.getByRole("button", { name: "Save & Update Routine" }).click();
   await page.getByRole("link", { name: /Offline strength/ }).click();
   await expect(page.getByLabel("Workout name")).toHaveCount(0);
@@ -188,12 +185,16 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await context.setOffline(false);
   await page.getByRole("link", { name: "Profile and Settings" }).click();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByRole("link", { name: /Appearance/ }).click();
   await page.getByLabel("Theme", { exact: true }).selectOption("dark");
   await page.getByRole("button", { name: "Red", exact: true }).click();
+  await page.goto("/settings#training");
   await page.getByLabel("Weight unit").selectOption("lb");
+  await page.goto("/settings#sync");
   await expect(page.getByRole("status")).toContainText("Synced · 0 pending", {
     timeout: 45000,
   });
+  await page.goto("/settings");
   await page.getByRole("button", { name: "Sign Out" }).click();
   await expect(
     page.getByRole("heading", { name: "Today", exact: true }),
@@ -223,6 +224,7 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await expect(other.getByLabel("Measurement")).toBeVisible();
   await other.goto("/settings");
   await expect(other.getByRole("button", { name: "Sign Out" })).toBeVisible();
+  await other.getByRole("link", { name: /Appearance/ }).click();
   const legacy = other.getByRole("button", { name: "Legacy", exact: true });
   await legacy.click();
   await expect(legacy).toHaveAttribute("aria-pressed", "true");

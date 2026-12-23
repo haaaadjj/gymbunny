@@ -20,7 +20,8 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await page.getByLabel("Routine name").fill("Push Day");
   await button("Create Routine").click();
   for (const name of ["Barbell Bench Press", "Assisted Dip", "Chin-Up"]) {
-    await page.getByRole("link", { name: "Add Exercise" }).click();
+    await page.getByRole("button", { name: "Add Exercise" }).click();
+    await page.getByRole("link", { name: "Open Exercise Library" }).click();
     await page.getByLabel("Search exercises").fill(name);
     await page
       .getByRole("link", { name: new RegExp("^" + name) })
@@ -63,9 +64,9 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await button("Save Changes").click();
   await expect(button("Resume")).toBeVisible();
   await button("Skip Set 1").click();
-  await expect(page.getByText("2 of 5 sets logged")).toBeVisible();
+  await expect(page.getByText("2/5 sets")).toBeVisible();
   await button("Skip Set 1").click();
-  await expect(page.getByText("1 of 5 sets logged")).toBeVisible();
+  await expect(page.getByText("1/5 sets")).toBeVisible();
   await button("Complete Set 1").click();
   await button("Edit Set 1 Values").click();
   await page.getByLabel("Weight (kg)", { exact: true }).fill("37.5");
@@ -93,9 +94,9 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await button("Remove Set").click();
   await expect(button("Edit Set 3 Values")).toHaveCount(0);
   await button("Next Exercise").click();
-  await expect(page.locator(".focus-target")).toContainText("Assistance");
+  await expect(page.locator(".tracker-head")).toContainText("Assist");
   await button("Next Exercise").click();
-  await expect(page.locator(".focus-target")).toContainText("Added Weight");
+  await expect(page.locator(".tracker-head")).toContainText("Added");
   await button("Previous Exercise").click();
   await expect(
     page.getByRole("heading", { name: "Assisted Dip" }),

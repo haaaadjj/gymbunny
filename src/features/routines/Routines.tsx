@@ -1,3 +1,4 @@
+import { SessionPicker } from "../workouts/SessionPicker";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ChevronLeft, Ellipsis } from "lucide-react";
 import { Sheet } from "./Sheet";
@@ -487,6 +488,7 @@ function RoutineEditor({
   exit: () => void;
 }) {
   const s = useStore();
+  const [picking, showPicker] = useState(false);
   const draft = useLiveQuery(() => readDraft(db, row.id), [db, row.id]);
   if (draft === undefined) return <p>Loading routine…</p>;
   const plan = draft?.plan ?? row.data;
@@ -541,16 +543,34 @@ function RoutineEditor({
         title="Exercises"
         action={
           plan.blocks.length < 200 && (
+            <button className="link" onClick={() => showPicker(true)}>
+              <Plus size={16} /> Add Exercise
+            </button>
+          )
+        }
+      >
+        {picking && (
+          <Sheet title="Add Exercise" close={() => showPicker(false)}>
+            <SessionPicker
+              limit={200 - plan.blocks.length}
+              save={(items) =>
+                s.act(async () => {
+                  await changeDraft(db, row, (old) => ({
+                    ...old,
+                    blocks: [...old.blocks, ...items.map(newBlock)],
+                  }));
+                  showPicker(false);
+                })
+              }
+            />
             <Link
               className="link"
               to={"/exercises?to=" + row.key + "&draft=" + row.id}
             >
-              <Plus size={16} />
-              Add Exercise
+              Open Exercise Library
             </Link>
-          )
-        }
-      >
+          </Sheet>
+        )}
         <PlanExercises blocks={plan.blocks} mutate={mutate} />
       </Section>
       {plan.blocks.length < 200 && (

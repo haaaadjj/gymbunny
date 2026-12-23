@@ -1,10 +1,11 @@
+import { Glyph } from "../routines/Appearance";
 import { ModernCharts } from "./ModernCharts";
 import { prettyDate } from "../../lib/dates";
 import { ChevronRight } from "lucide-react";
 import { countLabel } from "../../lib/count";
 import { DisclosureTitle } from "../../components/UI";
 import { NotifyPartner } from "../partner/Partner";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Activity } from "lucide-react";
 import {
@@ -31,13 +32,18 @@ export default function Progress() {
     [range, filter] = useState(30);
   const [all, expand] = useState(false),
     modern = s.prefs.interfaceStyle === "modern";
-  const rows = activeRows(s.rows, "session")
-    .filter((r) => r.data.state === "finished")
-    .sort((a, b) => b.data.end!.localeCompare(a.data.end!));
-  const st = weeklySummary(
-    rows.map((r) => r.data),
-    localDate(),
-    s.prefs.weeklyGoals ?? [],
+  const rows = useMemo(
+    () =>
+      activeRows(s.rows, "session")
+        .filter((r) => r.data.state === "finished")
+        .sort((a, b) => b.data.end!.localeCompare(a.data.end!)),
+    [s.rows],
+  );
+  const sessions = useMemo(() => rows.map((r) => r.data), [rows]);
+  const today = localDate();
+  const st = useMemo(
+    () => weeklySummary(sessions, today, s.prefs.weeklyGoals ?? []),
+    [sessions, today, s.prefs.weeklyGoals],
   );
   const blocks = modern
     ? []
@@ -81,9 +87,16 @@ export default function Progress() {
       );
   return (
     <>
-      <Heading title="Training Progress" overline="Progress" />
+      <Heading
+        title={modern ? "Progress" : "Training Progress"}
+        overline={modern ? undefined : "Progress"}
+      />
       {rows.some((r) => r.id === finished) && <NotifyPartner id={finished} />}
-      <div className="metrics">
+      <div
+        className="metrics"
+        role={modern ? "group" : undefined}
+        aria-label={modern ? "Overview" : undefined}
+      >
         {[
           [rows.length, "Workouts"],
           modern
@@ -100,11 +113,7 @@ export default function Progress() {
         ))}
       </div>
       {modern ? (
-        <ModernCharts
-          sessions={rows.map((r) => r.data)}
-          today={localDate()}
-          unit={s.prefs.unit}
-        />
+        <ModernCharts sessions={sessions} today={today} unit={s.prefs.unit} />
       ) : (
         rows.length > 0 && (
           <Section title="Progression">
@@ -215,17 +224,24 @@ export default function Progress() {
           <div className={modern ? "list progress-history" : "list"}>
             {(modern && !all ? rows.slice(0, 5) : rows).map((r) => (
               <Link className="item" key={r.id} to={"/workout/" + r.id}>
-                <span
-                  className="history-color"
-                  role="img"
-                  aria-label={
-                    r.data.routineId
-                      ? "Routine color: " +
-                        routineColorName(sessionColor(r.data))
-                      : "Quick workout"
-                  }
-                  style={{ backgroundColor: sessionColor(r.data) }}
-                />
+                {modern && r.data.routineIcon ? (
+                  <Glyph
+                    icon={r.data.routineIcon}
+                    color={sessionColor(r.data)}
+                  />
+                ) : (
+                  <span
+                    className="history-color"
+                    role="img"
+                    aria-label={
+                      r.data.routineId
+                        ? "Routine color: " +
+                          routineColorName(sessionColor(r.data))
+                        : "Quick workout"
+                    }
+                    style={{ backgroundColor: sessionColor(r.data) }}
+                  />
+                )}
                 <div>
                   <strong>{r.data.name}</strong>
                   <small>

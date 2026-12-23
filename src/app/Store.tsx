@@ -9,6 +9,7 @@ import {
   useCallback,
   useRef,
   useState,
+  useMemo,
   type ReactNode,
 } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -108,10 +109,10 @@ function useStoreValue() {
       setRequest(pending.current);
     });
   }
-  const exercises = [
-    ...catalog,
-    ...activeRows(rows ?? [], "custom").map((r) => r.data),
-  ];
+  const exercises = useMemo(
+    () => [...catalog, ...activeRows(rows ?? [], "custom").map((r) => r.data)],
+    [catalog, rows],
+  );
   return {
     auth,
     db,

@@ -156,44 +156,22 @@ export function PartnerSummary() {
             </strong>
             <small>
               {data
-                ? data.current + "-Day Shared Streak"
+                ? data.partner +
+                  (data.partnerToday
+                    ? " trained today"
+                    : " · " + countLabel(data.peerDays, "day") + " this week")
                 : !db
                   ? "Sign in to connect"
                   : error
                     ? "Connect to view partner activity"
                     : data === null
                       ? "Connect with a partner"
-                      : "Checking connection…"}
+                      : "Partner activity"}
             </small>
           </div>
         </div>
         <ChevronRight size={18} />
       </div>
-      {data?.goal && (
-        <div className="goal-summary">
-          <div className="spread">
-            <small>Weekly Goal</small>
-            <small>
-              {data.myDays}/{data.goal} · {data.peerDays}/{data.goal} days
-            </small>
-          </div>
-          <div className="row">
-            {[
-              [data.me, data.myDays],
-              [data.partner, data.peerDays],
-            ].map(([name, days]) => (
-              <label key={name} className="goal-member">
-                <small>{name}</small>
-                <progress
-                  aria-label={name + " weekly attendance"}
-                  value={Number(days)}
-                  max={data.goal!}
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
     </Link>
   );
 }
@@ -361,8 +339,9 @@ export function Partner() {
                   </>
                 ) : (
                   <>
-                    {reactions[n.state as Reaction] ?? <Bell size={16} />}{" "}
-                    {data.partner} reacted to {n.name}
+                    {data.partner} reacted{" "}
+                    {reactions[n.state as Reaction] ?? <Bell size={16} />} to{" "}
+                    {n.name}
                   </>
                 )}
               </>
@@ -566,7 +545,7 @@ export function Partner() {
       ) : (
         <>
           <div className={modern ? "buddy-pair" : "panel stack"}>
-            {modern ? <div className="buddy-today">Today</div> : <h2>Today</h2>}
+            {!modern && <h2>Today</h2>}
             <Member
               name={data.me}
               id={data.meId}

@@ -61,7 +61,9 @@ test("a waiting release preserves a draft, pending changes and stored preference
     const activeURL = page.url();
     await context.setOffline(true);
     await page.getByRole("button", { name: "Workout Menu" }).click();
-    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    await page.getByRole("button", { name: "Workout Settings" }).click();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.goto("/settings#appearance");
     await page.getByRole("button", { name: "Legacy", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute(
       "data-interface-style",
