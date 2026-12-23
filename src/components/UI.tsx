@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Sheet } from "../features/routines/Sheet";
+import { type ReactNode } from "react";
 export function Heading({
   title,
   overline,
@@ -81,14 +82,13 @@ export function EditorSheet({
   close: () => void;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.showModal();
-    return () => el.close();
-  }, [modal]);
-  const content = (
+  if (modal)
+    return (
+      <Sheet title={title} close={close} label="Close">
+        {children}
+      </Sheet>
+    );
+  return (
     <Section
       title={title}
       action={
@@ -99,18 +99,6 @@ export function EditorSheet({
     >
       {children}
     </Section>
-  );
-  return modal ? (
-    <dialog
-      className="routine-sheet editor-sheet"
-      aria-label={title}
-      ref={ref}
-      onCancel={close}
-    >
-      {content}
-    </dialog>
-  ) : (
-    content
   );
 }
 export function OptionalDetails({

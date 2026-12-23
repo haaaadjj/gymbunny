@@ -346,6 +346,11 @@ export function SharedTraining({
           ))}
           {data.proposed !== null && (
             <div>
+              {open && (
+                <strong className="pending-goal">
+                  Pending goal · Awaiting agreement
+                </strong>
+              )}
               <p>
                 {data.myProposal
                   ? "Waiting for your partner to agree"

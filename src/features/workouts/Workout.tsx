@@ -1,3 +1,8 @@
+import { appendExercises } from "./sessionChanges";
+import { SessionPicker } from "./SessionPicker";
+import { TrainingPreferences } from "../settings/Settings";
+import { ArrowUp, ArrowDown } from "lucide-react";
+import { prettyDate } from "../../lib/dates";
 import {
   ChevronRight,
   Ellipsis,
@@ -20,7 +25,7 @@ import { substitute } from "./substitute";
 import { useLiveQuery } from "dexie-react-hooks";
 import { reviewKey } from "./reviewTargets";
 import { formatValues, setStatus, markSet } from "./sets";
-import { NotifyPartner } from "../partner/Partner";
+import { elapsedLabel, NotifyPartner } from "../partner/Partner";
 import { useState, useEffect } from "react";
 import {
   Link,
@@ -236,6 +241,7 @@ export function Workout() {
   const s = useStore(),
     { id } = useParams(),
     nav = useNavigate();
+  const [notice, announce] = useState("");
   const [menu, showMenu] = useState("");
   const [params, setParams] = useSearchParams();
   const [editingId, setEditingId] = useState<string>();
@@ -254,9 +260,9 @@ export function Workout() {
     routine = activeRows(s.rows, "routine").find(
       (r) => r.id === v.routineId,
     )?.data;
-  function mutate(fn: (v: Session) => Session) {
-    void s.act(() =>
-      edit(db, "session", row!.id, (old) => {
+  function mutate(fn: (v: Session) => Session, saved?: () => void) {
+    return s.act(async () => {
+      await edit(db, "session", row!.id, (old) => {
         if (!old || old.state !== v.state)
           throw Error("Workout state changed. Reopen this workout.");
         const next = fn(old);
@@ -266,12 +272,16 @@ export function Workout() {
         )
           throw Error("A completed workout must retain one completed set.");
         return next;
-      }),
-    );
+      });
+      saved?.();
+    });
   }
   if (!active && s.prefs.interfaceStyle === "modern" && !editing)
     return (
       <div className="narrow stack">
+        <Link className="link" to="/progress">
+          ‹ Workout History
+        </Link>
         <Heading
           title={v.name}
           action={
@@ -281,9 +291,8 @@ export function Workout() {
           }
         />
         <p>
-          {v.day} ·{" "}
-          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 60000)} min{" "}
-          {Math.floor((Date.parse(v.end!) - Date.parse(v.start)) / 1000) % 60} s
+          {prettyDate(v.day!, { dateStyle: "medium" })} ·{" "}
+          {elapsedLabel((Date.parse(v.end!) - Date.parse(v.start)) / 1000)}
         </p>
         {v.notes && <p>{v.notes}</p>}
         {v.blocks.map((b) => (
@@ -413,7 +422,10 @@ export function Workout() {
             <button
               className="icon"
               aria-label="Workout Menu"
-              onClick={() => showMenu("Workout Menu")}
+              onClick={() => {
+                announce("");
+                showMenu("Workout Menu");
+              }}
             >
               <Ellipsis />
             </button>
@@ -426,77 +438,29 @@ export function Workout() {
               >
                 {menu === "Workout Menu" && (
                   <div className="workout-actions">
-                    {action("Exercises", List)}
+                    {action("Manage Exercises", List)}
                     {current?.sets.some((t) => !t.done && !t.skipped) &&
                       action("Substitute Exercise", Repeat2)}
-                    {current && action("Exercise Options", SlidersHorizontal)}
+                    {current &&
+                      action("Current Exercise Options", SlidersHorizontal)}
                     {action("Workout Details", Pencil)}
-                    <Link className="menu-action" to="/settings">
-                      <Settings2 size={17} />
-                      Settings
-                      <ChevronRight size={16} />
-                    </Link>
+                    {action("Workout Settings", Settings2)}
                     <div className="menu-destructive">{discard}</div>
                   </div>
                 )}
-                {menu === "Exercise Options" && current && (
-                  <div className="workout-actions">
-                    {action("Rest Duration")}
-                    {action("Exercise Notes")}
-                    {v.blocks.length > 1 && action("Reorder Exercise")}
-                    <div className="menu-destructive">
-                      {current && (
-                        <button
-                          className="link danger"
-                          onClick={() => {
-                            showMenu("");
-                            void s.act(async () => {
-                              if (
-                                await s.confirmAction(
-                                  "Remove Exercise",
-                                  "Remove this exercise and its sets from this workout?",
-                                )
-                              )
-                                await mutate((session) => ({
-                                  ...session,
-                                  blocks: session.blocks.filter(
-                                    (b) => b.id !== current.id,
-                                  ),
-                                }));
-                            });
-                          }}
-                        >
-                          Remove Exercise
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )}
-                {menu === "Workout Details" && fields}
-                {menu === "Exercises" && (
-                  <Link className="menu-action" to={"/exercises?to=" + row.key}>
-                    <Plus size={17} />
-                    Add Exercise
-                    <ChevronRight size={16} />
-                  </Link>
-                )}
-                {menu === "Exercises" &&
-                  v.blocks.map((b, i) => (
-                    <button
-                      key={b.id}
-                      className="menu-action"
-                      onClick={() => {
-                        select(i);
-                        showMenu("");
-                      }}
-                    >
-                      {b.name}
-                      <ChevronRight size={16} />
-                    </button>
-                  ))}
-                {current && (
-                  <>
-                    {menu === "Rest Duration" && (
+                <div className="stack">
+                  {menu === "Workout Settings" && (
+                    <>
+                      <small>
+                        Account preferences · Changes apply now and to future
+                        workouts. Running timers keep their remaining time.
+                      </small>
+                      <TrainingPreferences />
+                    </>
+                  )}
+                  {menu === "Current Exercise Options" && current && (
+                    <>
+                      <strong>{current.name} · This workout only</strong>
                       <NumberField
                         integer
                         max={3600}
@@ -504,51 +468,136 @@ export function Workout() {
                         value={current.rest}
                         onValue={(rest) => updateCurrent({ rest })}
                       />
-                    )}
-                    {menu === "Exercise Notes" && (
                       <TextField
                         area
                         label="Exercise notes"
                         value={current.notes}
                         onValue={(notes) => updateCurrent({ notes })}
                       />
-                    )}
-                    {menu === "Reorder Exercise" &&
-                      [-1, 1].map((d) => (
-                        <button
-                          key={d}
-                          className="menu-action"
-                          disabled={!v.blocks[index + d]}
-                          onClick={() => {
-                            select(index);
-                            mutate((session) => ({
-                              ...session,
-                              blocks: moveBlock(session.blocks, current.id, d),
-                            }));
-                          }}
+                    </>
+                  )}
+                  {menu === "Workout Details" && fields}
+                  {menu === "Manage Exercises" && (
+                    <>
+                      {action("Add Exercise", Plus)}
+                      {v.blocks.map((b, i) => (
+                        <div
+                          className="session-block"
+                          key={b.id}
+                          aria-current={i === index}
                         >
-                          Move {d < 0 ? "Up" : "Down"}
-                        </button>
+                          <button
+                            onClick={() => {
+                              select(i);
+                              showMenu("");
+                            }}
+                          >
+                            {b.name}
+                            <small>
+                              {b.sets.filter((t) => t.done || t.skipped).length}
+                              /{b.sets.length} logged
+                              {i === index ? " · Current" : ""}
+                            </small>
+                          </button>
+                          {[-1, 1].map((d) => (
+                            <button
+                              key={d}
+                              disabled={!v.blocks[i + d]}
+                              aria-label={
+                                "Move " + b.name + (d < 0 ? " up" : " down")
+                              }
+                              onClick={() => {
+                                select(index);
+                                void mutate((session) => ({
+                                  ...session,
+                                  blocks: moveBlock(session.blocks, b.id, d),
+                                }));
+                              }}
+                            >
+                              {d < 0 ? (
+                                <ArrowUp size={17} />
+                              ) : (
+                                <ArrowDown size={17} />
+                              )}
+                            </button>
+                          ))}
+                          <button
+                            aria-label={"Remove " + b.name}
+                            className="danger"
+                            onClick={() => {
+                              showMenu("");
+                              void s.act(async () => {
+                                if (
+                                  await s.confirmAction(
+                                    "Remove Exercise",
+                                    "Remove " +
+                                      b.name +
+                                      " and all its sets from this workout?",
+                                  )
+                                )
+                                  await mutate((session) => ({
+                                    ...session,
+                                    blocks: session.blocks.filter(
+                                      (x) => x.id !== b.id,
+                                    ),
+                                  }));
+                              });
+                            }}
+                          >
+                            <Trash2 size={17} />
+                          </button>
+                        </div>
                       ))}
-                    {menu === "Substitute Exercise" && (
-                      <SubstitutePicker
-                        expanded
-                        block={current}
-                        onPick={(ex) =>
-                          mutate((session) => ({
-                            ...session,
-                            blocks: substitute(
+                    </>
+                  )}
+                  {(menu === "Add Exercise" ||
+                    (menu === "Substitute Exercise" && current)) && (
+                    <SessionPicker
+                      block={menu === "Add Exercise" ? undefined : current}
+                      save={(items) => {
+                        let destination = "";
+                        return mutate(
+                          (session) => {
+                            if (menu === "Add Exercise")
+                              return appendExercises(session, items);
+                            const at = session.blocks.findIndex(
+                              (b) => b.id === current.id,
+                            );
+                            if (
+                              at < 0 ||
+                              !session.blocks[at].sets.some(
+                                (t) => !t.done && !t.skipped,
+                              )
+                            )
+                              throw Error("No remaining sets to replace.");
+                            const blocks = substitute(
                               session.blocks,
                               current.id,
-                              ex,
+                              items[0],
                               routine?.blocks.find((b) => b.id === current.id),
-                            ),
-                          }))
-                        }
-                      />
-                    )}
-                  </>
-                )}
+                            );
+                            destination = blocks[at].id;
+                            return { ...session, blocks };
+                          },
+                          () => {
+                            if (destination)
+                              setParams(
+                                { exercise: destination },
+                                { replace: true },
+                              );
+                            announce(
+                              (destination
+                                ? "Replaced remaining sets with "
+                                : "Added ") +
+                                items.map((e) => e.name).join(", "),
+                            );
+                            showMenu("");
+                          },
+                        );
+                      }}
+                    />
+                  )}
+                </div>
               </EditorSheet>
             )}
           </div>
@@ -563,6 +612,7 @@ export function Workout() {
           <small>
             {logged} of {sets.length} sets logged
           </small>
+          {notice && <small role="status">{notice}</small>}
           {!!v.blocks.length && (
             <progress
               aria-label="Resolved workout sets"
@@ -598,7 +648,13 @@ export function Workout() {
         }
       >
         <div className="stack">
-          {!v.blocks.length && <p>Add an exercise to record your first set.</p>}
+          {!v.blocks.length && focus ? (
+            <button className="button" onClick={() => showMenu("Add Exercise")}>
+              Add Exercise
+            </button>
+          ) : (
+            <p>Add an exercise to record your first set.</p>
+          )}
           {v.blocks.map((b, i) => {
             if (focus && i !== index) return null;
             const previous = sessions

@@ -40,14 +40,12 @@ test("compact targets and corrections fit 320px", async ({ page }) => {
   await button("Workout Menu").click();
   await page.screenshot({ path: test.info().outputPath("menu.png") });
   for (const title of [
-    "Rest Duration",
-    "Exercise Notes",
+    "Current Exercise Options",
+    "Workout Settings",
     "Workout Details",
-    "Reorder Exercise",
+    "Manage Exercises",
     "Substitute Exercise",
   ]) {
-    if (["Rest Duration", "Exercise Notes", "Reorder Exercise"].includes(title))
-      await button("Exercise Options").click();
     await button(title).click();
     await expect(page.getByRole("dialog", { name: title })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath(title + ".png") });

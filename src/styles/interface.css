@@ -1546,3 +1546,38 @@
   }
   [data-interface-style="modern"] .plans .plan-tools { flex-wrap: wrap; }
 }
+
+html:has(.plan-sheet[open]), body:has(.plan-sheet[open]) { overflow: hidden; }
+[data-interface-style="modern"] {
+  .plan-sheet .plan-tools { align-items:center; flex-wrap:nowrap; padding:4px 12px 4px 16px; }
+  .plan-sheet .sheet-dismiss {
+    display:grid; place-items:center; width:44px; height:44px; flex:none;
+    border:0; border-radius:50%; color:var(--text);
+    background:radial-gradient(circle, color-mix(in srgb,var(--text) 8%,transparent) 16px, transparent 17px);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sheet-dismiss:focus:not(:focus-visible) { outline:none; box-shadow:none; }
+  .sheet-dismiss:focus-visible { outline:2px solid var(--accent-ink); outline-offset:-4px; }
+  .plan-body { gap:10px; padding-top:12px; }
+  .plan-body .notification-list > .panel { padding:10px 0; gap:4px; }
+  .notification-list p { margin:0; }
+  .notification-list svg { display:inline; vertical-align:middle; }
+  .unread-dot { display:inline-block; vertical-align:middle; width:7px; height:7px; border-radius:50%; background:var(--accent-ink); margin-right:6px; }
+  .pending-goal { display:block; border-top:1px solid var(--border); padding-top:12px; color:var(--accent-ink); }
+}
+[data-interface-style="modern"] {
+  .session-results { max-height:min(40dvh,calc(var(--visible-height,100dvh) * .45)); overflow:auto; overscroll-behavior:contain; }
+  .session-results button, .session-block button { min-width:0; text-align:left; min-height:44px; padding:6px; overflow-wrap:anywhere; }
+  .session-results button { width:100%; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
+  .session-results small,.session-block small { display:block; }
+  .session-results [aria-pressed="true"],.session-block[aria-current="true"] { color:var(--accent-ink); background:color-mix(in srgb,var(--accent-ink) 9%, transparent); border-radius:12px; }
+  .session-block { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,44px); align-items:center; }
+  .session-block button:not(:first-child) { display:grid; place-items:center; }
+  .focus-session .plan-body .stack { min-width:0; }
+}
+[data-interface-style="modern"] {
+  .progress-plot { min-width:0; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere; }
+  .progress-history .item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; padding:12px; gap:10px; align-items:center; overflow-wrap:anywhere; }
+  .progress-history .item + .item { border-top:1px solid var(--border); }
+  select[aria-label="Date range for both charts"] { width:auto; min-height:44px; }
+}
