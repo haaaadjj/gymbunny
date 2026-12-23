@@ -139,11 +139,10 @@ test("username account plans, trains offline, reloads, syncs and edits history",
   await page.getByRole("button", { name: "Add Set" }).click();
   await page.getByRole("button", { name: "Workout Menu" }).click();
   await page.getByText("Substitute Exercise", { exact: true }).click();
-  await page
-    .getByLabel("Replacement exercise")
-    .selectOption({ label: "Battle Ropes" });
+  await page.getByLabel("Search exercises").fill("Battle Ropes");
+  await page.getByRole("button", { name: /Battle Ropes/ }).click();
   await page.getByRole("button", { name: "Replace Remaining Sets" }).click();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
     page
       .getByRole("button", { name: "Edit Set 1 Values" })

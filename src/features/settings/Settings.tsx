@@ -62,36 +62,7 @@ export function Settings() {
             <section className="panel stack">
               <h2>Training Preferences</h2>
               <WeeklyGoalField db={db} />
-              <label className="field">
-                Weight unit
-                <select
-                  aria-label="Weight unit"
-                  value={s.prefs.unit}
-                  onChange={(e) =>
-                    change({ unit: e.target.value as "kg" | "lb" })
-                  }
-                >
-                  <option value="kg">Kilograms</option>
-                  <option value="lb">Pounds</option>
-                </select>
-              </label>
-              <NumberField
-                integer
-                max={3600}
-                label="Default rest (seconds)"
-                value={s.prefs.rest}
-                onValue={(n) => {
-                  if (n !== null) change({ rest: n });
-                }}
-              />
-              <label className="row">
-                <input
-                  type="checkbox"
-                  checked={s.prefs.autoRest}
-                  onChange={(e) => change({ autoRest: e.target.checked })}
-                />
-                Automatic rest timers
-              </label>
+              <TrainingPreferences />
             </section>
             <section className="panel stack">
               <h2>Synchronization</h2>
@@ -149,5 +120,47 @@ export function Settings() {
         )}
       </div>
     </div>
+  );
+}
+
+export function TrainingPreferences() {
+  const s = useStore(),
+    db = s.db;
+  const change = (p: Partial<Preferences>) =>
+    void s.act(() =>
+      edit(db!, "profile", db!.owner, (old) => ({ ...defaults, ...old, ...p })),
+    );
+  return (
+    <>
+      {" "}
+      <label className="field">
+        Weight unit
+        <select
+          aria-label="Weight unit"
+          value={s.prefs.unit}
+          onChange={(e) => change({ unit: e.target.value as "kg" | "lb" })}
+        >
+          <option value="kg">Kilograms</option>
+          <option value="lb">Pounds</option>
+        </select>
+      </label>
+      <NumberField
+        integer
+        max={3600}
+        label="Default rest (seconds)"
+        value={s.prefs.rest}
+        onValue={(n) => {
+          if (n !== null) change({ rest: n });
+        }}
+      />
+      <label className="row">
+        <input
+          type="checkbox"
+          checked={s.prefs.autoRest}
+          onChange={(e) => change({ autoRest: e.target.checked })}
+        />
+        Automatic rest timers
+      </label>
+    </>
   );
 }

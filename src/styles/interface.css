@@ -1565,3 +1565,13 @@ html:has(.plan-sheet[open]), body:has(.plan-sheet[open]) { overflow: hidden; }
   .unread-dot { display:inline-block; vertical-align:middle; width:7px; height:7px; border-radius:50%; background:var(--accent-ink); margin-right:6px; }
   .pending-goal { display:block; border-top:1px solid var(--border); padding-top:12px; color:var(--accent-ink); }
 }
+[data-interface-style="modern"] {
+  .session-results { max-height:min(40dvh,calc(var(--visible-height,100dvh) * .45)); overflow:auto; overscroll-behavior:contain; }
+  .session-results button, .session-block button { min-width:0; text-align:left; min-height:44px; padding:6px; overflow-wrap:anywhere; }
+  .session-results button { width:100%; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
+  .session-results small,.session-block small { display:block; }
+  .session-results [aria-pressed="true"],.session-block[aria-current="true"] { color:var(--accent-ink); background:color-mix(in srgb,var(--accent-ink) 9%, transparent); border-radius:12px; }
+  .session-block { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,44px); align-items:center; }
+  .session-block button:not(:first-child) { display:grid; place-items:center; }
+  .focus-session .plan-body .stack { min-width:0; }
+}
