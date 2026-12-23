@@ -350,11 +350,31 @@ export function Partner() {
       {data.inbox.map((n) => (
         <div className="panel stack" key={n.id}>
           <p>
-            {!n.seen && <strong>Unread · </strong>}
-            {n.kind === "routine"
-              ? "Shared routine"
-              : reactions[n.state as Reaction] + " reaction"}{" "}
-            · {n.name}
+            {modern ? (
+              <>
+                {!n.seen && (
+                  <span className="unread-dot" role="img" aria-label="Unread" />
+                )}
+                {n.kind === "routine" ? (
+                  <>
+                    <Dumbbell size={16} /> {data.partner} shared {n.name}
+                  </>
+                ) : (
+                  <>
+                    {reactions[n.state as Reaction] ?? <Bell size={16} />}{" "}
+                    {data.partner} reacted to {n.name}
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                {!n.seen && <strong>Unread · </strong>}
+                {n.kind === "routine"
+                  ? "Shared routine"
+                  : reactions[n.state as Reaction] + " reaction"}{" "}
+                · {n.name}
+              </>
+            )}
           </p>
           <small>
             {modern ? shortStamp(n.sent) : new Date(n.sent).toLocaleString()}
@@ -409,15 +429,30 @@ export function Partner() {
           Mark All as Read
         </button>
       )}
-      {data.alerts.map((a) => (
-        <p key={a.id}>
-          {!a.seen && <strong>Unread · </strong>}
-          {a.name} ·{" "}
-          {modern ? shortStamp(a.end) : new Date(a.end).toLocaleString()}
-        </p>
-      ))}
+      {data.alerts.map((a) =>
+        modern ? (
+          <div className="panel stack" key={a.id}>
+            <p>
+              {!a.seen && (
+                <span className="unread-dot" role="img" aria-label="Unread" />
+              )}
+              <Dumbbell size={16} /> {data.partner} completed {a.name}
+            </p>
+            <small>{shortStamp(a.end)}</small>
+          </div>
+        ) : (
+          <p key={a.id}>
+            {!a.seen && <strong>Unread · </strong>}
+            {a.name} · {new Date(a.end).toLocaleString()}
+          </p>
+        ),
+      )}
       {!data.inbox.length && !data.alerts.length && (
-        <p>No notifications yet.</p>
+        <p>
+          No notifications yet.
+          {modern &&
+            " Shared routines, workouts and reactions will appear here."}
+        </p>
       )}
     </div>
   );
